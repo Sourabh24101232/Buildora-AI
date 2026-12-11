@@ -1,11 +1,9 @@
 # Internal specification (local only)
 guide.md
 
-# Environment variables (keep .env.example templates tracked)
+# Environment variables
 .env
-.env.local
-.env.*.local
-!.env.example
+.env.*
 
 # Node.js / Express / Next.js
 node_modules/

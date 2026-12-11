@@ -1,1 +1,34 @@
+# Internal specification (local only)
 guide.md
+
+# Environment variables (keep .env.example templates tracked)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Node.js / Express / Next.js
+node_modules/
+.next/
+out/
+dist/
+build/
+next-env.d.ts
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Python / FastAPI
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+
+# Logs & OS artifacts
+*.log
+.DS_Store
+Thumbs.db

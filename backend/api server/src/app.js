@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import { clerkMiddleware } from '@clerk/express';
 import { checkDatabaseHealth } from './db/pool.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import telemetryRoutes from './routes/telemetry.routes.js';
 
 export const app = express();
 
@@ -51,6 +52,8 @@ app.get('/api/health', async (_req, res) => {
     });
   }
 });
+
+app.use('/api', telemetryRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

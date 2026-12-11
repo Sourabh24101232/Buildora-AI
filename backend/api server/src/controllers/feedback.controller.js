@@ -1,0 +1,125 @@
+import { query } from '../db/pool.js';
+import { AppError } from '../middleware/errorHandler.js';
+
+const ALLOWED_CATEGORIES = new Set(['General', 'Bug', 'Curriculum', 'Feature Request']);
+const MAX_NAME_LENGTH = 100;
+const MAX_ROLE_LENGTH = 100;
+const MAX_COMMENT_LENGTH = 2000;
+
+/**
+ * GET /api/feedback
+ * Returns aggregate star rating summary, 5-star breakdown distribution, and recent reviews.
+ */
+export async function getFeedback(_req, res) {
+  const [statsRes, distRes, reviewsRes] = await Promise.all([
+    query(
+      `SELECT
+         COUNT(*)::int AS total_reviews,
+         COALESCE(ROUND(AVG(rating)::numeric, 1), 0)::float AS average_rating
+       FROM feedback_submissions`
+    ),
+    query(
+      `SELECT rating, COUNT(*)::int AS count
+       FROM feedback_submissions
+       GROUP BY rating`
+    ),
+    query(
+      `SELECT id, author_name, author_role, category, rating, comment, created_at
+       FROM feedback_submissions
+       ORDER BY created_at DESC
+       LIMIT 50`
+    ),
+  ]);
+
+  const totalReviews = statsRes.rows[0]?.total_reviews || 0;
+  const averageRating = statsRes.rows[0]?.average_rating || 0;
+  const countsMap = new Map(distRes.rows.map((r) => [r.rating, r.count]));
+
+  const distribution = [5, 4, 3, 2, 1].map((stars) => {
+    const count = countsMap.get(stars) || 0;
+    const percentage = totalReviews > 0 ? Math.round((count / totalReviews) * 100) : 0;
+    return { stars, count, percentage };
+  });
+
+  const reviews = reviewsRes.rows.map((r) => ({
+    id: r.id,
+    name: r.author_name,
+    role: r.author_role,
+    category: r.category,
+    rating: r.rating,
+    comment: r.comment,
+    createdAt: r.created_at,
+  }));
+
+  return res.status(200).json({
+    summary: {
+      averageRating,
+      totalReviews,
+      distribution,
+    },
+    reviews,
+  });
+}
+
+/**
+ * POST /api/feedback
+ * Validates and persists a builder's feedback review into feedback_submissions.
+ */
+export async function submitFeedback(req, res) {
+  const rawRating = req.body?.rating;
+  const rating = Number(rawRating);
+
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'rating must be an integer between 1 and 5.');
+  }
+
+  const comment = typeof req.body?.comment === 'string' ? req.body.comment.trim() : '';
+  if (!comment) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'comment is required.');
+  }
+  if (comment.length > MAX_COMMENT_LENGTH) {
+    throw new AppError(
+      400,
+      'VALIDATION_ERROR',
+      `comment must be ${MAX_COMMENT_LENGTH} characters or fewer.`
+    );
+  }
+
+  const category =
+    typeof req.body?.category === 'string' && req.body.category.trim()
+      ? req.body.category.trim()
+      : 'General';
+  if (!ALLOWED_CATEGORIES.has(category)) {
+    throw new AppError(
+      400,
+      'VALIDATION_ERROR',
+      'category must be one of General, Bug, Curriculum, or Feature Request.'
+    );
+  }
+
+  const rawName = typeof req.body?.authorName === 'string' ? req.body.authorName.trim() : '';
+  const authorName = (rawName || req.user.username || 'Builder').slice(0, MAX_NAME_LENGTH);
+
+  const rawRole = typeof req.body?.authorRole === 'string' ? req.body.authorRole.trim() : '';
+  const authorRole = (rawRole || 'Software Builder').slice(0, MAX_ROLE_LENGTH);
+
+  const { rows } = await query(
+    `INSERT INTO feedback_submissions (user_id, author_name, author_role, category, rating, comment)
+     VALUES ($1, $2, $3, $4, $5, $6)
+     RETURNING id, author_name, author_role, category, rating, comment, created_at`,
+    [req.user.id, authorName, authorRole, category, rating, comment]
+  );
+
+  const saved = rows[0];
+  return res.status(201).json({
+    review: {
+      id: saved.id,
+      name: saved.author_name,
+      role: saved.author_role,
+      category: saved.category,
+      rating: saved.rating,
+      comment: saved.comment,
+      createdAt: saved.created_at,
+    },
+  });
+}

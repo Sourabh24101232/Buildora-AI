@@ -10,6 +10,7 @@ import curriculumRoutes from './routes/curriculum.routes.js';
 import notesRoutes from './routes/notes.routes.js';
 import progressRoutes from './routes/progress.routes.js';
 import aiRoutes from './routes/ai.routes.js';
+import projectsRoutes from './routes/projects.routes.js';
 
 export const app = express();
 
@@ -62,6 +63,7 @@ app.use('/api', curriculumRoutes);
 app.use('/api', notesRoutes);
 app.use('/api', progressRoutes);
 app.use('/api', aiRoutes);
+app.use('/api', projectsRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

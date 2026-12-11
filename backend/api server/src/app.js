@@ -13,6 +13,7 @@ import aiRoutes from './routes/ai.routes.js';
 import projectsRoutes from './routes/projects.routes.js';
 import profileRoutes from './routes/profile.routes.js';
 import feedbackRoutes from './routes/feedback.routes.js';
+import adminRoutes from './routes/admin.routes.js';
 
 export const app = express();
 
@@ -68,6 +69,7 @@ app.use('/api', aiRoutes);
 app.use('/api', projectsRoutes);
 app.use('/api', profileRoutes);
 app.use('/api', feedbackRoutes);
+app.use('/api/admin', adminRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

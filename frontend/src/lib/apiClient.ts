@@ -1,0 +1,534 @@
+import type {
+  AdminCurriculumChapter,
+  AdminCurriculumResponse,
+  AdminCurriculumTopic,
+  AdminProjectSpec,
+  ApiErrorEnvelope,
+  AskAiRequest,
+  AskAiResponse,
+  AuditProjectInput,
+  CurriculumResponse,
+  Difficulty,
+  FeedbackResponse,
+  FeedbackReview,
+  HallOfCraftsmanshipResponse,
+  HeartbeatResponse,
+  ProfileSummaryResponse,
+  ProjectAuditResult,
+  ProjectStateResponse,
+  ProjectStateUpdate,
+  ReorderCurriculumPayload,
+  ShowcaseToggleResponse,
+  SiteSettingKey,
+  SiteSettingsResponse,
+  SpecCheckResponse,
+  SubmitFeedbackInput,
+  TelemetrySnapshot,
+  TopicNotesResponse,
+  TopicProgressResponse,
+  TopicProgressUpdate,
+} from '@/types/buildora';
+
+export type TokenGetter = () => Promise<string | null>;
+
+/** Structured error thrown when the Express backend returns a non-2xx response or cannot be reached. */
+export class ApiClientError extends Error {
+  readonly status: number;
+  readonly code: string;
+  readonly details?: unknown;
+
+  constructor(status: number, code: string, message: string, details?: unknown) {
+    super(message);
+    this.name = 'ApiClientError';
+    this.status = status;
+    this.code = code;
+    this.details = details;
+  }
+}
+
+export function getApiBaseUrl(): string {
+  const configured = process.env.NEXT_PUBLIC_API_URL?.trim();
+  const base = configured && configured.length > 0 ? configured : 'http://localhost:5000';
+  return base.replace(/\/+$/, '');
+}
+
+interface RequestOptions {
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  body?: unknown;
+  token?: string | null;
+  getToken?: TokenGetter;
+  headers?: Record<string, string>;
+  signal?: AbortSignal;
+  cache?: RequestCache;
+}
+
+async function resolveBearerToken(
+  explicitToken?: string | null,
+  getToken?: TokenGetter
+): Promise<string | null> {
+  if (explicitToken) return explicitToken;
+  if (!getToken) return null;
+  try {
+    return await getToken();
+  } catch {
+    return null;
+  }
+}
+
+export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const {
+    method = 'GET',
+    body,
+    token,
+    getToken,
+    headers: customHeaders = {},
+    signal,
+    cache = 'no-store',
+  } = options;
+
+  const bearerToken = await resolveBearerToken(token, getToken);
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    ...customHeaders,
+  };
+
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+  }
+  if (bearerToken) {
+    headers.Authorization = `Bearer ${bearerToken}`;
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(`${getApiBaseUrl()}${path}`, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal,
+      cache,
+    });
+  } catch (err) {
+    const message =
+      err instanceof Error && err.name === 'AbortError'
+        ? 'Request cancelled.'
+        : 'Unable to reach Buildora API server.';
+    throw new ApiClientError(0, 'NETWORK_ERROR', message);
+  }
+
+  const contentType = response.headers.get('content-type') || '';
+  const isJson = contentType.includes('application/json');
+  const parsedBody = isJson ? await response.json().catch(() => null) : null;
+
+  if (!response.ok) {
+    const errorObj = (parsedBody as Partial<ApiErrorEnvelope> | null)?.error;
+    throw new ApiClientError(
+      response.status,
+      errorObj?.code || `HTTP_${response.status}`,
+      errorObj?.message || `API request failed with status ${response.status}.`,
+      errorObj?.details
+    );
+  }
+
+  return parsedBody as T;
+}
+
+// ============================================================================
+// Domain API Functions
+// ============================================================================
+
+export const telemetryApi = {
+  getTelemetry(signal?: AbortSignal) {
+    return apiRequest<TelemetrySnapshot>('/api/telemetry', { signal });
+  },
+
+  sendHeartbeat(
+    payload: { visitorId?: string },
+    options?: { getToken?: TokenGetter; token?: string | null; signal?: AbortSignal }
+  ) {
+    return apiRequest<HeartbeatResponse>('/api/telemetry/heartbeat', {
+      method: 'POST',
+      body: payload,
+      getToken: options?.getToken,
+      token: options?.token,
+      signal: options?.signal,
+    });
+  },
+
+  getSiteSettings(signal?: AbortSignal) {
+    return apiRequest<SiteSettingsResponse>('/api/site-settings', { signal });
+  },
+};
+
+export const curriculumApi = {
+  getCurriculum(options?: { getToken?: TokenGetter; token?: string | null; signal?: AbortSignal }) {
+    return apiRequest<CurriculumResponse>('/api/curriculum', options);
+  },
+};
+
+export const notesApi = {
+  getTopicNotes(
+    topicId: string,
+    options?: { getToken?: TokenGetter; token?: string | null; signal?: AbortSignal }
+  ) {
+    return apiRequest<TopicNotesResponse>(
+      `/api/topics/${encodeURIComponent(topicId)}/notes`,
+      options
+    );
+  },
+
+  saveTopicPersonalNotes(
+    topicId: string,
+    content: string,
+    options: { getToken?: TokenGetter; token?: string | null; signal?: AbortSignal }
+  ) {
+    return apiRequest<TopicNotesResponse>(`/api/topics/${encodeURIComponent(topicId)}/notes`, {
+      method: 'PUT',
+      body: { content },
+      ...options,
+    });
+  },
+
+  resetTopicPersonalNotes(
+    topicId: string,
+    options: { getToken?: TokenGetter; token?: string | null; signal?: AbortSignal }
+  ) {
+    return apiRequest<TopicNotesResponse>(`/api/topics/${encodeURIComponent(topicId)}/notes`, {
+      method: 'DELETE',
+      ...options,
+    });
+  },
+};
+
+export const progressApi = {
+  updateTopicProgress(
+    topicId: string,
+    payload: TopicProgressUpdate,
+    options: { getToken?: TokenGetter; token?: string | null; signal?: AbortSignal }
+  ) {
+    return apiRequest<TopicProgressResponse>(
+      `/api/progress/topics/${encodeURIComponent(topicId)}`,
+      {
+        method: 'PATCH',
+        body: payload,
+        ...options,
+      }
+    );
+  },
+
+  updateSpecCheck(
+    specId: string,
+    checked: boolean,
+    options: { getToken?: TokenGetter; token?: string | null; signal?: AbortSignal }
+  ) {
+    return apiRequest<SpecCheckResponse>(`/api/progress/specs/${encodeURIComponent(specId)}`, {
+      method: 'PATCH',
+      body: { checked },
+      ...options,
+    });
+  },
+
+  updateProjectState(
+    stepId: string,
+    payload: ProjectStateUpdate,
+    options: { getToken?: TokenGetter; token?: string | null; signal?: AbortSignal }
+  ) {
+    return apiRequest<ProjectStateResponse>(`/api/projects/${encodeURIComponent(stepId)}/state`, {
+      method: 'PATCH',
+      body: payload,
+      ...options,
+    });
+  },
+};
+
+export const aiApi = {
+  askBuildoraAi(
+    payload: AskAiRequest,
+    options: { getToken?: TokenGetter; token?: string | null; signal?: AbortSignal }
+  ) {
+    return apiRequest<AskAiResponse>('/api/ai/ask', {
+      method: 'POST',
+      body: payload,
+      ...options,
+    });
+  },
+};
+
+export const projectsApi = {
+  auditProjectRepo(
+    stepId: string,
+    payload: AuditProjectInput,
+    options: { getToken?: TokenGetter; token?: string | null; signal?: AbortSignal }
+  ) {
+    return apiRequest<ProjectAuditResult>(`/api/projects/${encodeURIComponent(stepId)}/audit`, {
+      method: 'POST',
+      body: payload,
+      ...options,
+    });
+  },
+
+  toggleProjectShowcase(
+    stepId: string,
+    showcased: boolean,
+    options: { getToken?: TokenGetter; token?: string | null; signal?: AbortSignal }
+  ) {
+    return apiRequest<ShowcaseToggleResponse>(
+      `/api/projects/${encodeURIComponent(stepId)}/showcase`,
+      {
+        method: 'PATCH',
+        body: { showcased },
+        ...options,
+      }
+    );
+  },
+
+  getHallOfCraftsmanship(
+    stepId: string,
+    options?: { getToken?: TokenGetter; token?: string | null; signal?: AbortSignal }
+  ) {
+    return apiRequest<HallOfCraftsmanshipResponse>(
+      `/api/projects/${encodeURIComponent(stepId)}/hall-of-craftsmanship`,
+      options
+    );
+  },
+};
+
+export const profileApi = {
+  getSummary(options: { getToken?: TokenGetter; token?: string | null; signal?: AbortSignal }) {
+    return apiRequest<ProfileSummaryResponse>('/api/profile/summary', options);
+  },
+};
+
+export const feedbackApi = {
+  getFeedback(signal?: AbortSignal) {
+    return apiRequest<FeedbackResponse>('/api/feedback', { signal });
+  },
+
+  submitFeedback(
+    payload: SubmitFeedbackInput,
+    options: { getToken?: TokenGetter; token?: string | null; signal?: AbortSignal }
+  ) {
+    return apiRequest<{ review: FeedbackReview }>('/api/feedback', {
+      method: 'POST',
+      body: payload,
+      ...options,
+    });
+  },
+};
+
+export const adminApi = {
+  getCurriculum(options: { getToken?: TokenGetter; token?: string | null; signal?: AbortSignal }) {
+    return apiRequest<AdminCurriculumResponse>('/api/admin/curriculum', options);
+  },
+
+  createStep(
+    payload: { isProject: boolean; phase?: number; insertAt?: number; title?: string },
+    options: { getToken?: TokenGetter; token?: string | null }
+  ) {
+    return apiRequest<{
+      step: { id: string; title: string; phase: number; isProject: boolean; orderIndex: number };
+    }>('/api/admin/steps', {
+      method: 'POST',
+      body: payload,
+      ...options,
+    });
+  },
+
+  updateStep(
+    stepId: string,
+    payload: { title?: string; phase?: number; platformNotes?: string },
+    options: { getToken?: TokenGetter; token?: string | null }
+  ) {
+    return apiRequest<{ step: Record<string, unknown> }>(
+      `/api/admin/steps/${encodeURIComponent(stepId)}`,
+      {
+        method: 'PATCH',
+        body: payload,
+        ...options,
+      }
+    );
+  },
+
+  deleteStep(stepId: string, options: { getToken?: TokenGetter; token?: string | null }) {
+    return apiRequest<{ deleted: boolean; stepId: string }>(
+      `/api/admin/steps/${encodeURIComponent(stepId)}`,
+      {
+        method: 'DELETE',
+        ...options,
+      }
+    );
+  },
+
+  renumberSteps(options: { getToken?: TokenGetter; token?: string | null }) {
+    return apiRequest<{ ok: boolean; renumberedSteps: number; renumberedChapters: number }>(
+      '/api/admin/steps/renumber',
+      {
+        method: 'POST',
+        ...options,
+      }
+    );
+  },
+
+  createChapter(
+    stepId: string,
+    payload: { insertAt?: number; title?: string },
+    options: { getToken?: TokenGetter; token?: string | null }
+  ) {
+    return apiRequest<{ chapter: Omit<AdminCurriculumChapter, 'topics'> }>(
+      `/api/admin/steps/${encodeURIComponent(stepId)}/chapters`,
+      {
+        method: 'POST',
+        body: payload,
+        ...options,
+      }
+    );
+  },
+
+  updateChapter(
+    chapterId: string,
+    payload: { title: string },
+    options: { getToken?: TokenGetter; token?: string | null }
+  ) {
+    return apiRequest<{ chapter: Record<string, unknown> }>(
+      `/api/admin/chapters/${encodeURIComponent(chapterId)}`,
+      {
+        method: 'PATCH',
+        body: payload,
+        ...options,
+      }
+    );
+  },
+
+  deleteChapter(chapterId: string, options: { getToken?: TokenGetter; token?: string | null }) {
+    return apiRequest<{ deleted: boolean; chapterId: string }>(
+      `/api/admin/chapters/${encodeURIComponent(chapterId)}`,
+      {
+        method: 'DELETE',
+        ...options,
+      }
+    );
+  },
+
+  createTopic(
+    chapterId: string,
+    payload: { title?: string; difficulty?: Difficulty; platformNotes?: string },
+    options: { getToken?: TokenGetter; token?: string | null }
+  ) {
+    return apiRequest<{ topic: AdminCurriculumTopic }>(
+      `/api/admin/chapters/${encodeURIComponent(chapterId)}/topics`,
+      {
+        method: 'POST',
+        body: payload,
+        ...options,
+      }
+    );
+  },
+
+  updateTopic(
+    topicId: string,
+    payload: { title?: string; difficulty?: Difficulty; platformNotes?: string },
+    options: { getToken?: TokenGetter; token?: string | null }
+  ) {
+    return apiRequest<{ topic: AdminCurriculumTopic }>(
+      `/api/admin/topics/${encodeURIComponent(topicId)}`,
+      {
+        method: 'PATCH',
+        body: payload,
+        ...options,
+      }
+    );
+  },
+
+  deleteTopic(topicId: string, options: { getToken?: TokenGetter; token?: string | null }) {
+    return apiRequest<{ deleted: boolean; topicId: string }>(
+      `/api/admin/topics/${encodeURIComponent(topicId)}`,
+      {
+        method: 'DELETE',
+        ...options,
+      }
+    );
+  },
+
+  updateVariant(
+    variantId: string,
+    payload: { title?: string; difficulty?: Difficulty },
+    options: { getToken?: TokenGetter; token?: string | null }
+  ) {
+    return apiRequest<{ variant: Record<string, unknown> }>(
+      `/api/admin/variants/${encodeURIComponent(variantId)}`,
+      {
+        method: 'PATCH',
+        body: payload,
+        ...options,
+      }
+    );
+  },
+
+  createSpec(
+    variantId: string,
+    payload: { label?: string },
+    options: { getToken?: TokenGetter; token?: string | null }
+  ) {
+    return apiRequest<{ spec: AdminProjectSpec }>(
+      `/api/admin/variants/${encodeURIComponent(variantId)}/specs`,
+      {
+        method: 'POST',
+        body: payload,
+        ...options,
+      }
+    );
+  },
+
+  updateSpec(
+    specId: string,
+    payload: { label: string },
+    options: { getToken?: TokenGetter; token?: string | null }
+  ) {
+    return apiRequest<{ spec: AdminProjectSpec }>(
+      `/api/admin/specs/${encodeURIComponent(specId)}`,
+      {
+        method: 'PATCH',
+        body: payload,
+        ...options,
+      }
+    );
+  },
+
+  deleteSpec(specId: string, options: { getToken?: TokenGetter; token?: string | null }) {
+    return apiRequest<{ deleted: boolean; specId: string }>(
+      `/api/admin/specs/${encodeURIComponent(specId)}`,
+      {
+        method: 'DELETE',
+        ...options,
+      }
+    );
+  },
+
+  reorderCurriculum(
+    payload: ReorderCurriculumPayload,
+    options: { getToken?: TokenGetter; token?: string | null }
+  ) {
+    return apiRequest<{ reordered: boolean }>('/api/admin/reorder', {
+      method: 'PATCH',
+      body: payload,
+      ...options,
+    });
+  },
+
+  updateSiteSettings(
+    payload:
+      | { key: SiteSettingKey; value: unknown }
+      | { settings: Partial<Record<SiteSettingKey, unknown>> },
+    options: { getToken?: TokenGetter; token?: string | null }
+  ) {
+    return apiRequest<{ ok: boolean; updatedKeys: string[] }>('/api/admin/site-settings', {
+      method: 'PUT',
+      body: payload,
+      ...options,
+    });
+  },
+
+  getFeedback(options: { getToken?: TokenGetter; token?: string | null; signal?: AbortSignal }) {
+    return apiRequest<FeedbackResponse>('/api/admin/feedback', options);
+  },
+};

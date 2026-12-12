@@ -3,6 +3,7 @@ from fastapi.responses import JSONResponse
 
 from app.config import settings
 from app.routers.ask import router as ask_router
+from app.routers.audit import router as audit_router
 from app.security import is_valid_internal_secret
 
 app = FastAPI(
@@ -37,3 +38,4 @@ async def health_check():
 
 
 app.include_router(ask_router)
+app.include_router(audit_router)

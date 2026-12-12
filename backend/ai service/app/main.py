@@ -2,6 +2,7 @@ from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 
 from app.config import settings
+from app.routers.ask import router as ask_router
 from app.security import is_valid_internal_secret
 
 app = FastAPI(
@@ -33,3 +34,6 @@ async def health_check():
         "mentor_model": settings.gemini_mentor_model,
         "audit_model": settings.gemini_audit_model,
     }
+
+
+app.include_router(ask_router)

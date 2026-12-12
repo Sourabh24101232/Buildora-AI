@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Inter, JetBrains_Mono, Playfair_Display } from 'next/font/google';
 import { ClerkProvider } from '@clerk/nextjs';
 import type { ReactNode } from 'react';
+import { Navbar } from '@/components/layout/Navbar';
 import { AppProviders } from '@/components/providers/AppProviders';
 import './globals.css';
 
@@ -59,7 +60,10 @@ export default function RootLayout({
         className={`${playfair.variable} ${inter.variable} ${jetbrainsMono.variable}`}
       >
         <body className="min-h-screen flex flex-col antialiased">
-          <AppProviders>{children}</AppProviders>
+          <AppProviders>
+            <Navbar />
+            <main className="flex-1">{children}</main>
+          </AppProviders>
         </body>
       </html>
     </ClerkProvider>

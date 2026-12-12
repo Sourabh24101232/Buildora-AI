@@ -12,6 +12,8 @@ out/
 dist/
 build/
 next-env.d.ts
+AGENTS.md
+agents.md
 *.tsbuildinfo
 npm-debug.log*
 yarn-debug.log*

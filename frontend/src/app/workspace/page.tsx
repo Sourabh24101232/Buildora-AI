@@ -11,6 +11,7 @@ import {
 } from '@/components/workspace/FilterBar';
 import { ResumeBanner } from '@/components/workspace/ResumeBanner';
 import { StepCard } from '@/components/workspace/StepCard';
+import { TopicNotesPanel } from '@/components/workspace/TopicNotesPanel';
 import { WorkspaceHeader } from '@/components/workspace/WorkspaceHeader';
 import { useTelemetryHeartbeat } from '@/hooks/useTelemetryHeartbeat';
 import {
@@ -24,6 +25,7 @@ import type {
   CurriculumStep,
   CurriculumTopicMeta,
   NextIncompleteTarget,
+  TopicNotesResponse,
   WorkspaceHeaderSetting,
 } from '@/types/buildora';
 
@@ -51,7 +53,15 @@ export default function WorkspacePage() {
   const [expandedStepIds, setExpandedStepIds] = useState<Set<string>>(() => new Set());
   const [expandedChapterIds, setExpandedChapterIds] = useState<Set<string>>(() => new Set());
   const [openTopicNoteIds, setOpenTopicNoteIds] = useState<Set<string>>(() => new Set());
+  const [notesByTopic, setNotesByTopic] = useState<Record<string, TopicNotesResponse>>({});
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
+
+  const handleNotesUpdated = useCallback((topicId: string, loadedNotes: TopicNotesResponse) => {
+    setNotesByTopic((prev) => ({
+      ...prev,
+      [topicId]: loadedNotes,
+    }));
+  }, []);
 
   const [activePhase, setActivePhase] = useState<PhaseFilter>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -485,6 +495,13 @@ export default function WorkspacePage() {
               onToggleExpandNotes={toggleExpandNotes}
               onToggleTopicDone={(topicId) => void handleToggleTopicDone(topicId)}
               onToggleTopicBookmark={(topicId) => void handleToggleTopicBookmark(topicId)}
+              renderTopicNotes={(topic) => (
+                <TopicNotesPanel
+                  topicId={topic.id}
+                  cachedNotes={notesByTopic[topic.id]}
+                  onNotesUpdated={handleNotesUpdated}
+                />
+              )}
             />
           ))}
         </div>

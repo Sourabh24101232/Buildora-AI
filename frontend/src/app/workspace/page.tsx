@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@clerk/nextjs';
-import { ArrowUp, Check, ChevronDown, ChevronRight, RefreshCw } from 'lucide-react';
+import { ArrowUp, RefreshCw } from 'lucide-react';
 import toast from 'react-hot-toast';
 import {
   FilterBar,
@@ -10,12 +10,19 @@ import {
   type StatusFilter,
 } from '@/components/workspace/FilterBar';
 import { ResumeBanner } from '@/components/workspace/ResumeBanner';
+import { StepCard } from '@/components/workspace/StepCard';
 import { WorkspaceHeader } from '@/components/workspace/WorkspaceHeader';
 import { useTelemetryHeartbeat } from '@/hooks/useTelemetryHeartbeat';
-import { ApiClientError, curriculumApi, telemetryApi } from '@/lib/apiClient';
+import {
+  ApiClientError,
+  curriculumApi,
+  progressApi,
+  telemetryApi,
+} from '@/lib/apiClient';
 import type {
   CurriculumResponse,
   CurriculumStep,
+  CurriculumTopicMeta,
   NextIncompleteTarget,
   WorkspaceHeaderSetting,
 } from '@/types/buildora';
@@ -43,6 +50,7 @@ export default function WorkspacePage() {
 
   const [expandedStepIds, setExpandedStepIds] = useState<Set<string>>(() => new Set());
   const [expandedChapterIds, setExpandedChapterIds] = useState<Set<string>>(() => new Set());
+  const [openTopicNoteIds, setOpenTopicNoteIds] = useState<Set<string>>(() => new Set());
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
 
   const [activePhase, setActivePhase] = useState<PhaseFilter>('all');
@@ -125,6 +133,157 @@ export default function WorkspacePage() {
       }
       return next;
     });
+  };
+
+  const toggleExpandNotes = (topicId: string) => {
+    setOpenTopicNoteIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(topicId)) {
+        next.delete(topicId);
+      } else {
+        next.add(topicId);
+      }
+      return next;
+    });
+  };
+
+  const applyTopicMutation = (
+    current: CurriculumResponse,
+    targetTopicId: string,
+    updater: (topic: CurriculumTopicMeta) => CurriculumTopicMeta
+  ): { next: CurriculumResponse; updatedTopic: CurriculumTopicMeta | null } => {
+    let updatedTopic: CurriculumTopicMeta | null = null;
+    let totalItems = 0;
+    let completedItems = 0;
+    let nextIncompleteTopic: NextIncompleteTarget | null = null;
+
+    const nextSteps = current.steps.map((step): CurriculumStep => {
+      if (step.isProject) {
+        totalItems += step.total;
+        completedItems += step.completed;
+        if (!nextIncompleteTopic && step.completed < step.total) {
+          nextIncompleteTopic = {
+            kind: 'project',
+            stepId: step.id,
+            stepTitle: step.title,
+            title: 'Submit GitHub Repository for AI Code Audit',
+          };
+        }
+        return step;
+      }
+
+      let stepTotal = 0;
+      let stepCompleted = 0;
+
+      const nextChapters = step.chapters.map((chapter) => {
+        let chapterCompleted = 0;
+        const nextTopics = chapter.topics.map((topic) => {
+          const nextTopic = topic.id === targetTopicId ? updater(topic) : topic;
+          if (topic.id === targetTopicId) {
+            updatedTopic = nextTopic;
+          }
+          if (nextTopic.done) chapterCompleted += 1;
+          if (!nextIncompleteTopic && !nextTopic.done) {
+            nextIncompleteTopic = {
+              kind: 'topic',
+              stepId: step.id,
+              stepTitle: step.title,
+              chapterId: chapter.id,
+              chapterTitle: chapter.title,
+              topicId: nextTopic.id,
+              title: nextTopic.title,
+            };
+          }
+          return nextTopic;
+        });
+
+        stepTotal += nextTopics.length;
+        stepCompleted += chapterCompleted;
+        return {
+          ...chapter,
+          total: nextTopics.length,
+          completed: chapterCompleted,
+          topics: nextTopics,
+        };
+      });
+
+      totalItems += stepTotal;
+      completedItems += stepCompleted;
+      return {
+        ...step,
+        total: stepTotal,
+        completed: stepCompleted,
+        chapters: nextChapters,
+      };
+    });
+
+    return {
+      updatedTopic,
+      next: {
+        steps: nextSteps,
+        summary: {
+          total: totalItems,
+          completed: completedItems,
+          progressPercentage:
+            totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 0,
+        },
+        nextIncompleteTopic,
+      },
+    };
+  };
+
+  const handleToggleTopicDone = async (topicId: string) => {
+    if (!curriculum) return;
+    const previous = curriculum;
+    const { next, updatedTopic } = applyTopicMutation(previous, topicId, (topic) => ({
+      ...topic,
+      done: !topic.done,
+    }));
+    if (!updatedTopic) return;
+
+    setCurriculum(next);
+
+    try {
+      await progressApi.updateTopicProgress(
+        topicId,
+        { completed: updatedTopic.done },
+        { getToken }
+      );
+      toast.success(
+        updatedTopic.done ? 'Topic marked as completed.' : 'Topic marked as incomplete.'
+      );
+    } catch (err) {
+      setCurriculum(previous);
+      toast.error(
+        err instanceof Error ? err.message : 'Unable to save topic progress.'
+      );
+    }
+  };
+
+  const handleToggleTopicBookmark = async (topicId: string) => {
+    if (!curriculum) return;
+    const previous = curriculum;
+    const { next, updatedTopic } = applyTopicMutation(previous, topicId, (topic) => ({
+      ...topic,
+      starred: !topic.starred,
+    }));
+    if (!updatedTopic) return;
+
+    setCurriculum(next);
+
+    try {
+      await progressApi.updateTopicProgress(
+        topicId,
+        { bookmarked: updatedTopic.starred },
+        { getToken }
+      );
+      toast.success(updatedTopic.starred ? 'Topic bookmarked.' : 'Bookmark removed.');
+    } catch (err) {
+      setCurriculum(previous);
+      toast.error(
+        err instanceof Error ? err.message : 'Unable to save bookmark.'
+      );
+    }
   };
 
   const handleJumpToNextUp = (target: NextIncompleteTarget) => {
@@ -313,127 +472,21 @@ export default function WorkspacePage() {
         </div>
       ) : (
         <div className="space-y-4">
-          {filteredSteps.map((step) => {
-          const isOpen = expandedStepIds.has(step.id);
-          const isCompleted = step.total > 0 && step.completed >= step.total;
-          const isHighlighted = highlightedId === step.id;
-
-          return (
-            <article
+          {filteredSteps.map((step) => (
+            <StepCard
               key={step.id}
-              id={`workspace-step-${step.id}`}
-              className={`bg-bg-surface border rounded-sm transition-all border-t-4 ${
-                step.isProject ? 'border-t-accent-gold' : 'border-t-text-muted'
-              } ${
-                isHighlighted
-                  ? 'border-border-gold ring-1 ring-accent-gold/30'
-                  : 'border-border-subtle'
-              }`}
-            >
-              <button
-                type="button"
-                onClick={() => toggleStep(step.id)}
-                className="w-full px-6 py-5 flex items-center justify-between gap-4 text-left cursor-pointer"
-                aria-expanded={isOpen}
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <span className="font-mono text-[10px] uppercase tracking-widest px-2 py-0.5 rounded-sm bg-bg-elevated border border-border-subtle text-text-muted shrink-0">
-                    Phase {step.phase}
-                  </span>
-                  <h2 className="text-base sm:text-lg font-semibold text-text-primary truncate">
-                    {step.title}
-                  </h2>
-                  {step.isProject && (
-                    <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-sm bg-accent-gold-tint border border-border-gold text-accent-gold font-semibold shrink-0">
-                      Project Milestone
-                    </span>
-                  )}
-                  {isCompleted && (
-                    <Check
-                      className="w-4 h-4 text-status-emerald shrink-0"
-                      aria-label="Step completed"
-                    />
-                  )}
-                </div>
-
-                <div className="flex items-center gap-3 shrink-0">
-                  <span className="font-mono text-xs text-text-muted">
-                    {step.completed} / {step.total}
-                  </span>
-                  {isOpen ? (
-                    <ChevronDown className="w-4 h-4 text-text-muted" />
-                  ) : (
-                    <ChevronRight className="w-4 h-4 text-text-muted" />
-                  )}
-                </div>
-              </button>
-
-              {isOpen && (
-                <div className="border-t border-border-subtle px-6 py-4 space-y-3 bg-bg-elevated/40">
-                  {step.isProject ? (
-                    <p className="text-xs text-text-secondary">
-                      {step.choices.length} implementation tracks ready in Step 37+.
-                    </p>
-                  ) : (
-                    step.chapters.map((chapter) => {
-                      const chapterOpen = expandedChapterIds.has(chapter.id);
-                      return (
-                        <div
-                          key={chapter.id}
-                          className="border border-border-subtle rounded-sm bg-bg-surface"
-                        >
-                          <button
-                            type="button"
-                            onClick={() => toggleChapter(chapter.id)}
-                            className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left cursor-pointer"
-                            aria-expanded={chapterOpen}
-                          >
-                            <span className="text-xs sm:text-sm font-medium text-text-primary">
-                              {chapter.title}
-                            </span>
-                            <div className="flex items-center gap-2 shrink-0">
-                              <span className="font-mono text-[11px] text-text-muted">
-                                {chapter.completed} / {chapter.total}
-                              </span>
-                              {chapterOpen ? (
-                                <ChevronDown className="w-3.5 h-3.5 text-text-muted" />
-                              ) : (
-                                <ChevronRight className="w-3.5 h-3.5 text-text-muted" />
-                              )}
-                            </div>
-                          </button>
-
-                          {chapterOpen && (
-                            <ul className="border-t border-border-subtle divide-y divide-border-subtle">
-                              {chapter.topics.map((topic) => (
-                                <li
-                                  key={topic.id}
-                                  id={`workspace-topic-${topic.id}`}
-                                  className={`px-4 py-3 flex items-center justify-between gap-3 text-xs sm:text-sm transition-colors ${
-                                    highlightedId === topic.id
-                                      ? 'bg-accent-gold-tint'
-                                      : ''
-                                  }`}
-                                >
-                                  <span className="text-text-primary font-medium">
-                                    {topic.title}
-                                  </span>
-                                  <span className="font-mono text-[10px] uppercase tracking-wider text-text-muted shrink-0">
-                                    {topic.difficulty}
-                                  </span>
-                                </li>
-                              ))}
-                            </ul>
-                          )}
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
-              )}
-            </article>
-          );
-        })}
+              step={step}
+              isExpanded={expandedStepIds.has(step.id)}
+              expandedChapterIds={expandedChapterIds}
+              openTopicNoteIds={openTopicNoteIds}
+              highlightedId={highlightedId}
+              onToggleStep={toggleStep}
+              onToggleChapter={toggleChapter}
+              onToggleExpandNotes={toggleExpandNotes}
+              onToggleTopicDone={(topicId) => void handleToggleTopicDone(topicId)}
+              onToggleTopicBookmark={(topicId) => void handleToggleTopicBookmark(topicId)}
+            />
+          ))}
         </div>
       )}
 

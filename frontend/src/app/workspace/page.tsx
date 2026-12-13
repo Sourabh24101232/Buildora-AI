@@ -9,6 +9,7 @@ import {
   type PhaseFilter,
   type StatusFilter,
 } from '@/components/workspace/FilterBar';
+import { ProjectSpecsChecklist } from '@/components/workspace/ProjectSpecsChecklist';
 import {
   ProjectStepCard,
   type ProjectSubTab,
@@ -333,6 +334,39 @@ export default function WorkspacePage() {
     }
   };
 
+  const handleToggleSpecCheck = async (stepId: string, specId: string) => {
+    if (!curriculum) return;
+    const previous = curriculum;
+    let nextCheckedValue: boolean | null = null;
+
+    const nextSteps = previous.steps.map((step) => {
+      if (step.id !== stepId || !step.isProject) return step;
+      return {
+        ...step,
+        choices: step.choices.map((choice) => ({
+          ...choice,
+          expectations: choice.expectations.map((spec) => {
+            if (spec.id !== specId) return spec;
+            nextCheckedValue = !spec.checked;
+            return { ...spec, checked: !spec.checked };
+          }),
+        })),
+      };
+    });
+
+    if (nextCheckedValue === null) return;
+    setCurriculum({ ...previous, steps: nextSteps });
+
+    try {
+      await progressApi.updateSpecCheck(specId, nextCheckedValue, { getToken });
+    } catch (err) {
+      setCurriculum(previous);
+      toast.error(
+        err instanceof Error ? err.message : 'Unable to save expectation checklist state.'
+      );
+    }
+  };
+
   const handleJumpToNextUp = (target: NextIncompleteTarget) => {
     setActivePhase('all');
     setActiveFilter('all');
@@ -553,6 +587,15 @@ export default function WorkspacePage() {
                     void handleSelectProjectVariant(projectStep.id, variantId)
                   }
                   isSavingVariant={savingVariantStepId === projectStep.id}
+                  renderSpecsSection={(projStep, selectedVariant) => (
+                    <ProjectSpecsChecklist
+                      selectedVariant={selectedVariant}
+                      platformGuidance={projStep.platformGuidance}
+                      onToggleSpec={(specId) =>
+                        void handleToggleSpecCheck(projStep.id, specId)
+                      }
+                    />
+                  )}
                 />
               )}
             />

@@ -1,15 +1,21 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@clerk/nextjs';
-import { Check, ChevronDown, ChevronRight, RefreshCw } from 'lucide-react';
+import { ArrowUp, Check, ChevronDown, ChevronRight, RefreshCw } from 'lucide-react';
 import toast from 'react-hot-toast';
+import {
+  FilterBar,
+  type PhaseFilter,
+  type StatusFilter,
+} from '@/components/workspace/FilterBar';
 import { ResumeBanner } from '@/components/workspace/ResumeBanner';
 import { WorkspaceHeader } from '@/components/workspace/WorkspaceHeader';
 import { useTelemetryHeartbeat } from '@/hooks/useTelemetryHeartbeat';
 import { ApiClientError, curriculumApi, telemetryApi } from '@/lib/apiClient';
 import type {
   CurriculumResponse,
+  CurriculumStep,
   NextIncompleteTarget,
   WorkspaceHeaderSetting,
 } from '@/types/buildora';
@@ -38,6 +44,20 @@ export default function WorkspacePage() {
   const [expandedStepIds, setExpandedStepIds] = useState<Set<string>>(() => new Set());
   const [expandedChapterIds, setExpandedChapterIds] = useState<Set<string>>(() => new Set());
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
+
+  const [activePhase, setActivePhase] = useState<PhaseFilter>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [activeFilter, setActiveFilter] = useState<StatusFilter>('all');
+  const [showBackToTop, setShowBackToTop] = useState<boolean>(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setShowBackToTop(window.scrollY > 520);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const loadWorkspace = useCallback(
     async (signal?: AbortSignal) => {
@@ -108,6 +128,10 @@ export default function WorkspacePage() {
   };
 
   const handleJumpToNextUp = (target: NextIncompleteTarget) => {
+    setActivePhase('all');
+    setActiveFilter('all');
+    setSearchQuery('');
+
     setExpandedStepIds((prev) => new Set([...prev, target.stepId]));
     if (target.kind === 'topic' && target.chapterId) {
       const chId = target.chapterId;
@@ -127,6 +151,83 @@ export default function WorkspacePage() {
         element.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     }, 80);
+  };
+
+  const steps = curriculum?.steps ?? [];
+
+  const filteredSteps = useMemo<CurriculumStep[]>(() => {
+    const q = searchQuery.trim().toLowerCase();
+
+    return steps
+      .map((step): CurriculumStep | null => {
+        if (activePhase !== 'all' && step.phase !== activePhase) return null;
+        if (activeFilter === 'lectures' && step.isProject) return null;
+        if (activeFilter === 'projects' && !step.isProject) return null;
+        if (activeFilter === 'completed' && !(step.total > 0 && step.completed >= step.total)) {
+          return null;
+        }
+
+        if (step.isProject) {
+          if (activeFilter === 'starred') return null;
+          if (!q) return step;
+          const matchesTitle = step.title.toLowerCase().includes(q);
+          const matchesChoice = step.choices.some((choice) =>
+            choice.title.toLowerCase().includes(q)
+          );
+          return matchesTitle || matchesChoice ? step : null;
+        }
+
+        const matchingChapters = step.chapters
+          .map((chapter) => {
+            const matchingTopics = chapter.topics.filter((topic) => {
+              if (activeFilter === 'starred' && !topic.starred) return false;
+              if (!q) return true;
+              return (
+                topic.title.toLowerCase().includes(q) ||
+                chapter.title.toLowerCase().includes(q) ||
+                step.title.toLowerCase().includes(q)
+              );
+            });
+            return matchingTopics.length > 0 ? { ...chapter, topics: matchingTopics } : null;
+          })
+          .filter((chapter): chapter is NonNullable<typeof chapter> => chapter !== null);
+
+        if (matchingChapters.length === 0) return null;
+        return { ...step, chapters: matchingChapters };
+      })
+      .filter((step): step is CurriculumStep => step !== null);
+  }, [steps, activePhase, activeFilter, searchQuery]);
+
+  const areAllVisibleExpanded =
+    filteredSteps.length > 0 && filteredSteps.every((step) => expandedStepIds.has(step.id));
+
+  const handleToggleExpandCollapseAll = () => {
+    if (areAllVisibleExpanded) {
+      setExpandedStepIds((prev) => {
+        const next = new Set(prev);
+        filteredSteps.forEach((step) => next.delete(step.id));
+        return next;
+      });
+      return;
+    }
+
+    const visibleStepIds = new Set<string>();
+    const visibleChapterIds = new Set<string>();
+    filteredSteps.forEach((step) => {
+      visibleStepIds.add(step.id);
+      if (!step.isProject) {
+        step.chapters.forEach((chapter) => visibleChapterIds.add(chapter.id));
+      }
+    });
+
+    setExpandedStepIds((prev) => new Set([...prev, ...visibleStepIds]));
+    setExpandedChapterIds((prev) => new Set([...prev, ...visibleChapterIds]));
+  };
+
+  const handleResetFilters = () => {
+    setActivePhase('all');
+    setSearchQuery('');
+    setActiveFilter('all');
   };
 
   if (loading && !curriculum) {
@@ -174,7 +275,6 @@ export default function WorkspacePage() {
   }
 
   const summary = curriculum?.summary ?? { total: 0, completed: 0, progressPercentage: 0 };
-  const steps = curriculum?.steps ?? [];
 
   return (
     <div className="max-w-[1200px] mx-auto px-6 py-12">
@@ -185,9 +285,35 @@ export default function WorkspacePage() {
         onJump={handleJumpToNextUp}
       />
 
-      {/* Ordered Curriculum Pathway Steps (expanded interactively in Steps 33–39) */}
-      <div className="space-y-4">
-        {steps.map((step) => {
+      <FilterBar
+        activePhase={activePhase}
+        onPhaseChange={setActivePhase}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        activeFilter={activeFilter}
+        onFilterChange={setActiveFilter}
+        totalStepCount={steps.length}
+        areAllVisibleExpanded={areAllVisibleExpanded}
+        onToggleExpandCollapseAll={handleToggleExpandCollapseAll}
+      />
+
+      {/* Ordered Curriculum Pathway Steps (expanded interactively in Steps 34–39) */}
+      {filteredSteps.length === 0 ? (
+        <div className="bg-bg-surface border border-border-subtle p-12 text-center rounded-sm space-y-3">
+          <p className="text-sm text-text-muted">
+            No steps or topics match your current filter.
+          </p>
+          <button
+            type="button"
+            onClick={handleResetFilters}
+            className="border border-border-subtle hover:border-border-gold bg-bg-elevated text-text-primary px-4 py-2 text-[10px] uppercase tracking-wider rounded-sm transition-colors cursor-pointer"
+          >
+            Reset Filters
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {filteredSteps.map((step) => {
           const isOpen = expandedStepIds.has(step.id);
           const isCompleted = step.total > 0 && step.completed >= step.total;
           const isHighlighted = highlightedId === step.id;
@@ -308,7 +434,21 @@ export default function WorkspacePage() {
             </article>
           );
         })}
-      </div>
+        </div>
+      )}
+
+      {/* Floating Back to Top Button */}
+      {showBackToTop && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Back to top"
+          title="Back to Top"
+          className="fixed bottom-6 right-6 z-40 p-3 rounded-sm bg-bg-surface border border-border-gold text-accent-gold hover:bg-accent-gold hover:text-[#0A0A0B] shadow-xl transition-all cursor-pointer"
+        >
+          <ArrowUp className="w-4 h-4" />
+        </button>
+      )}
     </div>
   );
 }

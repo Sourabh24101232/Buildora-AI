@@ -4,6 +4,7 @@ import { Fragment, useCallback, useEffect, useState, type ReactNode } from 'reac
 import { useAuth } from '@clerk/nextjs';
 import { Edit3, RefreshCw, RotateCcw, Save } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { AskBuildoraDrawer } from '@/components/workspace/AskBuildoraDrawer';
 import { notesApi } from '@/lib/apiClient';
 import type { TopicNotesResponse } from '@/types/buildora';
 
@@ -302,8 +303,16 @@ export function TopicNotesPanel({
         </div>
       )}
 
-      {/* Ask Buildora AI Extension Slot (Step 36) */}
-      {renderAiSection ? renderAiSection(notes) : null}
+      {/* Inline Ask Buildora AI Contextual Mentor Drawer */}
+      {renderAiSection ? (
+        renderAiSection(notes)
+      ) : (
+        <AskBuildoraDrawer
+          topicId={notes.topicId}
+          topicTitle={notes.title}
+          formatAnswer={(text) => <FormattedNoteText text={text} />}
+        />
+      )}
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@clerk/nextjs';
-import { ArrowUp, RefreshCw } from 'lucide-react';
+import { ArrowUp, RefreshCw, SearchX } from 'lucide-react';
 import toast from 'react-hot-toast';
 import {
   FilterBar,
@@ -20,6 +20,7 @@ import { ResumeBanner } from '@/components/workspace/ResumeBanner';
 import { StepCard } from '@/components/workspace/StepCard';
 import { TopicNotesPanel } from '@/components/workspace/TopicNotesPanel';
 import { WorkspaceHeader } from '@/components/workspace/WorkspaceHeader';
+import { WorkspaceSkeleton } from '@/components/workspace/WorkspaceSkeleton';
 import { useTelemetryHeartbeat } from '@/hooks/useTelemetryHeartbeat';
 import {
   ApiClientError,
@@ -636,28 +637,7 @@ export default function WorkspacePage() {
   };
 
   if (loading && !curriculum) {
-    return (
-      <div className="max-w-[1200px] mx-auto px-6 py-12 space-y-6">
-        <div className="bg-bg-surface border border-border-subtle rounded-sm p-8 animate-pulse flex flex-col md:flex-row justify-between items-center gap-8">
-          <div className="flex-1 w-full space-y-3">
-            <div className="h-3 w-44 bg-bg-elevated rounded-sm" />
-            <div className="h-8 w-56 bg-bg-elevated rounded-sm" />
-            <div className="h-4 w-72 bg-bg-elevated rounded-sm" />
-            <div className="h-3 w-full max-w-xl bg-bg-elevated rounded-sm" />
-          </div>
-          <div className="w-32 h-32 rounded-full bg-bg-elevated shrink-0" />
-        </div>
-        <div className="h-16 bg-bg-surface border border-border-subtle rounded-sm animate-pulse" />
-        <div className="space-y-4">
-          {[1, 2, 3].map((item) => (
-            <div
-              key={item}
-              className="h-20 bg-bg-surface border border-border-subtle rounded-sm animate-pulse"
-            />
-          ))}
-        </div>
-      </div>
-    );
+    return <WorkspaceSkeleton />;
   }
 
   if (errorMessage && !curriculum) {
@@ -702,11 +682,19 @@ export default function WorkspacePage() {
         onToggleExpandCollapseAll={handleToggleExpandCollapseAll}
       />
 
-      {/* Ordered Curriculum Pathway Steps (expanded interactively in Steps 34–39) */}
+      {/* Ordered Curriculum Pathway Steps */}
       {filteredSteps.length === 0 ? (
         <div className="bg-bg-surface border border-border-subtle p-12 text-center rounded-sm space-y-3">
-          <p className="text-sm text-text-muted">
-            No steps or topics match your current filter.
+          <div className="w-10 h-10 mx-auto rounded-sm bg-bg-elevated border border-border-subtle flex items-center justify-center text-text-muted">
+            <SearchX className="w-5 h-5" />
+          </div>
+          <p className="text-sm font-serif text-text-primary">
+            No Matching Curriculum Modules
+          </p>
+          <p className="text-xs text-text-muted max-w-md mx-auto">
+            {searchQuery.trim()
+              ? `No steps or topics matched "${searchQuery.trim()}" under your active phase/status filters.`
+              : 'No steps or topics match your current phase or status filter.'}
           </p>
           <button
             type="button"

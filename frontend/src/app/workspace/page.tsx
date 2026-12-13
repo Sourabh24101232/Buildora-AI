@@ -9,6 +9,7 @@ import {
   type PhaseFilter,
   type StatusFilter,
 } from '@/components/workspace/FilterBar';
+import { HallOfCraftsmanshipTab } from '@/components/workspace/HallOfCraftsmanshipTab';
 import { ProjectAuditPanel } from '@/components/workspace/ProjectAuditPanel';
 import { ProjectSpecsChecklist } from '@/components/workspace/ProjectSpecsChecklist';
 import {
@@ -31,6 +32,7 @@ import type {
   CurriculumResponse,
   CurriculumStep,
   CurriculumTopicMeta,
+  HallOfCraftsmanshipEntry,
   NextIncompleteTarget,
   TopicNotesResponse,
   WorkspaceHeaderSetting,
@@ -136,6 +138,11 @@ export default function WorkspacePage() {
   const [savingVariantStepId, setSavingVariantStepId] = useState<string | null>(null);
   const [auditingStepId, setAuditingStepId] = useState<string | null>(null);
   const [savingLearningsStepId, setSavingLearningsStepId] = useState<string | null>(null);
+  const [togglingShowcaseStepId, setTogglingShowcaseStepId] = useState<string | null>(null);
+  const [hallEntriesByStep, setHallEntriesByStep] = useState<
+    Record<string, HallOfCraftsmanshipEntry[]>
+  >({});
+  const [hallRefreshKeys, setHallRefreshKeys] = useState<Record<string, number>>({});
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
 
   const handleNotesUpdated = useCallback((topicId: string, loadedNotes: TopicNotesResponse) => {
@@ -144,6 +151,16 @@ export default function WorkspacePage() {
       [topicId]: loadedNotes,
     }));
   }, []);
+
+  const handleHallEntriesLoaded = useCallback(
+    (stepId: string, entries: HallOfCraftsmanshipEntry[]) => {
+      setHallEntriesByStep((prev) => ({
+        ...prev,
+        [stepId]: entries,
+      }));
+    },
+    []
+  );
 
   const [activePhase, setActivePhase] = useState<PhaseFilter>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -453,6 +470,10 @@ export default function WorkspacePage() {
         return recomputeCurriculumResponse(nextSteps);
       });
 
+      setHallRefreshKeys((prev) => ({
+        ...prev,
+        [stepId]: (prev[stepId] ?? 0) + 1,
+      }));
       toast.success(`AI Code Audit completed: ${audit.overallScore}/100`);
     } catch (err) {
       toast.error(
@@ -460,6 +481,54 @@ export default function WorkspacePage() {
       );
     } finally {
       setAuditingStepId(null);
+    }
+  };
+
+  const handleToggleShowcase = async (stepId: string, currentShowcased: boolean) => {
+    if (!curriculum || togglingShowcaseStepId) return;
+    setTogglingShowcaseStepId(stepId);
+
+    try {
+      const res = await projectsApi.toggleProjectShowcase(stepId, !currentShowcased, {
+        getToken,
+      });
+
+      setCurriculum((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          steps: prev.steps.map((step) =>
+            step.id === stepId && step.isProject && step.latestAudit
+              ? {
+                  ...step,
+                  latestAudit: {
+                    ...step.latestAudit,
+                    isShowcased: res.isShowcased,
+                  },
+                }
+              : step
+          ),
+        };
+      });
+
+      setHallRefreshKeys((prev) => ({
+        ...prev,
+        [stepId]: (prev[stepId] ?? 0) + 1,
+      }));
+
+      toast.success(
+        res.isShowcased
+          ? 'Repository published to Hall of Craftsmanship.'
+          : 'Repository removed from Hall of Craftsmanship.'
+      );
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : 'Unable to update Hall of Craftsmanship status.'
+      );
+    } finally {
+      setTogglingShowcaseStepId(null);
     }
   };
 
@@ -683,6 +752,7 @@ export default function WorkspacePage() {
                     void handleSelectProjectVariant(projectStep.id, variantId)
                   }
                   isSavingVariant={savingVariantStepId === projectStep.id}
+                  hallCount={hallEntriesByStep[projectStep.id]?.length}
                   renderSpecsSection={(projStep, selectedVariant) => (
                     <ProjectSpecsChecklist
                       selectedVariant={selectedVariant}
@@ -698,12 +768,27 @@ export default function WorkspacePage() {
                       selectedVariant={selectedVariant}
                       isAuditing={auditingStepId === projStep.id}
                       isSavingLearnings={savingLearningsStepId === projStep.id}
+                      isTogglingShowcase={togglingShowcaseStepId === projStep.id}
                       onRunAudit={(repoUrl, variantId) =>
                         handleRunProjectAudit(projStep.id, repoUrl, variantId)
                       }
                       onSaveProjectState={(payload) =>
                         handleSaveProjectState(projStep.id, payload)
                       }
+                      onToggleShowcase={() =>
+                        void handleToggleShowcase(
+                          projStep.id,
+                          Boolean(projStep.latestAudit?.isShowcased)
+                        )
+                      }
+                    />
+                  )}
+                  renderHallSection={(projStep) => (
+                    <HallOfCraftsmanshipTab
+                      stepId={projStep.id}
+                      cachedEntries={hallEntriesByStep[projStep.id]}
+                      refreshKey={hallRefreshKeys[projStep.id] ?? 0}
+                      onEntriesLoaded={handleHallEntriesLoaded}
                     />
                   )}
                 />

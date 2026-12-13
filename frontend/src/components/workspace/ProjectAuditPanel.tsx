@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { Cpu, Github, Lightbulb, RefreshCw, Save } from 'lucide-react';
+import { Cpu, Github, Lightbulb, RefreshCw, Save, Trophy } from 'lucide-react';
 import toast from 'react-hot-toast';
 import type { ProjectStep, ProjectVariantChoice } from '@/types/buildora';
 
@@ -10,8 +10,10 @@ interface ProjectAuditPanelProps {
   selectedVariant: ProjectVariantChoice | null;
   isAuditing: boolean;
   isSavingLearnings: boolean;
+  isTogglingShowcase?: boolean;
   onRunAudit: (repoUrl: string, variantId?: string) => Promise<void>;
   onSaveProjectState: (payload: { repoUrl?: string; learnings?: string }) => Promise<void>;
+  onToggleShowcase?: () => void;
   showcaseSlot?: ReactNode;
 }
 
@@ -32,8 +34,10 @@ export function ProjectAuditPanel({
   selectedVariant,
   isAuditing,
   isSavingLearnings,
+  isTogglingShowcase = false,
   onRunAudit,
   onSaveProjectState,
+  onToggleShowcase,
   showcaseSlot,
 }: ProjectAuditPanelProps) {
   const [repoInput, setRepoInput] = useState<string>(step.repoUrl);
@@ -109,8 +113,41 @@ export function ProjectAuditPanel({
         )}
       </div>
 
-      {/* Hall of Craftsmanship Opt-In Slot (Step 40) */}
-      {showcaseSlot}
+      {/* Hall of Craftsmanship Opt-In Strip (Strictly unlocked only when score >= 90) */}
+      {showcaseSlot ??
+        (audit && audit.overallScore >= 90 && onToggleShowcase ? (
+          <div className="p-3.5 bg-accent-gold-tint border border-border-gold rounded-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Trophy className="w-4 h-4 text-accent-gold shrink-0" />
+              <div className="min-w-0">
+                <span className="text-[10px] uppercase tracking-wider text-accent-gold font-semibold block">
+                  Craftsmanship Distinction Unlocked ({audit.overallScore}/100)
+                </span>
+                <span className="text-xs text-text-secondary font-light">
+                  Opt-in to showcase your repository on this step&apos;s Hall of Craftsmanship tab.
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              disabled={isTogglingShowcase}
+              onClick={onToggleShowcase}
+              aria-pressed={audit.isShowcased}
+              className={`px-3.5 py-1.5 text-[10px] uppercase tracking-widest rounded-sm border transition-all shrink-0 cursor-pointer disabled:opacity-60 ${
+                audit.isShowcased
+                  ? 'bg-status-emerald/15 border-status-emerald/50 text-status-emerald font-semibold'
+                  : 'bg-accent-gold hover:bg-accent-gold-hover border-transparent text-[#0A0A0B] font-semibold'
+              }`}
+            >
+              {isTogglingShowcase
+                ? 'Updating...'
+                : audit.isShowcased
+                  ? '✓ Showcased Publicly'
+                  : 'Showcase Repository'}
+            </button>
+          </div>
+        ) : null)}
 
       {/* Repository URL Input & Evaluate CTA */}
       <div className="flex flex-col sm:flex-row gap-3">

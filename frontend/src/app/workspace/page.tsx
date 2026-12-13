@@ -9,6 +9,7 @@ import {
   type PhaseFilter,
   type StatusFilter,
 } from '@/components/workspace/FilterBar';
+import { ProjectAuditPanel } from '@/components/workspace/ProjectAuditPanel';
 import { ProjectSpecsChecklist } from '@/components/workspace/ProjectSpecsChecklist';
 import {
   ProjectStepCard,
@@ -23,6 +24,7 @@ import {
   ApiClientError,
   curriculumApi,
   progressApi,
+  projectsApi,
   telemetryApi,
 } from '@/lib/apiClient';
 import type {
@@ -41,6 +43,77 @@ const FALLBACK_HEADER: WorkspaceHeaderSetting = {
   description:
     'A structured pathway for web architecture. Track your progress across core steps, graded project choices with interactive checklists, GitHub repository AI evaluations, and capstone applications.',
 };
+
+function recomputeCurriculumResponse(steps: CurriculumStep[]): CurriculumResponse {
+  let totalItems = 0;
+  let completedItems = 0;
+  let nextIncompleteTopic: NextIncompleteTarget | null = null;
+
+  const normalizedSteps = steps.map((step): CurriculumStep => {
+    if (step.isProject) {
+      const stepCompleted = step.latestAudit ? 1 : 0;
+      totalItems += step.total;
+      completedItems += stepCompleted;
+      if (!nextIncompleteTopic && stepCompleted < step.total) {
+        nextIncompleteTopic = {
+          kind: 'project',
+          stepId: step.id,
+          stepTitle: step.title,
+          title: 'Submit GitHub Repository for AI Code Audit',
+        };
+      }
+      return { ...step, completed: stepCompleted };
+    }
+
+    let stepTotal = 0;
+    let stepCompleted = 0;
+
+    const nextChapters = step.chapters.map((chapter) => {
+      const chCompleted = chapter.topics.filter((t) => t.done).length;
+      if (!nextIncompleteTopic) {
+        const firstUndone = chapter.topics.find((t) => !t.done);
+        if (firstUndone) {
+          nextIncompleteTopic = {
+            kind: 'topic',
+            stepId: step.id,
+            stepTitle: step.title,
+            chapterId: chapter.id,
+            chapterTitle: chapter.title,
+            topicId: firstUndone.id,
+            title: firstUndone.title,
+          };
+        }
+      }
+      stepTotal += chapter.topics.length;
+      stepCompleted += chCompleted;
+      return {
+        ...chapter,
+        total: chapter.topics.length,
+        completed: chCompleted,
+      };
+    });
+
+    totalItems += stepTotal;
+    completedItems += stepCompleted;
+    return {
+      ...step,
+      total: stepTotal,
+      completed: stepCompleted,
+      chapters: nextChapters,
+    };
+  });
+
+  return {
+    steps: normalizedSteps,
+    summary: {
+      total: totalItems,
+      completed: completedItems,
+      progressPercentage:
+        totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 0,
+    },
+    nextIncompleteTopic,
+  };
+}
 
 /**
  * Protected Student Curriculum Workspace (/workspace).
@@ -61,6 +134,8 @@ export default function WorkspacePage() {
   const [notesByTopic, setNotesByTopic] = useState<Record<string, TopicNotesResponse>>({});
   const [projectActiveTabs, setProjectActiveTabs] = useState<Record<string, ProjectSubTab>>({});
   const [savingVariantStepId, setSavingVariantStepId] = useState<string | null>(null);
+  const [auditingStepId, setAuditingStepId] = useState<string | null>(null);
+  const [savingLearningsStepId, setSavingLearningsStepId] = useState<string | null>(null);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
 
   const handleNotesUpdated = useCallback((topicId: string, loadedNotes: TopicNotesResponse) => {
@@ -170,82 +245,24 @@ export default function WorkspacePage() {
     updater: (topic: CurriculumTopicMeta) => CurriculumTopicMeta
   ): { next: CurriculumResponse; updatedTopic: CurriculumTopicMeta | null } => {
     let updatedTopic: CurriculumTopicMeta | null = null;
-    let totalItems = 0;
-    let completedItems = 0;
-    let nextIncompleteTopic: NextIncompleteTarget | null = null;
-
-    const nextSteps = current.steps.map((step): CurriculumStep => {
-      if (step.isProject) {
-        totalItems += step.total;
-        completedItems += step.completed;
-        if (!nextIncompleteTopic && step.completed < step.total) {
-          nextIncompleteTopic = {
-            kind: 'project',
-            stepId: step.id,
-            stepTitle: step.title,
-            title: 'Submit GitHub Repository for AI Code Audit',
-          };
-        }
-        return step;
-      }
-
-      let stepTotal = 0;
-      let stepCompleted = 0;
-
-      const nextChapters = step.chapters.map((chapter) => {
-        let chapterCompleted = 0;
-        const nextTopics = chapter.topics.map((topic) => {
-          const nextTopic = topic.id === targetTopicId ? updater(topic) : topic;
-          if (topic.id === targetTopicId) {
-            updatedTopic = nextTopic;
-          }
-          if (nextTopic.done) chapterCompleted += 1;
-          if (!nextIncompleteTopic && !nextTopic.done) {
-            nextIncompleteTopic = {
-              kind: 'topic',
-              stepId: step.id,
-              stepTitle: step.title,
-              chapterId: chapter.id,
-              chapterTitle: chapter.title,
-              topicId: nextTopic.id,
-              title: nextTopic.title,
-            };
-          }
-          return nextTopic;
-        });
-
-        stepTotal += nextTopics.length;
-        stepCompleted += chapterCompleted;
-        return {
-          ...chapter,
-          total: nextTopics.length,
-          completed: chapterCompleted,
-          topics: nextTopics,
-        };
-      });
-
-      totalItems += stepTotal;
-      completedItems += stepCompleted;
+    const mutatedSteps = current.steps.map((step): CurriculumStep => {
+      if (step.isProject) return step;
       return {
         ...step,
-        total: stepTotal,
-        completed: stepCompleted,
-        chapters: nextChapters,
+        chapters: step.chapters.map((chapter) => ({
+          ...chapter,
+          topics: chapter.topics.map((topic) => {
+            if (topic.id !== targetTopicId) return topic;
+            updatedTopic = updater(topic);
+            return updatedTopic;
+          }),
+        })),
       };
     });
 
     return {
       updatedTopic,
-      next: {
-        steps: nextSteps,
-        summary: {
-          total: totalItems,
-          completed: completedItems,
-          progressPercentage:
-            totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 0,
-        },
-        nextIncompleteTopic,
-      },
+      next: recomputeCurriculumResponse(mutatedSteps),
     };
   };
 
@@ -364,6 +381,85 @@ export default function WorkspacePage() {
       toast.error(
         err instanceof Error ? err.message : 'Unable to save expectation checklist state.'
       );
+    }
+  };
+
+  const handleSaveProjectState = async (
+    stepId: string,
+    payload: { repoUrl?: string; learnings?: string }
+  ) => {
+    if (!curriculum) return;
+    if (payload.learnings !== undefined) {
+      setSavingLearningsStepId(stepId);
+    }
+
+    try {
+      const updated = await progressApi.updateProjectState(stepId, payload, { getToken });
+      setCurriculum((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          steps: prev.steps.map((step) =>
+            step.id === stepId && step.isProject
+              ? {
+                  ...step,
+                  repoUrl: updated.repoUrl,
+                  projectLearnings: updated.projectLearnings,
+                }
+              : step
+          ),
+        };
+      });
+      if (payload.learnings !== undefined) {
+        toast.success('Project learnings saved.');
+      }
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : 'Unable to save project details.'
+      );
+    } finally {
+      if (payload.learnings !== undefined) {
+        setSavingLearningsStepId(null);
+      }
+    }
+  };
+
+  const handleRunProjectAudit = async (
+    stepId: string,
+    repoUrl: string,
+    variantId?: string
+  ) => {
+    if (!curriculum || auditingStepId) return;
+    setAuditingStepId(stepId);
+
+    try {
+      const audit = await projectsApi.auditProjectRepo(
+        stepId,
+        { repoUrl, variantId },
+        { getToken }
+      );
+
+      setCurriculum((prev) => {
+        if (!prev) return prev;
+        const nextSteps = prev.steps.map((step) =>
+          step.id === stepId && step.isProject
+            ? {
+                ...step,
+                repoUrl: audit.repoUrl,
+                latestAudit: audit,
+              }
+            : step
+        );
+        return recomputeCurriculumResponse(nextSteps);
+      });
+
+      toast.success(`AI Code Audit completed: ${audit.overallScore}/100`);
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : 'Unable to complete AI repository audit.'
+      );
+    } finally {
+      setAuditingStepId(null);
     }
   };
 
@@ -593,6 +689,20 @@ export default function WorkspacePage() {
                       platformGuidance={projStep.platformGuidance}
                       onToggleSpec={(specId) =>
                         void handleToggleSpecCheck(projStep.id, specId)
+                      }
+                    />
+                  )}
+                  renderAuditSection={(projStep, selectedVariant) => (
+                    <ProjectAuditPanel
+                      step={projStep}
+                      selectedVariant={selectedVariant}
+                      isAuditing={auditingStepId === projStep.id}
+                      isSavingLearnings={savingLearningsStepId === projStep.id}
+                      onRunAudit={(repoUrl, variantId) =>
+                        handleRunProjectAudit(projStep.id, repoUrl, variantId)
+                      }
+                      onSaveProjectState={(payload) =>
+                        handleSaveProjectState(projStep.id, payload)
                       }
                     />
                   )}

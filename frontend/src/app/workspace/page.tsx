@@ -9,6 +9,10 @@ import {
   type PhaseFilter,
   type StatusFilter,
 } from '@/components/workspace/FilterBar';
+import {
+  ProjectStepCard,
+  type ProjectSubTab,
+} from '@/components/workspace/ProjectStepCard';
 import { ResumeBanner } from '@/components/workspace/ResumeBanner';
 import { StepCard } from '@/components/workspace/StepCard';
 import { TopicNotesPanel } from '@/components/workspace/TopicNotesPanel';
@@ -54,6 +58,8 @@ export default function WorkspacePage() {
   const [expandedChapterIds, setExpandedChapterIds] = useState<Set<string>>(() => new Set());
   const [openTopicNoteIds, setOpenTopicNoteIds] = useState<Set<string>>(() => new Set());
   const [notesByTopic, setNotesByTopic] = useState<Record<string, TopicNotesResponse>>({});
+  const [projectActiveTabs, setProjectActiveTabs] = useState<Record<string, ProjectSubTab>>({});
+  const [savingVariantStepId, setSavingVariantStepId] = useState<string | null>(null);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
 
   const handleNotesUpdated = useCallback((topicId: string, loadedNotes: TopicNotesResponse) => {
@@ -296,6 +302,37 @@ export default function WorkspacePage() {
     }
   };
 
+  const handleSelectProjectVariant = async (stepId: string, variantId: string) => {
+    if (!curriculum || savingVariantStepId) return;
+    const previous = curriculum;
+
+    setCurriculum({
+      ...previous,
+      steps: previous.steps.map((step) =>
+        step.id === stepId && step.isProject
+          ? { ...step, selectedVariantId: variantId }
+          : step
+      ),
+    });
+    setSavingVariantStepId(stepId);
+
+    try {
+      await progressApi.updateProjectState(
+        stepId,
+        { selectedVariantId: variantId },
+        { getToken }
+      );
+      toast.success('Project implementation track saved.');
+    } catch (err) {
+      setCurriculum(previous);
+      toast.error(
+        err instanceof Error ? err.message : 'Unable to save project track.'
+      );
+    } finally {
+      setSavingVariantStepId(null);
+    }
+  };
+
   const handleJumpToNextUp = (target: NextIncompleteTarget) => {
     setActivePhase('all');
     setActiveFilter('all');
@@ -500,6 +537,22 @@ export default function WorkspacePage() {
                   topicId={topic.id}
                   cachedNotes={notesByTopic[topic.id]}
                   onNotesUpdated={handleNotesUpdated}
+                />
+              )}
+              renderProjectPanel={(projectStep) => (
+                <ProjectStepCard
+                  step={projectStep}
+                  activeTab={projectActiveTabs[projectStep.id] ?? 'build'}
+                  onTabChange={(tab) =>
+                    setProjectActiveTabs((prev) => ({
+                      ...prev,
+                      [projectStep.id]: tab,
+                    }))
+                  }
+                  onSelectVariant={(variantId) =>
+                    void handleSelectProjectVariant(projectStep.id, variantId)
+                  }
+                  isSavingVariant={savingVariantStepId === projectStep.id}
                 />
               )}
             />

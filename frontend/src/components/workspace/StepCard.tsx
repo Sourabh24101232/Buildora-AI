@@ -107,12 +107,7 @@ export function StepCard({
           {step.isProject ? (
             renderProjectPanel ? (
               renderProjectPanel(step)
-            ) : (
-              <div className="bg-bg-surface border border-border-subtle rounded-sm p-5 text-xs text-text-secondary">
-                {step.choices.length} project implementation tracks configured (interactive specs
-                and AI audit panels wired in Stage 6, Steps 37–40).
-              </div>
-            )
+            ) : null
           ) : (
             <div className="space-y-3">
               {step.chapters.map((chapter) => (

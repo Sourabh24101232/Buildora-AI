@@ -5,13 +5,23 @@ import Link from 'next/link';
 import { useAuth, useUser } from '@clerk/nextjs';
 import { ArrowLeft, RefreshCw, ShieldAlert } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { AdminCurriculumEditor } from '@/components/admin/AdminCurriculumEditor';
 import { AdminShell, type AdminTab } from '@/components/admin/AdminShell';
 import { adminApi, ApiClientError, telemetryApi } from '@/lib/apiClient';
 import type {
   AdminCurriculumStep,
   FeedbackResponse,
   SiteSettingsResponse,
+  WorkspaceHeaderSetting,
 } from '@/types/buildora';
+
+const FALLBACK_WORKSPACE_HEADER: WorkspaceHeaderSetting = {
+  kicker: 'STRUCTURED CURRICULUM PATHWAY',
+  title: 'Workspace',
+  quote: '"Someone will smile because of something you built from scratch..."',
+  description:
+    'A structured pathway for web architecture. Track your progress across core steps, graded project choices with interactive checklists, GitHub repository AI evaluations, and capstone applications.',
+};
 
 /**
  * Protected Admin Console (/admin).
@@ -27,6 +37,7 @@ export default function AdminPage() {
   const [siteSettings, setSiteSettings] = useState<SiteSettingsResponse | null>(null);
   const [feedbackData, setFeedbackData] = useState<FeedbackResponse | null>(null);
   const [dirtyStepIds, setDirtyStepIds] = useState<Set<string>>(() => new Set());
+  const [escapeSignal, setEscapeSignal] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSavingAll, setIsSavingAll] = useState<boolean>(false);
@@ -78,6 +89,23 @@ export default function AdminPage() {
     void loadAdminData(controller.signal);
     return () => controller.abort();
   }, [isRoleReady, isAdmin, loadAdminData]);
+
+  const refreshCurriculum = useCallback(async () => {
+    const res = await adminApi.getCurriculum({ getToken });
+    setSteps(res.steps);
+  }, [getToken]);
+
+  const handleMarkStepDirty = useCallback((stepId: string) => {
+    setDirtyStepIds((prev) => new Set([...prev, stepId]));
+  }, []);
+
+  const handleClearStepDirty = useCallback((stepId: string) => {
+    setDirtyStepIds((prev) => {
+      const next = new Set(prev);
+      next.delete(stepId);
+      return next;
+    });
+  }, []);
 
   const handleSaveAllDirty = useCallback(async () => {
     if (!isAdmin || isSavingAll) return;
@@ -194,22 +222,43 @@ export default function AdminPage() {
       dirtyCount={dirtyStepIds.size}
       isSavingAll={isSavingAll}
       onSaveAll={handleSaveAllDirty}
+      onEscapeModal={() => setEscapeSignal((prev) => prev + 1)}
     >
-      <div className="max-w-[1200px] mx-auto px-6 py-12">
-        <div className="bg-bg-surface border border-border-subtle rounded-sm p-8 space-y-2">
-          <span className="text-[10px] uppercase tracking-[0.25em] text-accent-gold font-semibold block">
-            Live-Mirror Admin Console • {activeTab.toUpperCase()} View
-          </span>
-          <h1 className="font-serif text-2xl text-text-primary">
-            PostgreSQL CMS Ready ({steps.length} Curriculum Steps,{' '}
-            {feedbackData?.summary.totalReviews ?? 0} Feedback Reviews)
-          </h1>
-          <p className="text-xs text-text-muted">
-            Interactive Workspace tree, Home/About editors, Feedback summary, and Student
-            Preview modal attach cleanly inside this tab in Steps 48–52.
-          </p>
+      {activeTab === 'workspace' ? (
+        <AdminCurriculumEditor
+          steps={steps}
+          workspaceHeader={siteSettings?.workspace_header ?? FALLBACK_WORKSPACE_HEADER}
+          dirtyStepIds={dirtyStepIds}
+          escapeSignal={escapeSignal}
+          onStepsChange={setSteps}
+          onRefreshCurriculum={refreshCurriculum}
+          onWorkspaceHeaderSaved={(nextHeader) =>
+            setSiteSettings((prev) =>
+              prev
+                ? { ...prev, workspace_header: nextHeader }
+                : { workspace_header: nextHeader, updatedAt: new Date().toISOString() }
+            )
+          }
+          onMarkStepDirty={handleMarkStepDirty}
+          onClearStepDirty={handleClearStepDirty}
+        />
+      ) : (
+        <div className="max-w-[1200px] mx-auto px-6 py-12">
+          <div className="bg-bg-surface border border-border-subtle rounded-sm p-8 space-y-2">
+            <span className="text-[10px] uppercase tracking-[0.25em] text-accent-gold font-semibold block">
+              Live-Mirror Admin Console • {activeTab.toUpperCase()} View
+            </span>
+            <h1 className="font-serif text-2xl text-text-primary">
+              PostgreSQL CMS Ready ({steps.length} Curriculum Steps,{' '}
+              {feedbackData?.summary.totalReviews ?? 0} Feedback Reviews)
+            </h1>
+            <p className="text-xs text-text-muted">
+              Home, About Us, and Read-Only Feedback Live-Mirror editors attach inside
+              this view in Step 51.
+            </p>
+          </div>
         </div>
-      </div>
+      )}
     </AdminShell>
   );
 }

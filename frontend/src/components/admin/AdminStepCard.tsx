@@ -139,17 +139,16 @@ export function AdminStepCard({
             className="flex items-center gap-2.5 self-end sm:self-center shrink-0"
             onClick={(event) => event.stopPropagation()}
           >
-            {onPreviewStudentStep && (
-              <button
-                type="button"
-                onClick={onPreviewStudentStep}
-                title="Preview Step as Student"
-                aria-label={`Preview ${step.title} as student`}
-                className="p-2 rounded-sm border border-border-subtle hover:border-border-gold text-text-muted hover:text-accent-gold transition-all cursor-pointer"
-              >
-                <Eye className="w-3.5 h-3.5" />
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={onPreviewStudentStep}
+              disabled={!onPreviewStudentStep}
+              title="Preview as Student"
+              aria-label={`Preview ${step.title} as student`}
+              className="p-2 rounded-sm border border-border-subtle hover:border-border-gold text-text-muted hover:text-accent-gold transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              <Eye className="w-3.5 h-3.5" />
+            </button>
 
             <button
               type="button"

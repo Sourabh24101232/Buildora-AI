@@ -12,6 +12,7 @@ import {
   ConfirmDeleteModal,
   type DeleteConfirmTarget,
 } from '@/components/admin/ConfirmDeleteModal';
+import { StudentPreviewModal } from '@/components/admin/StudentPreviewModal';
 import { adminApi } from '@/lib/apiClient';
 import type {
   AdminCurriculumStep,
@@ -73,6 +74,8 @@ export function AdminCurriculumEditor({
   } | null>(null);
   const [activeNoteTopicId, setActiveNoteTopicId] = useState<string | null>(null);
   const [savingNoteTopicId, setSavingNoteTopicId] = useState<string | null>(null);
+  const [previewStudentStep, setPreviewStudentStep] =
+    useState<AdminCurriculumStep | null>(null);
 
   useEffect(() => {
     setHeaderDraft(workspaceHeader);
@@ -84,6 +87,7 @@ export function AdminCurriculumEditor({
     setDeleteTarget(null);
     setEditingHeader(false);
     setActiveNoteTopicId(null);
+    setPreviewStudentStep(null);
   }, [escapeSignal]);
 
   const toggleStep = (stepId: string) => {
@@ -764,9 +768,10 @@ export function AdminCurriculumEditor({
                 label: step.title,
               })
             }
-            onPreviewStudentStep={
-              onPreviewStudentStep ? () => onPreviewStudentStep(step) : undefined
-            }
+            onPreviewStudentStep={() => {
+              setPreviewStudentStep(step);
+              onPreviewStudentStep?.(step);
+            }}
             onOpenInsertPopover={() => setInsertStepMenuPos(stepIndex + 1)}
             onCloseInsertPopover={() => setInsertStepMenuPos(null)}
             onInsertStepAfter={(isProject) =>
@@ -924,6 +929,16 @@ export function AdminCurriculumEditor({
         isDeleting={deleting}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={handleConfirmDelete}
+      />
+
+      <StudentPreviewModal
+        step={
+          previewStudentStep
+            ? steps.find((item) => item.id === previewStudentStep.id) ??
+              previewStudentStep
+            : null
+        }
+        onClose={() => setPreviewStudentStep(null)}
       />
     </div>
   );

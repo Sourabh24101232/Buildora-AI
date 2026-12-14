@@ -5,15 +5,45 @@ import Link from 'next/link';
 import { useAuth, useUser } from '@clerk/nextjs';
 import { ArrowLeft, RefreshCw, ShieldAlert } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { AdminAboutEditor } from '@/components/admin/AdminAboutEditor';
 import { AdminCurriculumEditor } from '@/components/admin/AdminCurriculumEditor';
+import { AdminFeedbackView } from '@/components/admin/AdminFeedbackView';
+import { AdminHomeEditor } from '@/components/admin/AdminHomeEditor';
 import { AdminShell, type AdminTab } from '@/components/admin/AdminShell';
 import { adminApi, ApiClientError, telemetryApi } from '@/lib/apiClient';
 import type {
+  AboutContentSetting,
   AdminCurriculumStep,
   FeedbackResponse,
+  HomeHeroSetting,
+  HomeReferenceNoteSetting,
+  SiteSettingKey,
   SiteSettingsResponse,
   WorkspaceHeaderSetting,
 } from '@/types/buildora';
+
+const FALLBACK_HERO: HomeHeroSetting = {
+  badge: '',
+  headlineMain: '',
+  headlineAccent: '',
+  subheadline: '',
+};
+
+const FALLBACK_REFERENCE_NOTE: HomeReferenceNoteSetting = {
+  standardTitle: '',
+  standardBody: '',
+};
+
+const FALLBACK_ABOUT: AboutContentSetting = {
+  tag: '',
+  headline: '',
+  subtext: '',
+  purposeTitle: '',
+  purposeBody: '',
+  purposeQuote: '',
+  pillars: [],
+  socials: [],
+};
 
 const FALLBACK_WORKSPACE_HEADER: WorkspaceHeaderSetting = {
   kicker: 'STRUCTURED CURRICULUM PATHWAY',
@@ -41,6 +71,7 @@ export default function AdminPage() {
   const [loading, setLoading] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSavingAll, setIsSavingAll] = useState<boolean>(false);
+  const [refreshingFeedback, setRefreshingFeedback] = useState<boolean>(false);
 
   const isRoleReady = authLoaded && userLoaded;
   const isAdmin = user?.publicMetadata?.role === 'admin';
@@ -93,6 +124,28 @@ export default function AdminPage() {
   const refreshCurriculum = useCallback(async () => {
     const res = await adminApi.getCurriculum({ getToken });
     setSteps(res.steps);
+  }, [getToken]);
+
+  const handleSettingSaved = useCallback((key: SiteSettingKey, value: unknown) => {
+    setSiteSettings((prev) => ({
+      ...(prev ?? { updatedAt: new Date().toISOString() }),
+      [key]: value,
+      updatedAt: new Date().toISOString(),
+    }));
+  }, []);
+
+  const refreshFeedback = useCallback(async () => {
+    setRefreshingFeedback(true);
+    try {
+      const res = await adminApi.getFeedback({ getToken });
+      setFeedbackData(res);
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : 'Unable to refresh feedback reviews.'
+      );
+    } finally {
+      setRefreshingFeedback(false);
+    }
   }, [getToken]);
 
   const handleMarkStepDirty = useCallback((stepId: string) => {
@@ -234,7 +287,18 @@ export default function AdminPage() {
       onSaveAll={handleSaveAllDirty}
       onEscapeModal={() => setEscapeSignal((prev) => prev + 1)}
     >
-      {activeTab === 'workspace' ? (
+      {activeTab === 'home' && (
+        <AdminHomeEditor
+          hero={siteSettings?.home_hero ?? FALLBACK_HERO}
+          metrics={siteSettings?.home_metrics ?? []}
+          referenceNote={siteSettings?.home_reference_note ?? FALLBACK_REFERENCE_NOTE}
+          escapeSignal={escapeSignal}
+          onNavigateTab={(tab) => setActiveTab(tab)}
+          onSettingSaved={handleSettingSaved}
+        />
+      )}
+
+      {activeTab === 'workspace' && (
         <AdminCurriculumEditor
           steps={steps}
           workspaceHeader={siteSettings?.workspace_header ?? FALLBACK_WORKSPACE_HEADER}
@@ -243,32 +307,29 @@ export default function AdminPage() {
           onStepsChange={setSteps}
           onRefreshCurriculum={refreshCurriculum}
           onWorkspaceHeaderSaved={(nextHeader) =>
-            setSiteSettings((prev) =>
-              prev
-                ? { ...prev, workspace_header: nextHeader }
-                : { workspace_header: nextHeader, updatedAt: new Date().toISOString() }
-            )
+            handleSettingSaved('workspace_header', nextHeader)
           }
           onMarkStepDirty={handleMarkStepDirty}
           onClearStepDirty={handleClearStepDirty}
           onClearAllDirty={() => setDirtyStepIds(new Set())}
         />
-      ) : (
-        <div className="max-w-[1200px] mx-auto px-6 py-12">
-          <div className="bg-bg-surface border border-border-subtle rounded-sm p-8 space-y-2">
-            <span className="text-[10px] uppercase tracking-[0.25em] text-accent-gold font-semibold block">
-              Live-Mirror Admin Console • {activeTab.toUpperCase()} View
-            </span>
-            <h1 className="font-serif text-2xl text-text-primary">
-              PostgreSQL CMS Ready ({steps.length} Curriculum Steps,{' '}
-              {feedbackData?.summary.totalReviews ?? 0} Feedback Reviews)
-            </h1>
-            <p className="text-xs text-text-muted">
-              Home, About Us, and Read-Only Feedback Live-Mirror editors attach inside
-              this view in Step 51.
-            </p>
-          </div>
-        </div>
+      )}
+
+      {activeTab === 'about' && (
+        <AdminAboutEditor
+          about={siteSettings?.about_content ?? FALLBACK_ABOUT}
+          contributors={siteSettings?.contributors ?? []}
+          escapeSignal={escapeSignal}
+          onSettingSaved={handleSettingSaved}
+        />
+      )}
+
+      {activeTab === 'feedback' && (
+        <AdminFeedbackView
+          feedback={feedbackData}
+          refreshing={refreshingFeedback}
+          onRefresh={() => void refreshFeedback()}
+        />
       )}
     </AdminShell>
   );

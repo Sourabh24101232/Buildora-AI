@@ -116,8 +116,18 @@ export default function AdminPage() {
 
     setIsSavingAll(true);
     try {
+      await adminApi.reorderCurriculum(
+        { stepIds: steps.map((s) => s.id) },
+        { getToken }
+      );
       const dirtySteps = steps.filter((step) => dirtyStepIds.has(step.id));
       for (const step of dirtySteps) {
+        if (!step.isProject && step.chapters.length > 0) {
+          await adminApi.reorderCurriculum(
+            { stepId: step.id, chapterIds: step.chapters.map((ch) => ch.id) },
+            { getToken }
+          );
+        }
         await adminApi.updateStep(
           step.id,
           {
@@ -241,6 +251,7 @@ export default function AdminPage() {
           }
           onMarkStepDirty={handleMarkStepDirty}
           onClearStepDirty={handleClearStepDirty}
+          onClearAllDirty={() => setDirtyStepIds(new Set())}
         />
       ) : (
         <div className="max-w-[1200px] mx-auto px-6 py-12">

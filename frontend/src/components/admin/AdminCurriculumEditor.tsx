@@ -2,21 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import { useAuth } from '@clerk/nextjs';
-import {
-  Check,
-  ChevronDown,
-  Edit3,
-  Layers3,
-  Plus,
-  Trash2,
-  X,
-} from 'lucide-react';
+import { Check, Edit3, ListOrdered, Plus, X } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { AdminChapterCard } from '@/components/admin/AdminChapterCard';
+import { AdminStepCard } from '@/components/admin/AdminStepCard';
 import {
   ConfirmDeleteModal,
   type DeleteConfirmTarget,
 } from '@/components/admin/ConfirmDeleteModal';
-import { EditableText } from '@/components/admin/EditableText';
 import { adminApi } from '@/lib/apiClient';
 import type {
   AdminCurriculumStep,
@@ -33,12 +26,13 @@ interface AdminCurriculumEditorProps {
   onWorkspaceHeaderSaved: (nextHeader: WorkspaceHeaderSetting) => void;
   onMarkStepDirty: (stepId: string) => void;
   onClearStepDirty: (stepId: string) => void;
+  onClearAllDirty?: () => void;
+  onPreviewStudentStep?: (step: AdminCurriculumStep) => void;
 }
 
 /**
- * Admin Workspace Live-Mirror Curriculum Tree featuring the unified Workspace Header box editor,
- * top/bottom `+ Lecture Step | + Project Step` popovers, nested `+ Lecture` / `+ Topic` controls,
- * and rose 1-click deletion modals backed directly by PostgreSQL.
+ * Admin Workspace Live-Mirror Curriculum Tree with unified Header editor, + Step/Lecture
+ * insertion popovers, 6-dot drag-and-drop reordering, Auto-Renumber Steps, and Delete modal.
  */
 export function AdminCurriculumEditor({
   steps,
@@ -50,6 +44,8 @@ export function AdminCurriculumEditor({
   onWorkspaceHeaderSaved,
   onMarkStepDirty,
   onClearStepDirty,
+  onClearAllDirty,
+  onPreviewStudentStep,
 }: AdminCurriculumEditorProps) {
   const { getToken } = useAuth();
 
@@ -66,6 +62,12 @@ export function AdminCurriculumEditor({
   const [openChapterIds, setOpenChapterIds] = useState<Set<string>>(() => new Set());
   const [deleteTarget, setDeleteTarget] = useState<DeleteConfirmTarget | null>(null);
   const [deleting, setDeleting] = useState<boolean>(false);
+
+  const [draggedStepIdx, setDraggedStepIdx] = useState<number | null>(null);
+  const [draggedChapterInfo, setDraggedChapterInfo] = useState<{
+    stepId: string;
+    chIdx: number;
+  } | null>(null);
 
   useEffect(() => {
     setHeaderDraft(workspaceHeader);
@@ -193,6 +195,18 @@ export function AdminCurriculumEditor({
     if (mutating) return;
     setMutating(true);
     try {
+      await adminApi.reorderCurriculum(
+        {
+          stepIds: steps.map((s) => s.id),
+          ...(!step.isProject
+            ? {
+                stepId: step.id,
+                chapterIds: step.chapters.map((ch) => ch.id),
+              }
+            : {}),
+        },
+        { getToken }
+      );
       await adminApi.updateStep(
         step.id,
         {
@@ -206,6 +220,77 @@ export function AdminCurriculumEditor({
       toast.success(`Saved "${step.title}" to PostgreSQL.`);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Unable to save step.');
+    } finally {
+      setMutating(false);
+    }
+  };
+
+  const handleStepDrop = (targetIdx: number) => {
+    if (draggedStepIdx === null || draggedStepIdx === targetIdx) {
+      setDraggedStepIdx(null);
+      return;
+    }
+    const nextSteps = [...steps];
+    const [moved] = nextSteps.splice(draggedStepIdx, 1);
+    nextSteps.splice(targetIdx, 0, moved);
+    onStepsChange(nextSteps);
+    onMarkStepDirty(moved.id);
+    setDraggedStepIdx(null);
+    toast.success(`Reordered "${moved.title}". Click Save or Auto-Renumber to sync.`);
+  };
+
+  const handleChapterDrop = (stepId: string, targetChIdx: number) => {
+    if (
+      !draggedChapterInfo ||
+      draggedChapterInfo.stepId !== stepId ||
+      draggedChapterInfo.chIdx === targetChIdx
+    ) {
+      setDraggedChapterInfo(null);
+      return;
+    }
+
+    const nextSteps = steps.map((step) => {
+      if (step.id !== stepId || step.isProject) return step;
+      const nextChapters = [...step.chapters];
+      const [movedChapter] = nextChapters.splice(draggedChapterInfo.chIdx, 1);
+      nextChapters.splice(targetChIdx, 0, movedChapter);
+      return { ...step, chapters: nextChapters };
+    });
+
+    onStepsChange(nextSteps);
+    onMarkStepDirty(stepId);
+    setDraggedChapterInfo(null);
+    toast.success('Reordered lectures. Click Save or Auto-Renumber to sync.');
+  };
+
+  const handleAutoRenumber = async () => {
+    if (mutating) return;
+    setMutating(true);
+    try {
+      if (steps.length > 0) {
+        await adminApi.reorderCurriculum(
+          { stepIds: steps.map((s) => s.id) },
+          { getToken }
+        );
+        for (const step of steps) {
+          if (!step.isProject && step.chapters.length > 0) {
+            await adminApi.reorderCurriculum(
+              { stepId: step.id, chapterIds: step.chapters.map((ch) => ch.id) },
+              { getToken }
+            );
+          }
+        }
+      }
+      const res = await adminApi.renumberSteps({ getToken });
+      await onRefreshCurriculum();
+      onClearAllDirty?.();
+      toast.success(
+        `Re-indexed ${res.renumberedSteps} Steps & ${res.renumberedChapters} Lectures cleanly!`
+      );
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : 'Unable to auto-renumber steps.'
+      );
     } finally {
       setMutating(false);
     }
@@ -412,11 +497,18 @@ export function AdminCurriculumEditor({
         </div>
       </section>
 
-      {/* + Insert Step Above Step 1 */}
-      <div className="flex items-center justify-between mb-3">
-        <span className="text-[10px] font-mono uppercase tracking-wider text-text-muted">
-          {steps.length} Curriculum Steps
-        </span>
+      {/* Auto-Renumber Steps & + Insert Step Above Step 1 */}
+      <div className="flex items-center justify-between mb-3 gap-3">
+        <button
+          type="button"
+          disabled={mutating}
+          onClick={() => void handleAutoRenumber()}
+          title="Automatically re-index Step 1..N and Lec 1..N prefixes"
+          className="border border-border-subtle hover:border-border-gold bg-bg-surface text-text-primary px-3 py-1.5 text-[10px] uppercase tracking-wider rounded-sm inline-flex items-center gap-1.5 transition-colors disabled:opacity-60 cursor-pointer"
+        >
+          <ListOrdered className="w-3.5 h-3.5 text-accent-gold" />
+          <span>Auto-Renumber Steps</span>
+        </button>
 
         {insertStepMenuPos === 0 ? (
           <div className="inline-flex items-center gap-2 bg-bg-surface border border-border-gold px-3 py-1 rounded-sm shadow-md">
@@ -461,319 +553,106 @@ export function AdminCurriculumEditor({
 
       {/* Curriculum Step Tree */}
       <div className="space-y-4">
-        {steps.map((step, stepIndex) => {
-          const isOpen = openStepIds.has(step.id);
-          const isDirty = dirtyStepIds.has(step.id);
-
-          return (
-            <div key={step.id} className="space-y-2">
-              <article
-                className={`bg-bg-surface border ${
-                  step.isProject ? 'border-border-gold' : 'border-border-subtle'
-                } shadow-sm rounded-sm overflow-hidden transition-all`}
-              >
-                <div
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => toggleStep(step.id)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      event.preventDefault();
-                      toggleStep(step.id);
-                    }
-                  }}
-                  aria-expanded={isOpen}
-                  className={`w-full flex flex-col sm:flex-row sm:items-center justify-between p-5 gap-3 border-t-4 ${
-                    step.isProject ? 'border-t-accent-gold' : 'border-t-text-muted'
-                  } hover:bg-bg-elevated/40 transition-colors text-left cursor-pointer`}
-                >
-                  <div className="flex items-center gap-3 flex-wrap min-w-0">
-                    <span className="font-serif text-lg text-text-primary font-medium">
-                      <EditableText
-                        value={step.title}
-                        onSave={(val) => handleUpdateStepTitle(step.id, val)}
-                      />
-                    </span>
-
-                    {step.isProject && (
-                      <span className="text-[9px] uppercase tracking-widest text-accent-gold bg-accent-gold-tint px-2.5 py-0.5 rounded border border-border-gold font-semibold inline-flex items-center gap-1.5">
-                        <Layers3 className="w-3 h-3" /> Project Milestone
-                      </span>
-                    )}
-
-                    {isDirty && (
-                      <span className="text-[9px] uppercase tracking-wider px-2 py-0.5 rounded bg-status-amber/15 border border-status-amber/40 text-status-amber font-mono">
-                        Unsaved
-                      </span>
-                    )}
-                  </div>
-
-                  <div
-                    className="flex items-center gap-2.5 self-end sm:self-center shrink-0"
-                    onClick={(event) => event.stopPropagation()}
-                  >
-                    {isDirty && (
-                      <button
-                        type="button"
-                        disabled={mutating}
-                        onClick={() => void handleSaveStep(step)}
-                        className="px-2.5 py-1 rounded-sm bg-status-emerald hover:opacity-90 text-[#0A0A0B] text-[10px] uppercase tracking-wider font-semibold cursor-pointer"
-                      >
-                        Save
-                      </button>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setDeleteTarget({
-                          id: step.id,
-                          type: 'step',
-                          label: step.title,
-                        })
-                      }
-                      title="Delete Step"
-                      aria-label={`Delete ${step.title}`}
-                      className="p-1.5 rounded-sm text-status-rose hover:bg-rose-600 hover:text-white transition-colors cursor-pointer"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => toggleStep(step.id)}
-                      aria-label={isOpen ? 'Collapse step' : 'Expand step'}
-                      className="p-1 text-text-muted cursor-pointer"
-                    >
-                      <ChevronDown
-                        className={`w-5 h-5 transition-transform duration-200 ${
-                          isOpen ? 'rotate-180' : ''
-                        }`}
-                      />
-                    </button>
-                  </div>
-                </div>
-
-                {isOpen && (
-                  <div className="border-t border-border-subtle bg-bg-elevated/40 p-4 sm:p-6 space-y-4">
-                    {step.isProject ? (
-                      <p className="text-xs text-text-secondary">
-                        Project step editor with inline 3-variant specs &amp; reference
-                        notes attaches in Steps 49–50 ({step.choices.length} tracks loaded).
-                      </p>
-                    ) : (
-                      <div className="space-y-3">
-                        {/* + Icon Above First Lecture */}
-                        <div className="flex justify-end">
-                          <button
-                            type="button"
-                            disabled={mutating}
-                            onClick={() => void handleInsertChapterAt(step.id, 0)}
-                            title="Insert New Lecture Before First Lecture"
-                            aria-label="Insert New Lecture Before First Lecture"
-                            className="w-7 h-7 rounded-sm border border-border-gold bg-bg-surface text-accent-gold hover:bg-accent-gold hover:text-[#0A0A0B] flex items-center justify-center transition-all shadow-2xs cursor-pointer"
-                          >
-                            <Plus className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-
-                        {step.chapters.map((chapter, chIdx) => {
-                          const chOpen = openChapterIds.has(chapter.id);
-                          return (
-                            <div key={chapter.id} className="space-y-2">
-                              <div className="bg-bg-surface border border-border-subtle rounded-sm overflow-hidden">
-                                <div
-                                  role="button"
-                                  tabIndex={0}
-                                  onClick={() => toggleChapter(chapter.id)}
-                                  onKeyDown={(event) => {
-                                    if (event.key === 'Enter' || event.key === ' ') {
-                                      event.preventDefault();
-                                      toggleChapter(chapter.id);
-                                    }
-                                  }}
-                                  aria-expanded={chOpen}
-                                  className="w-full flex items-center justify-between p-4 hover:bg-bg-elevated/40 transition-colors text-left cursor-pointer gap-3"
-                                >
-                                  <span className="text-sm font-medium text-text-primary min-w-0">
-                                    <EditableText
-                                      value={chapter.title}
-                                      onSave={(val) =>
-                                        void handleUpdateChapterTitle(
-                                          step.id,
-                                          chapter.id,
-                                          val
-                                        )
-                                      }
-                                    />
-                                  </span>
-
-                                  <div
-                                    className="flex items-center gap-2.5 shrink-0"
-                                    onClick={(event) => event.stopPropagation()}
-                                  >
-                                    <button
-                                      type="button"
-                                      disabled={mutating}
-                                      onClick={() =>
-                                        void handleAddTopicToChapter(step.id, chapter.id)
-                                      }
-                                      title="Add Subtopic to this Lecture"
-                                      className="bg-accent-gold-tint border border-border-gold text-accent-gold px-2.5 py-1 text-[9px] uppercase tracking-wider rounded-sm font-semibold inline-flex items-center gap-1 hover:bg-accent-gold hover:text-[#0A0A0B] transition-colors cursor-pointer"
-                                    >
-                                      <Plus className="w-3 h-3" /> Topic
-                                    </button>
-
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        setDeleteTarget({
-                                          id: chapter.id,
-                                          type: 'chapter',
-                                          label: chapter.title,
-                                          parentId: step.id,
-                                        })
-                                      }
-                                      title="Delete Lecture"
-                                      aria-label={`Delete ${chapter.title}`}
-                                      className="p-1.5 rounded-sm text-status-rose hover:bg-rose-600 hover:text-white transition-colors cursor-pointer"
-                                    >
-                                      <Trash2 className="w-3.5 h-3.5" />
-                                    </button>
-
-                                    <button
-                                      type="button"
-                                      onClick={() => toggleChapter(chapter.id)}
-                                      aria-label={
-                                        chOpen ? 'Collapse lecture' : 'Expand lecture'
-                                      }
-                                      className="p-1 text-text-muted cursor-pointer"
-                                    >
-                                      <ChevronDown
-                                        className={`w-4 h-4 transition-transform ${
-                                          chOpen ? 'rotate-180' : ''
-                                        }`}
-                                      />
-                                    </button>
-                                  </div>
-                                </div>
-
-                                {chOpen && (
-                                  <div className="border-t border-border-subtle divide-y divide-border-subtle">
-                                    {chapter.topics.length === 0 ? (
-                                      <div className="p-6 text-center">
-                                        <p className="text-xs text-text-muted border border-dashed border-border-subtle py-4 px-6 rounded-sm">
-                                          No topics in this lecture yet — click{' '}
-                                          <strong className="text-accent-gold">+ Topic</strong>{' '}
-                                          above to add one.
-                                        </p>
-                                      </div>
-                                    ) : (
-                                      chapter.topics.map((topic) => (
-                                        <div
-                                          key={topic.id}
-                                          className="p-3.5 px-4 flex items-center justify-between gap-3 text-xs sm:text-sm"
-                                        >
-                                          <span className="text-text-primary">
-                                            {topic.title}
-                                          </span>
-                                          <div className="flex items-center gap-2 shrink-0">
-                                            <span className="font-mono text-[10px] uppercase tracking-wider text-text-muted">
-                                              {topic.difficulty}
-                                            </span>
-                                            <button
-                                              type="button"
-                                              onClick={() =>
-                                                setDeleteTarget({
-                                                  id: topic.id,
-                                                  type: 'topic',
-                                                  label: topic.title,
-                                                  parentId: chapter.id,
-                                                })
-                                              }
-                                              title="Delete Topic"
-                                              aria-label={`Delete ${topic.title}`}
-                                              className="p-1 rounded-sm text-status-rose hover:bg-rose-600 hover:text-white transition-colors cursor-pointer"
-                                            >
-                                              <Trash2 className="w-3.5 h-3.5" />
-                                            </button>
-                                          </div>
-                                        </div>
-                                      ))
-                                    )}
-                                  </div>
-                                )}
-                              </div>
-
-                              {/* Bottom-Right + After Each Lecture */}
-                              <div className="flex justify-end">
-                                <button
-                                  type="button"
-                                  disabled={mutating}
-                                  onClick={() =>
-                                    void handleInsertChapterAt(step.id, chIdx + 1)
-                                  }
-                                  title={`Insert New Lecture After "${chapter.title}"`}
-                                  aria-label={`Insert lecture after ${chapter.title}`}
-                                  className="w-7 h-7 rounded-sm border border-border-gold bg-bg-surface text-accent-gold hover:bg-accent-gold hover:text-[#0A0A0B] flex items-center justify-center transition-all shadow-2xs cursor-pointer"
-                                >
-                                  <Plus className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </article>
-
-              {/* Bottom-Right + After Each Step Card */}
-              <div className="flex justify-end">
-                {insertStepMenuPos === stepIndex + 1 ? (
-                  <div className="inline-flex items-center gap-2 bg-bg-surface border border-border-gold px-3 py-1 rounded-sm shadow-md">
-                    <button
-                      type="button"
-                      disabled={mutating}
-                      onClick={() => void handleInsertStepAt(stepIndex + 1, false)}
-                      className="border border-border-subtle hover:border-border-gold bg-bg-elevated text-text-primary px-2.5 py-1 text-[10px] uppercase tracking-wider rounded-sm font-semibold inline-flex items-center gap-1 cursor-pointer"
-                    >
-                      <Plus className="w-3 h-3 text-accent-gold" /> Lecture Step
-                    </button>
-                    <button
-                      type="button"
-                      disabled={mutating}
-                      onClick={() => void handleInsertStepAt(stepIndex + 1, true)}
-                      className="bg-accent-gold hover:bg-accent-gold-hover text-[#0A0A0B] px-2.5 py-1 text-[10px] uppercase tracking-wider rounded-sm font-semibold inline-flex items-center gap-1 cursor-pointer"
-                    >
-                      <Plus className="w-3 h-3" /> Project Step
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setInsertStepMenuPos(null)}
-                      aria-label="Close insert popover"
-                      className="p-1 text-text-muted hover:text-status-rose cursor-pointer"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ) : (
+        {steps.map((step, stepIndex) => (
+          <AdminStepCard
+            key={step.id}
+            step={step}
+            stepIndex={stepIndex}
+            isExpanded={openStepIds.has(step.id)}
+            isDirty={dirtyStepIds.has(step.id)}
+            isDragging={draggedStepIdx === stepIndex}
+            isInsertPopoverOpen={insertStepMenuPos === stepIndex + 1}
+            mutating={mutating}
+            onToggleExpand={() => toggleStep(step.id)}
+            onUpdateStepTitle={(val) => handleUpdateStepTitle(step.id, val)}
+            onSaveStep={() => void handleSaveStep(step)}
+            onRequestDeleteStep={() =>
+              setDeleteTarget({
+                id: step.id,
+                type: 'step',
+                label: step.title,
+              })
+            }
+            onPreviewStudentStep={
+              onPreviewStudentStep ? () => onPreviewStudentStep(step) : undefined
+            }
+            onOpenInsertPopover={() => setInsertStepMenuPos(stepIndex + 1)}
+            onCloseInsertPopover={() => setInsertStepMenuPos(null)}
+            onInsertStepAfter={(isProject) =>
+              void handleInsertStepAt(stepIndex + 1, isProject)
+            }
+            onDragStart={() => setDraggedStepIdx(stepIndex)}
+            onDrop={() => handleStepDrop(stepIndex)}
+            onDragEnd={() => setDraggedStepIdx(null)}
+          >
+            {step.isProject ? (
+              <p className="text-xs text-text-secondary">
+                Project step editor with inline 3-variant specs &amp; reference notes
+                attaches in Step 50 ({step.choices.length} tracks loaded).
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {/* + Icon Above First Lecture */}
+                <div className="flex justify-end">
                   <button
                     type="button"
                     disabled={mutating}
-                    onClick={() => setInsertStepMenuPos(stepIndex + 1)}
-                    title={`Insert New Step After "${step.title}"`}
-                    aria-label={`Insert step after ${step.title}`}
+                    onClick={() => void handleInsertChapterAt(step.id, 0)}
+                    title="Insert New Lecture Before First Lecture"
+                    aria-label="Insert New Lecture Before First Lecture"
                     className="w-7 h-7 rounded-sm border border-border-gold bg-bg-surface text-accent-gold hover:bg-accent-gold hover:text-[#0A0A0B] flex items-center justify-center transition-all shadow-2xs cursor-pointer"
                   >
-                    <Plus className="w-4 h-4" />
+                    <Plus className="w-3.5 h-3.5" />
                   </button>
-                )}
+                </div>
+
+                {step.chapters.map((chapter, chIdx) => (
+                  <AdminChapterCard
+                    key={chapter.id}
+                    stepId={step.id}
+                    chapter={chapter}
+                    chapterIndex={chIdx}
+                    isExpanded={openChapterIds.has(chapter.id)}
+                    isDragging={
+                      draggedChapterInfo?.stepId === step.id &&
+                      draggedChapterInfo.chIdx === chIdx
+                    }
+                    mutating={mutating}
+                    onToggleExpand={() => toggleChapter(chapter.id)}
+                    onUpdateTitle={(val) =>
+                      void handleUpdateChapterTitle(step.id, chapter.id, val)
+                    }
+                    onAddTopic={() => void handleAddTopicToChapter(step.id, chapter.id)}
+                    onRequestDeleteChapter={() =>
+                      setDeleteTarget({
+                        id: chapter.id,
+                        type: 'chapter',
+                        label: chapter.title,
+                        parentId: step.id,
+                      })
+                    }
+                    onInsertChapterAfter={() =>
+                      void handleInsertChapterAt(step.id, chIdx + 1)
+                    }
+                    onRequestDeleteTopic={(topic) =>
+                      setDeleteTarget({
+                        id: topic.id,
+                        type: 'topic',
+                        label: topic.title,
+                        parentId: chapter.id,
+                      })
+                    }
+                    onDragStart={() =>
+                      setDraggedChapterInfo({ stepId: step.id, chIdx })
+                    }
+                    onDrop={() => handleChapterDrop(step.id, chIdx)}
+                    onDragEnd={() => setDraggedChapterInfo(null)}
+                  />
+                ))}
               </div>
-            </div>
-          );
-        })}
+            )}
+          </AdminStepCard>
+        ))}
       </div>
 
       <ConfirmDeleteModal

@@ -36,7 +36,7 @@ Most coding platforms passively stream videos without verifying architectural qu
 - 🏛️ **Hall of Craftsmanship:** Builders scoring **≥ 90** on a project audit unlock an opt-in **"Showcase Repository"** toggle, publishing their architecture to that milestone's peer showcase tab.
 
 ### 📊 Builder Profile & Insights
-- 🔥 **16-Week Visiting Streak & Contribution Heatmap:** Visual daily activity tracker powered directly by PostgreSQL.
+- 🔥 **52-Week Whole-Year Visiting Streak & Contribution Heatmap:** Visual daily activity tracker powered directly by PostgreSQL (`daily_visits`).
 - 📈 **Portfolio Scorecard:** Displays your **Average AI Project Score**, itemized scores across every curriculum project, and your Verified Builder Dossier.
 
 ### 🛠️ Admin Console (`/admin`)
@@ -61,12 +61,49 @@ Website Buildora uses a **polyglot Service-Oriented Architecture inside a monore
 | 🗄️ **Database** | **PostgreSQL 16+** | Curriculum, personal notes, AI response cache, audits & streak logs |
 
 ### 📂 Monorepo Structure
-### 📂 Monorepo Structure
 ```text
 Buildora/
 ├── backend/
-│   ├── ai service/     # Python + FastAPI + LangChain + Gemini
-│   └── api server/     # Node.js + Express v5 + PostgreSQL
+│   ├── ai service/     # Python 3.11+ + FastAPI + LangChain + Gemini
+│   └── api server/     # Node.js 22+ + Express v5 + PostgreSQL
 ├── frontend/           # Next.js 16 + Tailwind v4 + Clerk UI
 ├── .gitignore          # Monorepo ignore rules
 └── Readme.md           # Project overview & setup guide
+```
+
+---
+
+## 🛠️ Local Setup & Run Commands
+
+1. **PostgreSQL & Express Core API (`backend/api server/`)**
+   ```bash
+   cd "backend/api server"
+   npm install
+   # Configure .env (DATABASE_URL, CLERK_SECRET_KEY, CLERK_PUBLISHABLE_KEY, AI_SERVICE_URL, AI_INTERNAL_SECRET)
+   npm run db:init       # Apply idempotent schema.sql & seed.sql (27 steps, 21 chapters, 55 topics, 30 variants, 90 specs)
+   npm run dev           # Starts Express v5 API on http://localhost:5000
+   ```
+
+2. **FastAPI AI Microservice (`backend/ai service/`)**
+   ```bash
+   cd "backend/ai service"
+   python -m venv .venv
+   # Windows PowerShell: .\.venv\Scripts\Activate.ps1
+   # macOS/Linux: source .venv/bin/activate
+   pip install -r requirements.txt
+   # Configure .env (GEMINI_API_KEY, AI_INTERNAL_SECRET, optional GITHUB_TOKEN)
+   uvicorn app.main:app --reload --port 8000
+   ```
+
+3. **Next.js 16 Frontend (`frontend/`)**
+   ```bash
+   cd frontend
+   npm install
+   # Configure .env (NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY, CLERK_SECRET_KEY, NEXT_PUBLIC_API_URL)
+   npm run dev           # Starts Next.js 16 on http://localhost:3000
+   ```
+
+   Additional verification scripts:
+   - `frontend/`: `npm run typecheck` (`tsc --noEmit`), `npm run build` (`next build`), `npm run start`
+   - `backend/api server/`: `npm run db:schema` (`--schema-only`), `npm run start`
+   - `backend/ai service/`: `python -m compileall app`

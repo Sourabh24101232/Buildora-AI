@@ -5,7 +5,9 @@ import { useAuth } from '@clerk/nextjs';
 import { Check, Edit3, ListOrdered, Plus, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { AdminChapterCard } from '@/components/admin/AdminChapterCard';
+import { AdminProjectEditor } from '@/components/admin/AdminProjectEditor';
 import { AdminStepCard } from '@/components/admin/AdminStepCard';
+import { AdminTopicRow } from '@/components/admin/AdminTopicRow';
 import {
   ConfirmDeleteModal,
   type DeleteConfirmTarget,
@@ -13,6 +15,7 @@ import {
 import { adminApi } from '@/lib/apiClient';
 import type {
   AdminCurriculumStep,
+  Difficulty,
   WorkspaceHeaderSetting,
 } from '@/types/buildora';
 
@@ -68,6 +71,8 @@ export function AdminCurriculumEditor({
     stepId: string;
     chIdx: number;
   } | null>(null);
+  const [activeNoteTopicId, setActiveNoteTopicId] = useState<string | null>(null);
+  const [savingNoteTopicId, setSavingNoteTopicId] = useState<string | null>(null);
 
   useEffect(() => {
     setHeaderDraft(workspaceHeader);
@@ -78,6 +83,7 @@ export function AdminCurriculumEditor({
     setInsertStepMenuPos(null);
     setDeleteTarget(null);
     setEditingHeader(false);
+    setActiveNoteTopicId(null);
   }, [escapeSignal]);
 
   const toggleStep = (stepId: string) => {
@@ -335,6 +341,11 @@ export function AdminCurriculumEditor({
         await adminApi.deleteChapter(deleteTarget.id, { getToken });
       } else if (deleteTarget.type === 'topic') {
         await adminApi.deleteTopic(deleteTarget.id, { getToken });
+        if (activeNoteTopicId === deleteTarget.id) {
+          setActiveNoteTopicId(null);
+        }
+      } else if (deleteTarget.type === 'spec') {
+        await adminApi.deleteSpec(deleteTarget.id, { getToken });
       }
       await onRefreshCurriculum();
       toast.success(`Deleted "${deleteTarget.label}".`);
@@ -344,6 +355,186 @@ export function AdminCurriculumEditor({
     } finally {
       setDeleting(false);
     }
+  };
+
+  const handleUpdateTopicField = async (
+    stepId: string,
+    chapterId: string,
+    topicId: string,
+    field: 'title' | 'difficulty',
+    nextValue: string
+  ) => {
+    onStepsChange(
+      steps.map((step) =>
+        step.id === stepId && !step.isProject
+          ? {
+              ...step,
+              chapters: step.chapters.map((ch) =>
+                ch.id === chapterId
+                  ? {
+                      ...ch,
+                      topics: ch.topics.map((t) =>
+                        t.id === topicId ? { ...t, [field]: nextValue } : t
+                      ),
+                    }
+                  : ch
+              ),
+            }
+          : step
+      )
+    );
+
+    try {
+      await adminApi.updateTopic(
+        topicId,
+        field === 'title'
+          ? { title: nextValue }
+          : { difficulty: nextValue as Difficulty },
+        { getToken }
+      );
+      toast.success(
+        field === 'title' ? 'Topic title updated.' : `Difficulty set to ${nextValue}.`
+      );
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Unable to update topic.');
+      await onRefreshCurriculum();
+    }
+  };
+
+  const handleTopicNotesDraftChange = (
+    stepId: string,
+    chapterId: string,
+    topicId: string,
+    nextNotes: string
+  ) => {
+    onStepsChange(
+      steps.map((step) =>
+        step.id === stepId && !step.isProject
+          ? {
+              ...step,
+              chapters: step.chapters.map((ch) =>
+                ch.id === chapterId
+                  ? {
+                      ...ch,
+                      topics: ch.topics.map((t) =>
+                        t.id === topicId ? { ...t, platformNotes: nextNotes } : t
+                      ),
+                    }
+                  : ch
+              ),
+            }
+          : step
+      )
+    );
+    onMarkStepDirty(stepId);
+  };
+
+  const handleSaveTopicNotes = async (
+    stepId: string,
+    topicId: string,
+    platformNotes: string
+  ) => {
+    if (savingNoteTopicId) return;
+    setSavingNoteTopicId(topicId);
+    try {
+      await adminApi.updateTopic(topicId, { platformNotes }, { getToken });
+      onClearStepDirty(stepId);
+      setActiveNoteTopicId(null);
+      toast.success('Official Platform Notes synced to PostgreSQL.');
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : 'Unable to sync platform notes.'
+      );
+    } finally {
+      setSavingNoteTopicId(null);
+    }
+  };
+
+  const handleUpdateVariantTitle = async (
+    stepId: string,
+    variantId: string,
+    nextTitle: string
+  ) => {
+    onStepsChange(
+      steps.map((step) =>
+        step.id === stepId && step.isProject
+          ? {
+              ...step,
+              choices: step.choices.map((c) =>
+                c.id === variantId ? { ...c, title: nextTitle } : c
+              ),
+            }
+          : step
+      )
+    );
+
+    try {
+      await adminApi.updateVariant(variantId, { title: nextTitle }, { getToken });
+      toast.success('Project variant title updated.');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Unable to update variant.');
+      await onRefreshCurriculum();
+    }
+  };
+
+  const handleAddSpec = async (variantId: string) => {
+    if (mutating) return;
+    setMutating(true);
+    try {
+      await adminApi.createSpec(variantId, {}, { getToken });
+      await onRefreshCurriculum();
+      toast.success('Added new project expectation spec.');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Unable to add spec.');
+    } finally {
+      setMutating(false);
+    }
+  };
+
+  const handleUpdateSpecLabel = async (
+    stepId: string,
+    variantId: string,
+    specId: string,
+    nextLabel: string
+  ) => {
+    onStepsChange(
+      steps.map((step) =>
+        step.id === stepId && step.isProject
+          ? {
+              ...step,
+              choices: step.choices.map((c) =>
+                c.id === variantId
+                  ? {
+                      ...c,
+                      expectations: c.expectations.map((sp) =>
+                        sp.id === specId ? { ...sp, label: nextLabel } : sp
+                      ),
+                    }
+                  : c
+              ),
+            }
+          : step
+      )
+    );
+
+    try {
+      await adminApi.updateSpec(specId, { label: nextLabel }, { getToken });
+      toast.success('Project spec updated.');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Unable to update spec.');
+      await onRefreshCurriculum();
+    }
+  };
+
+  const handleProjectPlatformNotesChange = (stepId: string, nextNotes: string) => {
+    onStepsChange(
+      steps.map((step) =>
+        step.id === stepId && step.isProject
+          ? { ...step, platformNotes: nextNotes }
+          : step
+      )
+    );
+    onMarkStepDirty(stepId);
   };
 
   const totalMilestones = steps.reduce(
@@ -586,10 +777,28 @@ export function AdminCurriculumEditor({
             onDragEnd={() => setDraggedStepIdx(null)}
           >
             {step.isProject ? (
-              <p className="text-xs text-text-secondary">
-                Project step editor with inline 3-variant specs &amp; reference notes
-                attaches in Step 50 ({step.choices.length} tracks loaded).
-              </p>
+              <AdminProjectEditor
+                step={step}
+                mutating={mutating}
+                onUpdateVariantTitle={(variantId, val) =>
+                  void handleUpdateVariantTitle(step.id, variantId, val)
+                }
+                onAddSpec={(variantId) => void handleAddSpec(variantId)}
+                onUpdateSpecLabel={(variantId, specId, val) =>
+                  void handleUpdateSpecLabel(step.id, variantId, specId, val)
+                }
+                onRequestDeleteSpec={(variantId, spec) =>
+                  setDeleteTarget({
+                    id: spec.id,
+                    type: 'spec',
+                    label: spec.label,
+                    parentId: variantId,
+                  })
+                }
+                onPlatformNotesChange={(nextNotes) =>
+                  handleProjectPlatformNotesChange(step.id, nextNotes)
+                }
+              />
             ) : (
               <div className="space-y-3">
                 {/* + Icon Above First Lecture */}
@@ -647,6 +856,61 @@ export function AdminCurriculumEditor({
                     }
                     onDrop={() => handleChapterDrop(step.id, chIdx)}
                     onDragEnd={() => setDraggedChapterInfo(null)}
+                    renderTopicRow={(topic, chapterId) => (
+                      <AdminTopicRow
+                        key={topic.id}
+                        topic={topic}
+                        isNotesOpen={activeNoteTopicId === topic.id}
+                        isSavingNote={savingNoteTopicId === topic.id}
+                        onToggleNotes={() =>
+                          setActiveNoteTopicId((prev) =>
+                            prev === topic.id ? null : topic.id
+                          )
+                        }
+                        onCloseNotes={() => setActiveNoteTopicId(null)}
+                        onUpdateTitle={(val) =>
+                          void handleUpdateTopicField(
+                            step.id,
+                            chapterId,
+                            topic.id,
+                            'title',
+                            val
+                          )
+                        }
+                        onUpdateDifficulty={(diff) =>
+                          void handleUpdateTopicField(
+                            step.id,
+                            chapterId,
+                            topic.id,
+                            'difficulty',
+                            diff
+                          )
+                        }
+                        onPlatformNotesChange={(nextNotes) =>
+                          handleTopicNotesDraftChange(
+                            step.id,
+                            chapterId,
+                            topic.id,
+                            nextNotes
+                          )
+                        }
+                        onSavePlatformNotes={() =>
+                          void handleSaveTopicNotes(
+                            step.id,
+                            topic.id,
+                            topic.platformNotes
+                          )
+                        }
+                        onRequestDelete={() =>
+                          setDeleteTarget({
+                            id: topic.id,
+                            type: 'topic',
+                            label: topic.title,
+                            parentId: chapterId,
+                          })
+                        }
+                      />
+                    )}
                   />
                 ))}
               </div>

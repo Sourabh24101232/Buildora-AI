@@ -192,13 +192,35 @@ export default function WorkspacePage() {
           setHeaderSetting(settingsRes.workspace_header);
         }
 
-        // Open the first incomplete step (or first step) cleanly on initial arrival
-        setExpandedStepIds((prev) => {
-          if (prev.size > 0) return prev;
-          const initialId =
-            curriculumRes.nextIncompleteTopic?.stepId ?? curriculumRes.steps[0]?.id;
-          return initialId ? new Set([initialId]) : new Set();
-        });
+        const requestedStepId =
+          typeof window !== 'undefined'
+            ? new URLSearchParams(window.location.search).get('step')?.trim() || null
+            : null;
+        const hasRequestedStep =
+          requestedStepId !== null &&
+          curriculumRes.steps.some((step) => step.id === requestedStepId);
+
+        if (hasRequestedStep && requestedStepId) {
+          setActivePhase('all');
+          setActiveFilter('all');
+          setSearchQuery('');
+          setExpandedStepIds((prev) => new Set([...prev, requestedStepId]));
+          setHighlightedId(requestedStepId);
+          window.setTimeout(() => {
+            const element = document.getElementById(`workspace-step-${requestedStepId}`);
+            if (element) {
+              element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          }, 100);
+        } else {
+          // Open the first incomplete step (or first step) cleanly on initial arrival
+          setExpandedStepIds((prev) => {
+            if (prev.size > 0) return prev;
+            const initialId =
+              curriculumRes.nextIncompleteTopic?.stepId ?? curriculumRes.steps[0]?.id;
+            return initialId ? new Set([initialId]) : new Set();
+          });
+        }
       } catch (err) {
         if (err instanceof ApiClientError && err.code === 'NETWORK_ERROR' && signal?.aborted) {
           return;

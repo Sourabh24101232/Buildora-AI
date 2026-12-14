@@ -5,6 +5,7 @@ import { useAuth } from '@clerk/nextjs';
 import { RefreshCw } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { BuilderDossierCard } from '@/components/profile/BuilderDossierCard';
+import { StreakHeatmap } from '@/components/profile/StreakHeatmap';
 import { useTelemetryHeartbeat } from '@/hooks/useTelemetryHeartbeat';
 import { ApiClientError, profileApi } from '@/lib/apiClient';
 import type { ProfileSummaryResponse } from '@/types/buildora';
@@ -104,6 +105,7 @@ export default function ProfilePage() {
   return (
     <div className="max-w-[1050px] mx-auto px-6 py-16 space-y-8">
       <BuilderDossierCard user={profile.user} stats={profile.stats} />
+      <StreakHeatmap streaks={profile.streaks} heatmap={profile.heatmap} />
     </div>
   );
 }

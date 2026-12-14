@@ -24,10 +24,10 @@ export function getClerkAppearance(theme: ThemeMode = 'dark'): ClerkAppearance {
     variables: {
       colorPrimary: accentGold,
       colorBackground: bgSurface,
-      colorInputBackground: bgElevated,
-      colorInputText: textPrimary,
-      colorText: textPrimary,
-      colorTextSecondary: textSecondary,
+      colorInput: bgElevated,
+      colorInputForeground: textPrimary,
+      colorForeground: textPrimary,
+      colorMutedForeground: textSecondary,
       colorDanger: isDark ? '#F43F5E' : '#E11D48',
       colorSuccess: isDark ? '#10B981' : '#059669',
       fontFamily: 'var(--font-inter), ui-sans-serif, system-ui, sans-serif',
@@ -39,9 +39,18 @@ export function getClerkAppearance(theme: ThemeMode = 'dark'): ClerkAppearance {
       card: {
         backgroundColor: bgSurface,
         border: `1px solid ${borderSubtle}`,
+        overflow: 'hidden',
         boxShadow: isDark
           ? '0 24px 60px -15px rgba(0, 0, 0, 0.75)'
           : '0 20px 45px -15px rgba(20, 20, 22, 0.12)',
+      },
+      alert: {
+        maxWidth: '100%',
+        overflowWrap: 'anywhere',
+      },
+      alertText: {
+        overflowWrap: 'anywhere',
+        wordBreak: 'break-word',
       },
       headerTitle: {
         fontFamily: 'var(--font-playfair), Georgia, serif',

@@ -45,10 +45,10 @@ export default function RootLayout({
         variables: {
           colorPrimary: '#D4AF37',
           colorBackground: '#121215',
-          colorInputBackground: '#18181C',
-          colorInputText: '#F4F4F5',
-          colorText: '#F4F4F5',
-          colorTextSecondary: '#A1A1AA',
+          colorInput: '#18181C',
+          colorInputForeground: '#F4F4F5',
+          colorForeground: '#F4F4F5',
+          colorMutedForeground: '#A1A1AA',
           borderRadius: '0.25rem',
         },
       }}

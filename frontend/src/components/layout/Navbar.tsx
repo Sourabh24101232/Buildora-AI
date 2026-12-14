@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { SignedIn, SignedOut, useClerk, useUser } from '@clerk/nextjs';
+import { Show, useClerk, useUser } from '@clerk/nextjs';
 import { Code, LogOut, Menu, Moon, Sun, X } from 'lucide-react';
 import { useTheme } from '@/components/providers/ThemeProvider';
 
@@ -118,7 +118,7 @@ export function Navbar() {
             )}
           </button>
 
-          <SignedIn>
+          <Show when="signed-in">
             <Link
               href="/profile"
               className={`px-3.5 py-2 rounded-sm border transition-all flex items-center gap-2.5 ${
@@ -144,9 +144,9 @@ export function Navbar() {
             >
               <LogOut className="w-4 h-4" />
             </button>
-          </SignedIn>
+          </Show>
 
-          <SignedOut>
+          <Show when="signed-out">
             <Link
               href="/sign-in"
               className="hidden sm:inline-flex items-center px-4 py-2 rounded-sm border border-border-subtle hover:border-border-gold text-[11px] uppercase tracking-[0.15em] font-medium text-text-primary transition-all"
@@ -159,7 +159,7 @@ export function Navbar() {
             >
               Get Started
             </Link>
-          </SignedOut>
+          </Show>
 
           <button
             type="button"
@@ -198,7 +198,7 @@ export function Navbar() {
           })}
 
           <div className="pt-2 border-t border-border-subtle space-y-2">
-            <SignedIn>
+            <Show when="signed-in">
               <Link
                 href="/profile"
                 onClick={() => setMobileMenuOpen(false)}
@@ -221,9 +221,9 @@ export function Navbar() {
                 <LogOut className="w-3.5 h-3.5" />
                 <span>Sign Out</span>
               </button>
-            </SignedIn>
+            </Show>
 
-            <SignedOut>
+            <Show when="signed-out">
               <Link
                 href="/sign-in"
                 onClick={() => setMobileMenuOpen(false)}
@@ -238,7 +238,7 @@ export function Navbar() {
               >
                 Get Started
               </Link>
-            </SignedOut>
+            </Show>
           </div>
         </nav>
       )}

@@ -37,9 +37,10 @@ function getBuilderIdentity(user: ReturnType<typeof useUser>['user']) {
 export function Navbar() {
   const pathname = usePathname();
   const { isDarkMode, toggleTheme } = useTheme();
-  const { user } = useUser();
+  const { user, isLoaded } = useUser();
   const { signOut } = useClerk();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const isAdmin = isLoaded && user?.publicMetadata?.role === 'admin';
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -135,15 +136,17 @@ export function Navbar() {
               </span>
             </Link>
 
-            <Link
-              href="/admin"
-              prefetch={false}
-              aria-label="Admin Console"
-              title="Admin Console"
-              className="hidden sm:inline-flex p-2.5 rounded-sm border border-border-subtle hover:border-border-gold text-text-muted hover:text-accent-gold transition-colors"
-            >
-              <Settings2 className="w-4 h-4" />
-            </Link>
+            {isAdmin && (
+              <Link
+                href="/admin"
+                prefetch={false}
+                aria-label="Admin Console"
+                title="Admin Console"
+                className="hidden sm:inline-flex p-2.5 rounded-sm border border-border-subtle hover:border-border-gold text-text-muted hover:text-accent-gold transition-colors"
+              >
+                <Settings2 className="w-4 h-4" />
+              </Link>
+            )}
 
             <button
               type="button"
@@ -162,15 +165,6 @@ export function Navbar() {
               className="hidden sm:inline-flex items-center px-4 py-2 rounded-sm border border-border-subtle hover:border-border-gold text-[11px] uppercase tracking-[0.15em] font-medium text-text-primary transition-all"
             >
               Sign In
-            </Link>
-            <Link
-              href="/sign-in?redirect_url=/admin"
-              prefetch={false}
-              aria-label="Admin Console"
-              title="Admin Console"
-              className="hidden sm:inline-flex items-center justify-center p-2.5 rounded-sm border border-border-gold bg-accent-gold-tint text-accent-gold hover:bg-accent-gold hover:text-[#0A0A0B] transition-colors"
-            >
-              <Settings2 className="w-4 h-4" />
             </Link>
           </Show>
 
@@ -223,15 +217,17 @@ export function Navbar() {
               >
                 My Profile
               </Link>
-              <Link
-                href="/admin"
-                prefetch={false}
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-2 w-full text-left py-2.5 px-3 rounded-sm text-xs uppercase tracking-[0.18em] text-text-muted hover:text-accent-gold transition-colors"
-              >
-                <Settings2 className="w-3.5 h-3.5" />
-                <span>Admin Console</span>
-              </Link>
+              {isAdmin && (
+                <Link
+                  href="/admin"
+                  prefetch={false}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-2 w-full text-left py-2.5 px-3 rounded-sm text-xs uppercase tracking-[0.18em] text-text-muted hover:text-accent-gold transition-colors"
+                >
+                  <Settings2 className="w-3.5 h-3.5" />
+                  <span>Admin Console</span>
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -252,15 +248,6 @@ export function Navbar() {
                 className="block w-full text-center py-2.5 px-3 rounded-sm border border-border-subtle text-xs uppercase tracking-[0.18em] font-medium text-text-primary"
               >
                 Sign In
-              </Link>
-              <Link
-                href="/sign-in?redirect_url=/admin"
-                prefetch={false}
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-center gap-2 w-full text-center py-2.5 px-3 rounded-sm border border-border-gold bg-accent-gold-tint text-accent-gold text-xs uppercase tracking-[0.18em] font-semibold"
-              >
-                <Settings2 className="w-3.5 h-3.5" />
-                <span>Admin Access</span>
               </Link>
             </Show>
           </div>

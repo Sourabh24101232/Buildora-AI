@@ -36,6 +36,7 @@ if (!Number.isInteger(parsedPort) || parsedPort <= 0 || parsedPort > 65535) {
 }
 
 const stripTrailingSlash = (url) => url.trim().replace(/\/+$/, '');
+const trimOptional = (value) => (typeof value === 'string' ? value.trim() : '');
 
 export const env = Object.freeze({
   nodeEnv: (process.env.NODE_ENV || 'development').trim(),
@@ -47,6 +48,12 @@ export const env = Object.freeze({
   frontendUrl: stripTrailingSlash(process.env.FRONTEND_URL),
   aiServiceUrl: stripTrailingSlash(process.env.AI_SERVICE_URL),
   internalAiSecret: process.env.INTERNAL_AI_SECRET.trim(),
+  cloudinary: Object.freeze({
+    cloudName: trimOptional(process.env.CLOUDINARY_CLOUD_NAME),
+    apiKey: trimOptional(process.env.CLOUDINARY_API_KEY),
+    apiSecret: trimOptional(process.env.CLOUDINARY_API_SECRET),
+    folder: trimOptional(process.env.CLOUDINARY_FOLDER) || 'buildora/contributors',
+  }),
 });
 
 export default env;

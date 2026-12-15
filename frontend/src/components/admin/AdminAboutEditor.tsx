@@ -41,7 +41,7 @@ interface AdminAboutEditorProps {
 }
 
 const PILLAR_ICONS: readonly LucideIcon[] = [FolderGit2, Cpu, Compass];
-const MAX_UPLOAD_BYTES = 1_500_000;
+const MAX_UPLOAD_BYTES = 5_000_000;
 
 function resolveSocialIcon(name: string): LucideIcon {
   const lower = name.toLowerCase();
@@ -84,6 +84,7 @@ export function AdminAboutEditor({
   });
 
   const [editingImageContribId, setEditingImageContribId] = useState<string | null>(null);
+  const [uploadingContribId, setUploadingContribId] = useState<string | null>(null);
   const [imageUrlDraft, setImageUrlDraft] = useState<string>('');
   const [contribDraft, setContribDraft] = useState<Omit<ContributorItem, 'id' | 'image'>>({
     name: '',
@@ -126,7 +127,7 @@ export function AdminAboutEditor({
   const persistContributors = async (
     nextContributors: ContributorItem[],
     successMessage: string
-  ) => {
+  ): Promise<boolean> => {
     setSaving(true);
     try {
       await adminApi.updateSiteSettings(
@@ -137,10 +138,12 @@ export function AdminAboutEditor({
       setEditingBoxId(null);
       setEditingImageContribId(null);
       toast.success(successMessage);
+      return true;
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : 'Unable to save contributors roster.'
       );
+      return false;
     } finally {
       setSaving(false);
     }
@@ -158,38 +161,102 @@ export function AdminAboutEditor({
     void persistContributors([...contributors, newMember], 'Added new contributor card.');
   };
 
-  const handleFileUpload = (
+  const cleanupPreviousAsset = async (previousPublicId?: string, nextPublicId?: string) => {
+    if (!previousPublicId || previousPublicId === nextPublicId) return;
+    try {
+      await adminApi.deleteMediaAsset({ publicId: previousPublicId }, { getToken });
+    } catch {
+      // Best-effort remote asset cleanup should not block saved contributor updates.
+    }
+  };
+
+  const handleFileUpload = async (
     contributorId: string,
     event: ChangeEvent<HTMLInputElement>
   ) => {
-    const file = event.target.files?.[0];
+    const inputEl = event.target;
+    const file = inputEl.files?.[0];
+    inputEl.value = '';
     if (!file) return;
-    if (file.size > MAX_UPLOAD_BYTES) {
-      toast.error('Please upload an image under 1.5 MB or paste an image URL.');
+
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please select a valid image file.');
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result !== 'string') return;
+    if (file.size > MAX_UPLOAD_BYTES) {
+      toast.error('Please upload an image under 5 MB or paste an image URL.');
+      return;
+    }
+
+    const previousPublicId = contributors.find((c) => c.id === contributorId)?.imagePublicId;
+    setUploadingContribId(contributorId);
+
+    try {
+      const signed = await adminApi.getMediaUploadSignature({ contributorId }, { getToken });
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('api_key', signed.apiKey);
+      formData.append('timestamp', String(signed.timestamp));
+      formData.append('folder', signed.folder);
+      formData.append('public_id', signed.publicId);
+      formData.append('signature', signed.signature);
+
+      const uploadResponse = await fetch(signed.uploadUrl, {
+        method: 'POST',
+        body: formData,
+      });
+
+      const uploadPayload = (await uploadResponse.json().catch(() => null)) as {
+        secure_url?: string;
+        public_id?: string;
+        error?: { message?: string };
+      } | null;
+
+      if (!uploadResponse.ok || !uploadPayload?.secure_url || !uploadPayload?.public_id) {
+        throw new Error(
+          uploadPayload?.error?.message || 'Cloudinary image upload failed.'
+        );
+      }
+
       const next = contributors.map((c) =>
-        c.id === contributorId ? { ...c, image: reader.result as string } : c
+        c.id === contributorId
+          ? {
+              ...c,
+              image: uploadPayload.secure_url as string,
+              imagePublicId: uploadPayload.public_id,
+            }
+          : c
       );
-      void persistContributors(next, 'Contributor photo replaced and saved!');
-    };
-    reader.onerror = () => {
-      toast.error('Failed to read selected image file.');
-    };
-    reader.readAsDataURL(file);
+
+      const saved = await persistContributors(
+        next,
+        'Contributor photo uploaded to Cloudinary and saved!'
+      );
+      if (saved) {
+        await cleanupPreviousAsset(previousPublicId, uploadPayload.public_id);
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to upload contributor image.');
+    } finally {
+      setUploadingContribId(null);
+    }
   };
 
   const handleConfirmDeleteContributor = async () => {
     if (!deleteTarget || deleting) return;
     setDeleting(true);
     try {
+      const removedContrib = contributors.find((c) => c.id === deleteTarget.id);
       const next = contributors.filter((c) => c.id !== deleteTarget.id);
-      await persistContributors(next, `Removed contributor "${deleteTarget.label}".`);
-      setDeleteTarget(null);
+      const saved = await persistContributors(
+        next,
+        `Removed contributor "${deleteTarget.label}".`
+      );
+      if (saved) {
+        await cleanupPreviousAsset(removedContrib?.imagePublicId);
+        setDeleteTarget(null);
+      }
     } finally {
       setDeleting(false);
     }
@@ -703,26 +770,48 @@ export function AdminAboutEditor({
                           />
                           <button
                             type="button"
-                            disabled={saving}
+                            disabled={saving || uploadingContribId === contrib.id}
                             onClick={() => {
+                              const previousPublicId = contrib.imagePublicId;
                               const next = contributors.map((c) =>
-                                c.id === contrib.id ? { ...c, image: imageUrlDraft.trim() } : c
+                                c.id === contrib.id
+                                  ? { ...c, image: imageUrlDraft.trim(), imagePublicId: undefined }
+                                  : c
                               );
-                              void persistContributors(next, 'Updated contributor photo URL!');
+                              void (async () => {
+                                const saved = await persistContributors(
+                                  next,
+                                  'Updated contributor photo URL!'
+                                );
+                                if (saved) {
+                                  await cleanupPreviousAsset(previousPublicId);
+                                }
+                              })();
                             }}
-                            className="px-2.5 py-1 bg-status-emerald text-[#0A0A0B] text-[9px] uppercase font-semibold rounded-sm cursor-pointer shrink-0"
+                            className="px-2.5 py-1 bg-status-emerald text-[#0A0A0B] text-[9px] uppercase font-semibold rounded-sm cursor-pointer shrink-0 disabled:opacity-50"
                           >
                             Apply
                           </button>
                         </div>
 
-                        <label className="w-full bg-accent-gold hover:bg-accent-gold-hover text-[#0A0A0B] font-semibold py-1.5 px-2 text-[9px] uppercase tracking-wider rounded-sm flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
+                        <label
+                          className={`w-full bg-accent-gold hover:bg-accent-gold-hover text-[#0A0A0B] font-semibold py-1.5 px-2 text-[9px] uppercase tracking-wider rounded-sm flex items-center justify-center gap-1.5 transition-colors ${
+                            saving || uploadingContribId === contrib.id
+                              ? 'opacity-60 cursor-not-allowed'
+                              : 'cursor-pointer'
+                          }`}
+                        >
                           <Upload className="w-3 h-3" />
-                          <span>Upload Photo File</span>
+                          <span>
+                            {uploadingContribId === contrib.id
+                              ? 'Uploading Photo...'
+                              : 'Upload Photo File'}
+                          </span>
                           <input
                             type="file"
                             accept="image/*"
-                            onChange={(event) => handleFileUpload(contrib.id, event)}
+                            disabled={saving || uploadingContribId === contrib.id}
+                            onChange={(event) => void handleFileUpload(contrib.id, event)}
                             className="hidden"
                           />
                         </label>

@@ -82,7 +82,18 @@ export interface ContributorItem {
   college: string;
   role: string;
   image: string;
+  imagePublicId?: string;
   linkedin: string;
+}
+
+export interface MediaUploadSignatureResponse {
+  cloudName: string;
+  apiKey: string;
+  timestamp: number;
+  folder: string;
+  publicId: string;
+  signature: string;
+  uploadUrl: string;
 }
 
 export type SiteSettingKey =

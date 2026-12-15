@@ -30,7 +30,15 @@ app.use(
   })
 );
 
-app.use(express.json({ limit: '2mb' }));
+const standardJsonParser = express.json({ limit: '2mb' });
+const adminJsonParser = express.json({ limit: '10mb' });
+
+app.use((req, res, next) => {
+  if (req.path === '/api/admin' || req.path.startsWith('/api/admin/')) {
+    return adminJsonParser(req, res, next);
+  }
+  return standardJsonParser(req, res, next);
+});
 app.use(express.urlencoded({ extended: false }));
 
 app.use(

@@ -13,6 +13,7 @@ import type {
   FeedbackReview,
   HallOfCraftsmanshipResponse,
   HeartbeatResponse,
+  MediaUploadSignatureResponse,
   ProfileSummaryResponse,
   ProjectAuditResult,
   ProjectStateResponse,
@@ -526,6 +527,31 @@ export const adminApi = {
       body: payload,
       ...options,
     });
+  },
+
+  getMediaUploadSignature(
+    payload: { contributorId: string },
+    options: { getToken?: TokenGetter; token?: string | null }
+  ) {
+    return apiRequest<MediaUploadSignatureResponse>('/api/admin/media/signature', {
+      method: 'POST',
+      body: payload,
+      ...options,
+    });
+  },
+
+  deleteMediaAsset(
+    payload: { publicId: string },
+    options: { getToken?: TokenGetter; token?: string | null }
+  ) {
+    return apiRequest<{ ok: boolean; deleted: boolean; result?: string; skipped?: boolean }>(
+      '/api/admin/media',
+      {
+        method: 'DELETE',
+        body: payload,
+        ...options,
+      }
+    );
   },
 
   getFeedback(options: { getToken?: TokenGetter; token?: string | null; signal?: AbortSignal }) {

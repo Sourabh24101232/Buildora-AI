@@ -1,6 +1,10 @@
 import crypto from 'node:crypto';
 import { query, withTransaction } from '../db/pool.js';
 import { AppError } from '../middleware/errorHandler.js';
+import {
+  createContributorUploadSignature,
+  deleteCloudinaryAsset,
+} from '../services/cloudinary.js';
 import { getFeedback } from './feedback.controller.js';
 
 const ALLOWED_DIFFICULTIES = new Set(['Beginner', 'Intermediate', 'Advanced']);
@@ -838,6 +842,30 @@ export async function updateSiteSettings(req, res) {
   });
 
   return res.status(200).json({ ok: true, updatedKeys: Object.keys(incoming) });
+}
+
+/**
+ * POST /api/admin/media/signature
+ * Issues a short-lived Cloudinary signed upload payload for Admin image uploads.
+ */
+export function getMediaUploadSignature(req, res) {
+  const contributorId = requireNonEmptyString(
+    req.body?.contributorId || 'contributor',
+    'contributorId',
+    120
+  );
+  const uploadAuth = createContributorUploadSignature(contributorId);
+  return res.status(200).json(uploadAuth);
+}
+
+/**
+ * DELETE /api/admin/media
+ * Removes a previously uploaded contributor image asset from Cloudinary.
+ */
+export async function deleteMediaAsset(req, res) {
+  const publicId = requireNonEmptyString(req.body?.publicId, 'publicId', 240);
+  const result = await deleteCloudinaryAsset(publicId);
+  return res.status(200).json({ ok: true, ...result });
 }
 
 /**

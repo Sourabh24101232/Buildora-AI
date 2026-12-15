@@ -6,11 +6,13 @@ import {
   createStep,
   createTopic,
   deleteChapter,
+  deleteMediaAsset,
   deleteSpec,
   deleteStep,
   deleteTopic,
   getAdminCurriculum,
   getAdminFeedback,
+  getMediaUploadSignature,
   renumberSteps,
   reorderCurriculum,
   updateChapter,
@@ -47,6 +49,8 @@ router.delete('/specs/:specId', deleteSpec);
 
 router.patch('/reorder', reorderCurriculum);
 router.put('/site-settings', updateSiteSettings);
+router.post('/media/signature', getMediaUploadSignature);
+router.delete('/media', deleteMediaAsset);
 router.get('/feedback', getAdminFeedback);
 
 export default router;

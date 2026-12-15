@@ -1,16 +1,15 @@
 import crypto from 'node:crypto';
 import { v2 as cloudinary } from 'cloudinary';
-import env from '../config/env.js';
+import { getCloudinaryConfig } from '../config/env.js';
 import { AppError } from '../middleware/errorHandler.js';
 
-function isCloudinaryConfigured() {
-  return Boolean(
-    env.cloudinary.cloudName && env.cloudinary.apiKey && env.cloudinary.apiSecret
-  );
+function isCloudinaryConfigured(cfg) {
+  return Boolean(cfg.cloudName && cfg.apiKey && cfg.apiSecret);
 }
 
 function ensureCloudinaryConfigured() {
-  if (!isCloudinaryConfigured()) {
+  const cfg = getCloudinaryConfig();
+  if (!isCloudinaryConfigured(cfg)) {
     throw new AppError(
       503,
       'CLOUDINARY_NOT_CONFIGURED',
@@ -19,11 +18,13 @@ function ensureCloudinaryConfigured() {
   }
 
   cloudinary.config({
-    cloud_name: env.cloudinary.cloudName,
-    api_key: env.cloudinary.apiKey,
-    api_secret: env.cloudinary.apiSecret,
+    cloud_name: cfg.cloudName,
+    api_key: cfg.apiKey,
+    api_secret: cfg.apiSecret,
     secure: true,
   });
+
+  return cfg;
 }
 
 /**
@@ -31,13 +32,13 @@ function ensureCloudinaryConfigured() {
  * contributor images directly to Cloudinary without routing binary bytes through Express.
  */
 export function createContributorUploadSignature(contributorId) {
-  ensureCloudinaryConfigured();
+  const cfg = ensureCloudinaryConfigured();
 
   const safeId =
     String(contributorId || 'member')
       .replace(/[^a-zA-Z0-9_-]/g, '')
       .slice(0, 64) || 'member';
-  const folder = env.cloudinary.folder;
+  const folder = cfg.folder;
   const publicId = `${safeId}-${crypto.randomUUID().slice(0, 8)}`;
   const timestamp = Math.floor(Date.now() / 1000);
 
@@ -47,17 +48,17 @@ export function createContributorUploadSignature(contributorId) {
       public_id: publicId,
       timestamp,
     },
-    env.cloudinary.apiSecret
+    cfg.apiSecret
   );
 
   return {
-    cloudName: env.cloudinary.cloudName,
-    apiKey: env.cloudinary.apiKey,
+    cloudName: cfg.cloudName,
+    apiKey: cfg.apiKey,
     timestamp,
     folder,
     publicId,
     signature,
-    uploadUrl: `https://api.cloudinary.com/v1_1/${env.cloudinary.cloudName}/image/upload`,
+    uploadUrl: `https://api.cloudinary.com/v1_1/${cfg.cloudName}/image/upload`,
   };
 }
 
@@ -69,17 +70,18 @@ export async function deleteCloudinaryAsset(publicId) {
     throw new AppError(400, 'VALIDATION_ERROR', 'publicId is required.');
   }
 
+  const cfg = getCloudinaryConfig();
   const trimmed = publicId.trim();
-  const allowedPrefix = `${env.cloudinary.folder}/`;
+  const allowedPrefix = `${cfg.folder}/`;
   if (!trimmed.startsWith(allowedPrefix)) {
     throw new AppError(
       400,
       'VALIDATION_ERROR',
-      `publicId must belong to the "${env.cloudinary.folder}" folder.`
+      `publicId must belong to the "${cfg.folder}" folder.`
     );
   }
 
-  if (!isCloudinaryConfigured()) {
+  if (!isCloudinaryConfigured(cfg)) {
     return { deleted: false, skipped: true };
   }
 

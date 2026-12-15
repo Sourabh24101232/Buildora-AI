@@ -1,4 +1,4 @@
-import env from './config/env.js';
+import env, { getCloudinaryConfig } from './config/env.js';
 import app from './app.js';
 import { checkDatabaseHealth, closePool } from './db/pool.js';
 
@@ -29,7 +29,14 @@ async function startServer() {
   try {
     await checkDatabaseHealth();
     server = app.listen(env.port, () => {
+      const cld = getCloudinaryConfig();
+      const cloudinaryReady = Boolean(cld.cloudName && cld.apiKey && cld.apiSecret);
       console.log(`Buildora API server listening on http://localhost:${env.port} (${env.nodeEnv})`);
+      console.log(
+        `Cloudinary media uploads: ${
+          cloudinaryReady ? `configured (folder: ${cld.folder})` : 'not configured'
+        }`
+      );
     });
   } catch (err) {
     console.error('Failed to start Buildora API server:', err?.message || err?.code || err);

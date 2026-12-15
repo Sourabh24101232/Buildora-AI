@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
@@ -38,6 +39,23 @@ if (!Number.isInteger(parsedPort) || parsedPort <= 0 || parsedPort > 65535) {
 const stripTrailingSlash = (url) => url.trim().replace(/\/+$/, '');
 const trimOptional = (value) => (typeof value === 'string' ? value.trim() : '');
 
+function readCloudinaryConfig(parsedEnv = {}) {
+  const cloudName =
+    trimOptional(process.env.CLOUDINARY_CLOUD_NAME) ||
+    trimOptional(parsedEnv.CLOUDINARY_CLOUD_NAME);
+  const apiKey =
+    trimOptional(process.env.CLOUDINARY_API_KEY) || trimOptional(parsedEnv.CLOUDINARY_API_KEY);
+  const apiSecret =
+    trimOptional(process.env.CLOUDINARY_API_SECRET) ||
+    trimOptional(parsedEnv.CLOUDINARY_API_SECRET);
+  const folder =
+    trimOptional(process.env.CLOUDINARY_FOLDER) ||
+    trimOptional(parsedEnv.CLOUDINARY_FOLDER) ||
+    'buildora/contributors';
+
+  return Object.freeze({ cloudName, apiKey, apiSecret, folder });
+}
+
 export const env = Object.freeze({
   nodeEnv: (process.env.NODE_ENV || 'development').trim(),
   isProduction: (process.env.NODE_ENV || 'development').trim() === 'production',
@@ -48,12 +66,32 @@ export const env = Object.freeze({
   frontendUrl: stripTrailingSlash(process.env.FRONTEND_URL),
   aiServiceUrl: stripTrailingSlash(process.env.AI_SERVICE_URL),
   internalAiSecret: process.env.INTERNAL_AI_SECRET.trim(),
-  cloudinary: Object.freeze({
-    cloudName: trimOptional(process.env.CLOUDINARY_CLOUD_NAME),
-    apiKey: trimOptional(process.env.CLOUDINARY_API_KEY),
-    apiSecret: trimOptional(process.env.CLOUDINARY_API_SECRET),
-    folder: trimOptional(process.env.CLOUDINARY_FOLDER) || 'buildora/contributors',
-  }),
+  cloudinary: readCloudinaryConfig(),
 });
+
+/**
+ * Returns Cloudinary configuration, refreshing from `.env` in non-production
+ * if credentials were added after the Node process started.
+ */
+export function getCloudinaryConfig() {
+  const current = readCloudinaryConfig();
+  if (
+    env.isProduction ||
+    (current.cloudName && current.apiKey && current.apiSecret)
+  ) {
+    return current;
+  }
+
+  try {
+    if (fs.existsSync(envPath)) {
+      const parsed = dotenv.parse(fs.readFileSync(envPath, 'utf8'));
+      return readCloudinaryConfig(parsed);
+    }
+  } catch {
+    // Ignore transient file read errors while .env is being saved.
+  }
+
+  return current;
+}
 
 export default env;

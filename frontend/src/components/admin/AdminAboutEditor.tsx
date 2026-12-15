@@ -6,11 +6,13 @@ import {
   Compass,
   Cpu,
   Edit3,
+  ExternalLink,
   FolderGit2,
   Github,
   Globe,
   GraduationCap,
   Image as ImageIcon,
+  Instagram,
   Linkedin,
   Plus,
   Trash2,
@@ -43,8 +45,37 @@ interface AdminAboutEditorProps {
 const PILLAR_ICONS: readonly LucideIcon[] = [FolderGit2, Cpu, Compass];
 const MAX_UPLOAD_BYTES = 5_000_000;
 
+type ChannelPresetKey = 'instagram' | 'linkedin' | 'youtube' | 'other';
+
+const CHANNEL_PRESETS: Record<
+  ChannelPresetKey,
+  { name: string; handle: string; link: string }
+> = {
+  instagram: {
+    name: 'Instagram',
+    handle: '@buildora',
+    link: 'https://instagram.com/',
+  },
+  linkedin: {
+    name: 'LinkedIn',
+    handle: 'Buildora',
+    link: 'https://linkedin.com/company/',
+  },
+  youtube: {
+    name: 'YouTube',
+    handle: '@buildora',
+    link: 'https://youtube.com/@',
+  },
+  other: {
+    name: '',
+    handle: '',
+    link: 'https://',
+  },
+};
+
 function resolveSocialIcon(name: string): LucideIcon {
   const lower = name.toLowerCase();
+  if (lower.includes('instagram')) return Instagram;
   if (lower.includes('github')) return Github;
   if (lower.includes('linkedin')) return Linkedin;
   if (lower.includes('twitter') || lower.includes('x')) return Twitter;
@@ -78,10 +109,15 @@ export function AdminAboutEditor({
   });
   const [pillarDraft, setPillarDraft] = useState<AboutPillarItem>({ title: '', desc: '' });
   const [socialDraft, setSocialDraft] = useState<AboutSocialItem>({
+    id: '',
     name: '',
     handle: '',
     link: '',
+    image: '',
   });
+  const [editingImageChannelKey, setEditingImageChannelKey] = useState<string | null>(null);
+  const [uploadingChannelKey, setUploadingChannelKey] = useState<string | null>(null);
+  const [channelImageUrlDraft, setChannelImageUrlDraft] = useState<string>('');
 
   const [editingImageContribId, setEditingImageContribId] = useState<string | null>(null);
   const [uploadingContribId, setUploadingContribId] = useState<string | null>(null);
@@ -98,6 +134,7 @@ export function AdminAboutEditor({
   useEffect(() => {
     if (escapeSignal > 0) {
       setEditingBoxId(null);
+      setEditingImageChannelKey(null);
       setEditingImageContribId(null);
       setDeleteTarget(null);
     }
@@ -106,8 +143,8 @@ export function AdminAboutEditor({
   const persistAboutContent = async (
     nextAbout: AboutContentSetting,
     successMessage: string
-  ) => {
-    if (saving) return;
+  ): Promise<boolean> => {
+    if (saving) return false;
     setSaving(true);
     try {
       await adminApi.updateSiteSettings(
@@ -116,9 +153,12 @@ export function AdminAboutEditor({
       );
       onSettingSaved('about_content', nextAbout);
       setEditingBoxId(null);
+      setEditingImageChannelKey(null);
       toast.success(successMessage);
+      return true;
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Unable to save About Us changes.');
+      return false;
     } finally {
       setSaving(false);
     }
@@ -170,6 +210,57 @@ export function AdminAboutEditor({
     }
   };
 
+  const uploadCloudinaryImage = async (
+    assetKey: string,
+    file: File
+  ): Promise<{ secureUrl: string; publicId: string }> => {
+    const signed = await adminApi.getMediaUploadSignature(
+      { contributorId: assetKey },
+      { getToken }
+    );
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('api_key', signed.apiKey);
+    formData.append('timestamp', String(signed.timestamp));
+    formData.append('folder', signed.folder);
+    formData.append('public_id', signed.publicId);
+    formData.append('signature', signed.signature);
+
+    const uploadResponse = await fetch(signed.uploadUrl, {
+      method: 'POST',
+      body: formData,
+    });
+
+    const uploadPayload = (await uploadResponse.json().catch(() => null)) as {
+      secure_url?: string;
+      public_id?: string;
+      error?: { message?: string };
+    } | null;
+
+    if (!uploadResponse.ok || !uploadPayload?.secure_url || !uploadPayload?.public_id) {
+      throw new Error(uploadPayload?.error?.message || 'Cloudinary image upload failed.');
+    }
+
+    return {
+      secureUrl: uploadPayload.secure_url,
+      publicId: uploadPayload.public_id,
+    };
+  };
+
+  const validateImageFile = (file: File): boolean => {
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please select a valid image file.');
+      return false;
+    }
+
+    if (file.size > MAX_UPLOAD_BYTES) {
+      toast.error('Please upload an image under 5 MB or paste an image URL.');
+      return false;
+    }
+
+    return true;
+  };
+
   const handleFileUpload = async (
     contributorId: string,
     event: ChangeEvent<HTMLInputElement>
@@ -177,54 +268,20 @@ export function AdminAboutEditor({
     const inputEl = event.target;
     const file = inputEl.files?.[0];
     inputEl.value = '';
-    if (!file) return;
-
-    if (!file.type.startsWith('image/')) {
-      toast.error('Please select a valid image file.');
-      return;
-    }
-
-    if (file.size > MAX_UPLOAD_BYTES) {
-      toast.error('Please upload an image under 5 MB or paste an image URL.');
-      return;
-    }
+    if (!file || !validateImageFile(file)) return;
 
     const previousPublicId = contributors.find((c) => c.id === contributorId)?.imagePublicId;
     setUploadingContribId(contributorId);
 
     try {
-      const signed = await adminApi.getMediaUploadSignature({ contributorId }, { getToken });
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append('api_key', signed.apiKey);
-      formData.append('timestamp', String(signed.timestamp));
-      formData.append('folder', signed.folder);
-      formData.append('public_id', signed.publicId);
-      formData.append('signature', signed.signature);
-
-      const uploadResponse = await fetch(signed.uploadUrl, {
-        method: 'POST',
-        body: formData,
-      });
-
-      const uploadPayload = (await uploadResponse.json().catch(() => null)) as {
-        secure_url?: string;
-        public_id?: string;
-        error?: { message?: string };
-      } | null;
-
-      if (!uploadResponse.ok || !uploadPayload?.secure_url || !uploadPayload?.public_id) {
-        throw new Error(
-          uploadPayload?.error?.message || 'Cloudinary image upload failed.'
-        );
-      }
+      const { secureUrl, publicId } = await uploadCloudinaryImage(contributorId, file);
 
       const next = contributors.map((c) =>
         c.id === contributorId
           ? {
               ...c,
-              image: uploadPayload.secure_url as string,
-              imagePublicId: uploadPayload.public_id,
+              image: secureUrl,
+              imagePublicId: publicId,
             }
           : c
       );
@@ -234,7 +291,7 @@ export function AdminAboutEditor({
         'Contributor photo uploaded to Cloudinary and saved!'
       );
       if (saved) {
-        await cleanupPreviousAsset(previousPublicId, uploadPayload.public_id);
+        await cleanupPreviousAsset(previousPublicId, publicId);
       }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to upload contributor image.');
@@ -243,10 +300,97 @@ export function AdminAboutEditor({
     }
   };
 
-  const handleConfirmDeleteContributor = async () => {
+  const handleAddChannel = async (presetKey: ChannelPresetKey) => {
+    if (saving) return;
+    const preset = CHANNEL_PRESETS[presetKey];
+    const nextIdx = about.socials.length;
+    const newChannel: AboutSocialItem = {
+      id: `channel-${Date.now().toString(36)}`,
+      name: preset.name,
+      handle: preset.handle,
+      link: preset.link,
+      image: '',
+    };
+    const nextSocials = [...about.socials, newChannel];
+    const saved = await persistAboutContent(
+      { ...about, socials: nextSocials },
+      presetKey === 'other'
+        ? 'Added new custom channel card.'
+        : `Added ${preset.name} channel card.`
+    );
+    if (saved) {
+      setSocialDraft(newChannel);
+      setEditingBoxId(`social-${nextIdx}`);
+    }
+  };
+
+  const handleChannelFileUpload = async (
+    channelIndex: number,
+    channelBoxKey: string,
+    event: ChangeEvent<HTMLInputElement>
+  ) => {
+    const inputEl = event.target;
+    const file = inputEl.files?.[0];
+    inputEl.value = '';
+    if (!file || !validateImageFile(file)) return;
+
+    const targetChannel = about.socials[channelIndex];
+    if (!targetChannel) return;
+
+    const previousPublicId = targetChannel.imagePublicId;
+    const assetKey = targetChannel.id || `channel-${channelIndex + 1}`;
+    setUploadingChannelKey(channelBoxKey);
+
+    try {
+      const { secureUrl, publicId } = await uploadCloudinaryImage(assetKey, file);
+      const nextSocials = about.socials.map((item, idx) =>
+        idx === channelIndex
+          ? {
+              ...item,
+              id: item.id || assetKey,
+              image: secureUrl,
+              imagePublicId: publicId,
+            }
+          : item
+      );
+
+      const saved = await persistAboutContent(
+        { ...about, socials: nextSocials },
+        'Channel image uploaded to Cloudinary and saved!'
+      );
+      if (saved) {
+        await cleanupPreviousAsset(previousPublicId, publicId);
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to upload channel image.');
+    } finally {
+      setUploadingChannelKey(null);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
     if (!deleteTarget || deleting) return;
     setDeleting(true);
     try {
+      if (deleteTarget.type === 'channel') {
+        const targetIndex = Number.parseInt(deleteTarget.parentId ?? '', 10);
+        const removedChannel = Number.isInteger(targetIndex)
+          ? about.socials[targetIndex]
+          : about.socials.find((item) => item.id === deleteTarget.id);
+        const nextSocials = about.socials.filter((item, idx) =>
+          Number.isInteger(targetIndex) ? idx !== targetIndex : item.id !== deleteTarget.id
+        );
+        const saved = await persistAboutContent(
+          { ...about, socials: nextSocials },
+          `Removed channel "${deleteTarget.label}".`
+        );
+        if (saved) {
+          await cleanupPreviousAsset(removedChannel?.imagePublicId);
+          setDeleteTarget(null);
+        }
+        return;
+      }
+
       const removedContrib = contributors.find((c) => c.id === deleteTarget.id);
       const next = contributors.filter((c) => c.id !== deleteTarget.id);
       const saved = await persistContributors(
@@ -565,117 +709,354 @@ export function AdminAboutEditor({
           })}
         </div>
 
-        {/* Social & Community Channels (1 Edit Icon Per Channel Card) */}
+        {/* Social & Community Channels (+ Instagram, LinkedIn, YouTube, Other + Image Upload) */}
         <div>
-          <h3 className="font-serif text-2xl text-text-primary mb-6 flex items-center gap-2">
-            <Globe className="w-5 h-5 text-accent-gold" />
-            <span>Platform &amp; Community Channels</span>
-          </h3>
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between mb-6 pb-4 border-b border-border-subtle gap-4">
+            <div>
+              <h3 className="font-serif text-2xl text-text-primary flex items-center gap-2">
+                <Globe className="w-5 h-5 text-accent-gold" />
+                <span>Platform &amp; Community Channels</span>
+              </h3>
+              <p className="text-xs text-text-muted font-light mt-1">
+                Add Instagram, LinkedIn, YouTube, or custom channels with an image and target URL.
+              </p>
+            </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {about.socials.map((soc, idx) => {
-              const IconComp = resolveSocialIcon(soc.name);
-              const boxKey = `social-${idx}`;
-
-              return (
-                <div
-                  key={`${soc.name}-${idx}`}
-                  className="relative bg-bg-surface border border-border-subtle p-5 rounded-sm shadow-sm hover:border-border-gold transition-all"
-                >
-                  {editingBoxId !== boxKey && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSocialDraft(soc);
-                        setEditingBoxId(boxKey);
-                      }}
-                      title={`Edit ${soc.name}`}
-                      className="absolute top-3 right-3 p-1 rounded-sm bg-accent-gold-tint border border-border-gold text-accent-gold hover:bg-accent-gold hover:text-[#0A0A0B] transition-all cursor-pointer"
-                    >
-                      <Edit3 className="w-3 h-3" />
-                    </button>
-                  )}
-
-                  <div className="w-9 h-9 bg-accent-gold-tint border border-border-gold text-accent-gold rounded-sm flex items-center justify-center mb-3">
-                    <IconComp className="w-4 h-4" />
-                  </div>
-
-                  {editingBoxId === boxKey ? (
-                    <div className="space-y-2">
-                      <input
-                        type="text"
-                        placeholder="Channel Name"
-                        value={socialDraft.name}
-                        onChange={(event) =>
-                          setSocialDraft((prev) => ({
-                            ...prev,
-                            name: event.target.value,
-                          }))
-                        }
-                        className="w-full bg-bg-elevated border border-border-subtle px-2 py-1 text-xs text-text-primary rounded-sm"
-                      />
-                      <input
-                        type="text"
-                        placeholder="Handle"
-                        value={socialDraft.handle}
-                        onChange={(event) =>
-                          setSocialDraft((prev) => ({
-                            ...prev,
-                            handle: event.target.value,
-                          }))
-                        }
-                        className="w-full bg-bg-elevated border border-border-subtle px-2 py-1 text-xs text-text-primary rounded-sm"
-                      />
-                      <input
-                        type="url"
-                        placeholder="URL"
-                        value={socialDraft.link}
-                        onChange={(event) =>
-                          setSocialDraft((prev) => ({
-                            ...prev,
-                            link: event.target.value,
-                          }))
-                        }
-                        className="w-full bg-bg-elevated border border-border-subtle px-2 py-1 text-[10px] font-mono text-text-primary rounded-sm"
-                      />
-                      <div className="flex justify-end gap-1.5">
-                        <button
-                          type="button"
-                          disabled={saving}
-                          onClick={() => {
-                            const nextSocials = about.socials.map((item, i) =>
-                              i === idx ? socialDraft : item
-                            );
-                            void persistAboutContent(
-                              { ...about, socials: nextSocials },
-                              'Updated channel details!'
-                            );
-                          }}
-                          className="px-2.5 py-1 bg-status-emerald text-[#0A0A0B] font-semibold text-[9px] uppercase rounded-sm cursor-pointer"
-                        >
-                          Save
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setEditingBoxId(null)}
-                          className="px-2.5 py-1 bg-bg-elevated border border-border-subtle text-text-muted text-[9px] uppercase rounded-sm cursor-pointer"
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <>
-                      <h4 className="text-sm font-serif text-text-primary font-medium pr-5">
-                        {soc.name}
-                      </h4>
-                      <p className="text-[11px] text-text-muted truncate">{soc.handle}</p>
-                    </>
-                  )}
-                </div>
-              );
-            })}
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => void handleAddChannel('instagram')}
+                className="border border-border-gold bg-accent-gold-tint hover:bg-accent-gold hover:text-[#0A0A0B] text-accent-gold font-semibold px-3 py-2 text-[10px] uppercase tracking-wider rounded-sm inline-flex items-center gap-1.5 transition-all disabled:opacity-60 cursor-pointer"
+              >
+                <Instagram className="w-3.5 h-3.5" /> Add Instagram
+              </button>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => void handleAddChannel('linkedin')}
+                className="border border-border-gold bg-accent-gold-tint hover:bg-accent-gold hover:text-[#0A0A0B] text-accent-gold font-semibold px-3 py-2 text-[10px] uppercase tracking-wider rounded-sm inline-flex items-center gap-1.5 transition-all disabled:opacity-60 cursor-pointer"
+              >
+                <Linkedin className="w-3.5 h-3.5" /> Add LinkedIn
+              </button>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => void handleAddChannel('youtube')}
+                className="border border-border-gold bg-accent-gold-tint hover:bg-accent-gold hover:text-[#0A0A0B] text-accent-gold font-semibold px-3 py-2 text-[10px] uppercase tracking-wider rounded-sm inline-flex items-center gap-1.5 transition-all disabled:opacity-60 cursor-pointer"
+              >
+                <Youtube className="w-3.5 h-3.5" /> Add YouTube
+              </button>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => void handleAddChannel('other')}
+                className="bg-accent-gold hover:bg-accent-gold-hover text-[#0A0A0B] font-semibold px-3.5 py-2 text-[10px] uppercase tracking-wider rounded-sm inline-flex items-center gap-1.5 shadow-sm transition-all disabled:opacity-60 cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" /> Other Channel
+              </button>
+            </div>
           </div>
+
+          {about.socials.length === 0 ? (
+            <div className="border border-dashed border-border-gold bg-bg-surface/60 rounded-sm p-8 text-center">
+              <p className="text-xs text-text-secondary">
+                No platform or community channels configured yet. Use the buttons above to add
+                Instagram, LinkedIn, YouTube, or any custom channel.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {about.socials.map((soc, idx) => {
+                const IconComp = resolveSocialIcon(soc.name);
+                const boxKey = `social-${idx}`;
+                const isImageOpen = editingImageChannelKey === boxKey;
+                const hasLink = /^https?:\/\/.+/i.test((soc.link || '').trim());
+
+                return (
+                  <div
+                    key={soc.id ?? `${soc.name}-${idx}`}
+                    className="relative bg-bg-surface border border-border-subtle p-5 rounded-sm shadow-sm hover:border-border-gold transition-all flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-start justify-between gap-2 mb-3">
+                        <div className="w-9 h-9 bg-accent-gold-tint border border-border-gold text-accent-gold rounded-sm flex items-center justify-center shrink-0">
+                          <IconComp className="w-4 h-4" />
+                        </div>
+
+                        {editingBoxId !== boxKey && (
+                          <div className="flex items-center gap-1">
+                            {hasLink && (
+                              <a
+                                href={soc.link}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title={`Open ${soc.name || 'channel'} link`}
+                                className="p-1 rounded-sm bg-bg-elevated border border-border-subtle text-text-muted hover:border-border-gold hover:text-accent-gold transition-all"
+                              >
+                                <ExternalLink className="w-3 h-3" />
+                              </a>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setChannelImageUrlDraft(soc.image || '');
+                                setEditingImageChannelKey(isImageOpen ? null : boxKey);
+                              }}
+                              title="Set or Upload Channel Image"
+                              className="p-1 rounded-sm bg-bg-elevated border border-border-subtle text-text-muted hover:border-border-gold hover:text-accent-gold transition-all cursor-pointer"
+                            >
+                              <ImageIcon className="w-3 h-3" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSocialDraft({
+                                  id: soc.id || `channel-${idx + 1}`,
+                                  name: soc.name,
+                                  handle: soc.handle,
+                                  link: soc.link,
+                                  image: soc.image || '',
+                                  imagePublicId: soc.imagePublicId,
+                                });
+                                setEditingBoxId(boxKey);
+                              }}
+                              title={`Edit ${soc.name || 'channel'}`}
+                              className="p-1 rounded-sm bg-accent-gold-tint border border-border-gold text-accent-gold hover:bg-accent-gold hover:text-[#0A0A0B] transition-all cursor-pointer"
+                            >
+                              <Edit3 className="w-3 h-3" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setDeleteTarget({
+                                  id: soc.id || `channel-${idx}`,
+                                  parentId: String(idx),
+                                  type: 'channel',
+                                  label: soc.name || soc.handle || `Channel #${idx + 1}`,
+                                })
+                              }
+                              title={`Delete ${soc.name || 'channel'}`}
+                              className="p-1 rounded-sm bg-rose-950/80 border border-rose-700/70 text-rose-300 hover:bg-rose-600 hover:text-white transition-all cursor-pointer"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
+                      {soc.image && (
+                        <div className="mb-3 overflow-hidden rounded-sm border border-border-subtle aspect-[16/9] bg-bg-elevated">
+                          {hasLink ? (
+                            <a
+                              href={soc.link}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="block w-full h-full"
+                            >
+                              <img
+                                src={soc.image}
+                                alt={soc.name || 'Channel image'}
+                                className="w-full h-full object-cover"
+                              />
+                            </a>
+                          ) : (
+                            <img
+                              src={soc.image}
+                              alt={soc.name || 'Channel image'}
+                              className="w-full h-full object-cover"
+                            />
+                          )}
+                        </div>
+                      )}
+
+                      {isImageOpen && (
+                        <div className="mb-3 p-2.5 bg-bg-elevated border border-border-gold rounded-sm space-y-2">
+                          <div className="flex gap-1.5">
+                            <input
+                              type="url"
+                              value={channelImageUrlDraft}
+                              onChange={(event) => setChannelImageUrlDraft(event.target.value)}
+                              placeholder="Paste image URL..."
+                              className="flex-1 min-w-0 bg-bg-surface border border-border-subtle px-2 py-1 text-[10px] font-mono text-text-primary rounded-sm focus:border-border-gold focus:outline-none"
+                            />
+                            <button
+                              type="button"
+                              disabled={saving || uploadingChannelKey === boxKey}
+                              onClick={() => {
+                                const previousPublicId = soc.imagePublicId;
+                                const nextSocials = about.socials.map((item, i) =>
+                                  i === idx
+                                    ? {
+                                        ...item,
+                                        image: channelImageUrlDraft.trim(),
+                                        imagePublicId: undefined,
+                                      }
+                                    : item
+                                );
+                                void (async () => {
+                                  const saved = await persistAboutContent(
+                                    { ...about, socials: nextSocials },
+                                    'Updated channel image URL!'
+                                  );
+                                  if (saved) {
+                                    await cleanupPreviousAsset(previousPublicId);
+                                  }
+                                })();
+                              }}
+                              className="px-2 py-1 bg-status-emerald text-[#0A0A0B] text-[9px] uppercase font-semibold rounded-sm cursor-pointer shrink-0 disabled:opacity-50"
+                            >
+                              Apply
+                            </button>
+                          </div>
+
+                          <label
+                            className={`w-full bg-accent-gold hover:bg-accent-gold-hover text-[#0A0A0B] font-semibold py-1.5 px-2 text-[9px] uppercase tracking-wider rounded-sm flex items-center justify-center gap-1.5 transition-colors ${
+                              saving || uploadingChannelKey === boxKey
+                                ? 'opacity-60 cursor-not-allowed'
+                                : 'cursor-pointer'
+                            }`}
+                          >
+                            <Upload className="w-3 h-3" />
+                            <span>
+                              {uploadingChannelKey === boxKey
+                                ? 'Uploading Image...'
+                                : 'Upload Image File'}
+                            </span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              disabled={saving || uploadingChannelKey === boxKey}
+                              onChange={(event) =>
+                                void handleChannelFileUpload(idx, boxKey, event)
+                              }
+                              className="hidden"
+                            />
+                          </label>
+
+                          {soc.image && (
+                            <button
+                              type="button"
+                              disabled={saving || uploadingChannelKey === boxKey}
+                              onClick={() => {
+                                const previousPublicId = soc.imagePublicId;
+                                const nextSocials = about.socials.map((item, i) =>
+                                  i === idx
+                                    ? { ...item, image: '', imagePublicId: undefined }
+                                    : item
+                                );
+                                void (async () => {
+                                  const saved = await persistAboutContent(
+                                    { ...about, socials: nextSocials },
+                                    'Removed channel image.'
+                                  );
+                                  if (saved) {
+                                    await cleanupPreviousAsset(previousPublicId);
+                                  }
+                                })();
+                              }}
+                              className="w-full py-1 px-2 border border-rose-700/60 text-rose-300 hover:bg-rose-600 hover:text-white text-[9px] uppercase tracking-wider rounded-sm transition-colors cursor-pointer"
+                            >
+                              Remove Image
+                            </button>
+                          )}
+                        </div>
+                      )}
+
+                      {editingBoxId === boxKey ? (
+                        <div className="space-y-2">
+                          <input
+                            type="text"
+                            placeholder="Channel Name (e.g. Instagram)"
+                            value={socialDraft.name}
+                            onChange={(event) =>
+                              setSocialDraft((prev) => ({
+                                ...prev,
+                                name: event.target.value,
+                              }))
+                            }
+                            className="w-full bg-bg-elevated border border-border-subtle px-2 py-1 text-xs text-text-primary rounded-sm"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Handle / Subtitle"
+                            value={socialDraft.handle}
+                            onChange={(event) =>
+                              setSocialDraft((prev) => ({
+                                ...prev,
+                                handle: event.target.value,
+                              }))
+                            }
+                            className="w-full bg-bg-elevated border border-border-subtle px-2 py-1 text-xs text-text-primary rounded-sm"
+                          />
+                          <input
+                            type="url"
+                            placeholder="https://..."
+                            value={socialDraft.link}
+                            onChange={(event) =>
+                              setSocialDraft((prev) => ({
+                                ...prev,
+                                link: event.target.value,
+                              }))
+                            }
+                            className="w-full bg-bg-elevated border border-border-subtle px-2 py-1 text-[10px] font-mono text-text-primary rounded-sm"
+                          />
+                          <div className="flex justify-end gap-1.5">
+                            <button
+                              type="button"
+                              disabled={saving}
+                              onClick={() => {
+                                const trimmedName = socialDraft.name.trim();
+                                const trimmedLink = socialDraft.link.trim();
+                                if (!trimmedName) {
+                                  toast.error('Channel name is required.');
+                                  return;
+                                }
+                                const nextSocials = about.socials.map((item, i) =>
+                                  i === idx
+                                    ? {
+                                        ...item,
+                                        id: item.id || socialDraft.id || `channel-${idx + 1}`,
+                                        name: trimmedName,
+                                        handle: socialDraft.handle.trim(),
+                                        link: trimmedLink,
+                                      }
+                                    : item
+                                );
+                                void persistAboutContent(
+                                  { ...about, socials: nextSocials },
+                                  'Updated channel details!'
+                                );
+                              }}
+                              className="px-2.5 py-1 bg-status-emerald text-[#0A0A0B] font-semibold text-[9px] uppercase rounded-sm cursor-pointer"
+                            >
+                              Save
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setEditingBoxId(null)}
+                              className="px-2.5 py-1 bg-bg-elevated border border-border-subtle text-text-muted text-[9px] uppercase rounded-sm cursor-pointer"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <h4 className="text-sm font-serif text-text-primary font-medium">
+                            {soc.name || 'Untitled Channel'}
+                          </h4>
+                          <p className="text-[11px] text-text-muted truncate">
+                            {soc.handle || soc.link || 'Click edit to configure'}
+                          </p>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Platform Contributors Roster (+ Add Contributor, Delete Modal, Replace Photo) */}
@@ -951,7 +1332,7 @@ export function AdminAboutEditor({
         target={deleteTarget}
         isDeleting={deleting}
         onCancel={() => setDeleteTarget(null)}
-        onConfirm={handleConfirmDeleteContributor}
+        onConfirm={handleConfirmDelete}
       />
     </div>
   );

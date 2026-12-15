@@ -5,6 +5,7 @@ import {
   Github,
   Globe,
   GraduationCap,
+  Instagram,
   Linkedin,
   Twitter,
   Youtube,
@@ -28,8 +29,28 @@ function isValidProfileLink(rawUrl?: string | null): boolean {
   }
 }
 
+const INCOMPLETE_CHANNEL_STUBS = new Set([
+  'https://instagram.com/',
+  'https://linkedin.com/company/',
+  'https://youtube.com/@',
+]);
+
+function isValidChannelUrl(rawUrl?: string | null): boolean {
+  if (!rawUrl) return false;
+  const trimmed = rawUrl.trim();
+  if (INCOMPLETE_CHANNEL_STUBS.has(trimmed.toLowerCase())) return false;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+    return parsed.hostname.length > 0;
+  } catch {
+    return false;
+  }
+}
+
 function resolveChannelIcon(name: string): LucideIcon {
   const lower = name.toLowerCase();
+  if (lower.includes('instagram')) return Instagram;
   if (lower.includes('github')) return Github;
   if (lower.includes('linkedin')) return Linkedin;
   if (lower.includes('twitter') || lower.includes('x')) return Twitter;
@@ -146,37 +167,48 @@ export default async function AboutPage() {
         )}
 
         {/* Verified Platform & Community Channels */}
-        {about.socials.some((channel) => isValidProfileLink(channel.link)) && (
+        {about.socials.some((channel) => isValidChannelUrl(channel.link)) && (
           <div>
             <h3 className="font-serif text-2xl text-text-primary mb-6 flex items-center gap-2">
               <Globe className="w-5 h-5 text-accent-gold" />
               <span>Platform &amp; Community Channels</span>
             </h3>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
               {about.socials
-                .filter((channel) => isValidProfileLink(channel.link))
-                .map((channel) => {
+                .filter((channel) => isValidChannelUrl(channel.link))
+                .map((channel, idx) => {
                   const IconComp = resolveChannelIcon(channel.name);
                   return (
                     <a
-                      key={channel.name}
+                      key={channel.id ?? `${channel.name}-${idx}`}
                       href={channel.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="bg-bg-surface border border-border-subtle p-5 rounded-sm shadow-sm hover:border-border-gold transition-all block"
+                      className="bg-bg-surface border border-border-subtle p-5 rounded-sm shadow-sm hover:border-border-gold transition-all block group"
                     >
                       <div className="flex items-center justify-between mb-3">
                         <IconComp className="w-4 h-4 text-accent-gold" />
-                        <span className="font-mono text-[9px] uppercase tracking-wider text-text-muted">
+                        <span className="font-mono text-[9px] uppercase tracking-wider text-text-muted group-hover:text-accent-gold transition-colors">
                           External
                         </span>
                       </div>
+                      {channel.image && (
+                        <div className="mb-3 overflow-hidden rounded-sm border border-border-subtle aspect-[16/9] bg-bg-elevated">
+                          <img
+                            src={channel.image}
+                            alt={channel.name}
+                            className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                          />
+                        </div>
+                      )}
                       <h4 className="text-sm font-serif text-text-primary font-medium">
                         {channel.name}
                       </h4>
-                      <p className="text-[11px] text-text-muted mt-0.5 truncate">
-                        {channel.handle}
-                      </p>
+                      {channel.handle && (
+                        <p className="text-[11px] text-text-muted mt-0.5 truncate">
+                          {channel.handle}
+                        </p>
+                      )}
                     </a>
                   );
                 })}

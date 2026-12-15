@@ -60,9 +60,12 @@ export interface AboutPillarItem {
 }
 
 export interface AboutSocialItem {
+  id?: string;
   name: string;
   handle: string;
   link: string;
+  image?: string;
+  imagePublicId?: string;
 }
 
 export interface AboutContentSetting {

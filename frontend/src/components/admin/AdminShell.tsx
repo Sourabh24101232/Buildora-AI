@@ -62,7 +62,7 @@ export function AdminShell({
   return (
     <div className="min-h-screen flex flex-col bg-bg-primary text-text-primary transition-colors duration-300">
       {/* Live-Mirror Top Navigation Header */}
-      <header className="sticky top-0 z-50 border-b border-border-subtle bg-bg-surface/85 backdrop-blur-md shadow-sm transition-colors duration-300">
+      <header className="sticky top-0 z-50 border-b border-border-subtle bg-bg-surface shadow-sm transition-colors duration-300">
         <div className="max-w-[1600px] mx-auto px-6 h-20 flex items-center justify-between gap-4">
           {/* Brand Logo */}
           <button

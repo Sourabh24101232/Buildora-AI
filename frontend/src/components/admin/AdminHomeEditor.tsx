@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useAuth } from '@clerk/nextjs';
-import { ArrowRight, BookOpen, Check, Cpu, Edit3, Sparkles, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, Cpu, Edit3, Terminal, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { adminApi } from '@/lib/apiClient';
 import type {
@@ -90,7 +90,7 @@ export function AdminHomeEditor({
   return (
     <div className="transition-colors duration-300">
       {/* Mirror Hero Section */}
-      <section className="bg-gradient-to-b from-bg-surface via-bg-primary to-bg-primary border-b border-border-subtle py-24 px-6 text-center">
+      <section className="bg-bg-surface border-b border-border-subtle py-24 px-6 text-center">
         <div className="max-w-4xl mx-auto relative">
           {editingBoxId !== 'home-hero' && (
             <button
@@ -203,7 +203,7 @@ export function AdminHomeEditor({
           ) : (
             <>
               <div className="inline-flex items-center gap-2 border border-border-gold bg-accent-gold-tint px-4 py-1.5 rounded-full mb-8">
-                <Sparkles className="w-3.5 h-3.5 text-accent-gold" />
+                <Terminal className="w-3.5 h-3.5 text-accent-gold" />
                 <span className="text-[10px] uppercase tracking-[0.25em] text-accent-gold font-semibold">
                   {hero.badge}
                 </span>

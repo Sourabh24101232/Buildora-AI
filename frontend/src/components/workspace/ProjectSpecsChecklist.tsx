@@ -36,7 +36,7 @@ export function ProjectSpecsChecklist({
             <div className="flex items-center gap-2 min-w-0">
               <FileCode className="w-4 h-4 text-accent-gold shrink-0" />
               <h4 className="text-xs uppercase tracking-wider text-accent-gold font-semibold">
-                Project Expectations &amp; Specs — {selectedVariant.title}
+                Project Expectations &amp; Specs · {selectedVariant.title}
               </h4>
             </div>
 

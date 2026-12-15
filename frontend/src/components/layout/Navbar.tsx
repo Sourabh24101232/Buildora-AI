@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Show, useClerk, useUser } from '@clerk/nextjs';
-import { Code, LogOut, Menu, Moon, Sun, X } from 'lucide-react';
+import { Code, LogOut, Menu, Moon, Settings2, Sun, X } from 'lucide-react';
 import { useTheme } from '@/components/providers/ThemeProvider';
 
 const NAV_ITEMS = [
@@ -65,7 +65,7 @@ export function Navbar() {
   const profileActive = isRouteActive(pathname, '/profile');
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border-subtle bg-bg-surface/85 backdrop-blur-md shadow-sm transition-colors duration-300">
+    <header className="sticky top-0 z-50 border-b border-border-subtle bg-bg-surface shadow-sm transition-colors duration-300">
       <div className="max-w-[1600px] mx-auto px-6 h-20 flex items-center justify-between gap-4">
         {/* Brand Wordmark */}
         <Link href="/" className="flex items-center gap-3.5 group shrink-0">
@@ -135,6 +135,16 @@ export function Navbar() {
               </span>
             </Link>
 
+            <Link
+              href="/admin"
+              prefetch={false}
+              aria-label="Admin Console"
+              title="Admin Console"
+              className="hidden sm:inline-flex p-2.5 rounded-sm border border-border-subtle hover:border-border-gold text-text-muted hover:text-accent-gold transition-colors"
+            >
+              <Settings2 className="w-4 h-4" />
+            </Link>
+
             <button
               type="button"
               onClick={() => void signOut({ redirectUrl: '/' })}
@@ -154,10 +164,13 @@ export function Navbar() {
               Sign In
             </Link>
             <Link
-              href="/sign-up"
-              className="hidden sm:inline-flex items-center px-4 py-2 rounded-sm bg-accent-gold hover:bg-accent-gold-hover text-[#0A0A0B] text-[11px] uppercase tracking-[0.15em] font-semibold transition-all"
+              href="/sign-in?redirect_url=/admin"
+              prefetch={false}
+              aria-label="Admin Console"
+              title="Admin Console"
+              className="hidden sm:inline-flex items-center justify-center p-2.5 rounded-sm border border-border-gold bg-accent-gold-tint text-accent-gold hover:bg-accent-gold hover:text-[#0A0A0B] transition-colors"
             >
-              Get Started
+              <Settings2 className="w-4 h-4" />
             </Link>
           </Show>
 
@@ -210,6 +223,15 @@ export function Navbar() {
               >
                 My Profile
               </Link>
+              <Link
+                href="/admin"
+                prefetch={false}
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center gap-2 w-full text-left py-2.5 px-3 rounded-sm text-xs uppercase tracking-[0.18em] text-text-muted hover:text-accent-gold transition-colors"
+              >
+                <Settings2 className="w-3.5 h-3.5" />
+                <span>Admin Console</span>
+              </Link>
               <button
                 type="button"
                 onClick={() => {
@@ -232,11 +254,13 @@ export function Navbar() {
                 Sign In
               </Link>
               <Link
-                href="/sign-up"
+                href="/sign-in?redirect_url=/admin"
+                prefetch={false}
                 onClick={() => setMobileMenuOpen(false)}
-                className="block w-full text-center py-2.5 px-3 rounded-sm bg-accent-gold hover:bg-accent-gold-hover text-[#0A0A0B] text-xs uppercase tracking-[0.18em] font-semibold"
+                className="flex items-center justify-center gap-2 w-full text-center py-2.5 px-3 rounded-sm border border-border-gold bg-accent-gold-tint text-accent-gold text-xs uppercase tracking-[0.18em] font-semibold"
               >
-                Get Started
+                <Settings2 className="w-3.5 h-3.5" />
+                <span>Admin Access</span>
               </Link>
             </Show>
           </div>

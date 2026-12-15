@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useAuth, useUser } from '@clerk/nextjs';
-import { ArrowLeft, RefreshCw, ShieldAlert } from 'lucide-react';
+import { useAuth, useClerk, useUser } from '@clerk/nextjs';
+import { ArrowLeft, LogOut, RefreshCw, ShieldAlert } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { AdminAboutEditor } from '@/components/admin/AdminAboutEditor';
 import { AdminCurriculumEditor } from '@/components/admin/AdminCurriculumEditor';
@@ -60,6 +60,7 @@ const FALLBACK_WORKSPACE_HEADER: WorkspaceHeaderSetting = {
  */
 export default function AdminPage() {
   const { isLoaded: authLoaded, getToken } = useAuth();
+  const { signOut } = useClerk();
   const { isLoaded: userLoaded, user } = useUser();
 
   const [activeTab, setActiveTab] = useState<AdminTab>('workspace');
@@ -72,6 +73,7 @@ export default function AdminPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSavingAll, setIsSavingAll] = useState<boolean>(false);
   const [refreshingFeedback, setRefreshingFeedback] = useState<boolean>(false);
+  const [recheckingRole, setRecheckingRole] = useState<boolean>(false);
 
   const isRoleReady = authLoaded && userLoaded;
   const isAdmin = user?.publicMetadata?.role === 'admin';
@@ -219,29 +221,108 @@ export default function AdminPage() {
   }
 
   if (!isAdmin) {
+    const accountLabel =
+      user?.primaryEmailAddress?.emailAddress ??
+      user?.username ??
+      user?.fullName ??
+      'Signed-in account';
+    const currentRole =
+      typeof user?.publicMetadata?.role === 'string'
+        ? user.publicMetadata.role
+        : 'student';
+
+    const handleRecheckRole = async () => {
+      if (!user) return;
+      setRecheckingRole(true);
+      try {
+        const updated = await user.reload();
+        if (updated.publicMetadata?.role === 'admin') {
+          toast.success('Admin role verified. Loading console...');
+        } else {
+          toast.error('Current Clerk account still has role "' + String(updated.publicMetadata?.role ?? 'student') + '".');
+        }
+      } catch {
+        toast.error('Could not refresh Clerk user metadata.');
+      } finally {
+        setRecheckingRole(false);
+      }
+    };
+
     return (
-      <div className="min-h-screen flex items-center justify-center bg-bg-primary px-6">
-        <div className="max-w-md w-full bg-bg-surface border border-status-rose/50 rounded-sm p-8 text-center space-y-4 shadow-xl">
+      <div className="min-h-screen flex items-center justify-center bg-bg-primary px-6 py-12">
+        <div className="max-w-lg w-full bg-bg-surface border border-status-rose/50 rounded-sm p-8 text-center space-y-5 shadow-xl">
           <div className="w-12 h-12 mx-auto rounded-sm bg-status-rose/15 border border-status-rose/40 flex items-center justify-center text-status-rose">
             <ShieldAlert className="w-6 h-6" />
           </div>
-          <h1 className="font-serif text-2xl text-text-primary">
-            Admin Access Required
-          </h1>
-          <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
-            This live-mirror CMS console requires a Clerk account with{' '}
-            <code className="px-1.5 py-0.5 rounded bg-bg-elevated border border-border-subtle font-mono text-accent-gold">
-              publicMetadata.role = &quot;admin&quot;
+          <div className="space-y-2">
+            <h1 className="font-serif text-2xl text-text-primary">
+              Admin Access Required
+            </h1>
+            <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
+              This console unlocks curriculum creation, updates, and site editing only for Clerk users with{' '}
+              <code className="px-1.5 py-0.5 rounded bg-bg-elevated border border-border-subtle font-mono text-accent-gold">
+                publicMetadata.role = &quot;admin&quot;
+              </code>
+              .
+            </p>
+          </div>
+
+          <div className="rounded-sm bg-bg-elevated border border-border-subtle p-4 text-left space-y-2 text-xs">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-text-muted uppercase tracking-wider font-mono">Signed In As</span>
+              <span className="text-text-primary font-mono truncate">{accountLabel}</span>
+            </div>
+            {user?.id && (
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-text-muted uppercase tracking-wider font-mono">Clerk User ID</span>
+                <span className="text-text-secondary font-mono truncate">{user.id}</span>
+              </div>
+            )}
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-text-muted uppercase tracking-wider font-mono">Current Role</span>
+              <span className="px-2 py-0.5 rounded-sm bg-bg-surface border border-border-subtle font-mono text-accent-gold">
+                {currentRole}
+              </span>
+            </div>
+          </div>
+
+          <p className="text-xs text-text-muted leading-relaxed text-left">
+            To grant admin access, open Clerk Dashboard &rarr; Users &rarr; select this user &rarr; Metadata &rarr; Public metadata, set{' '}
+            <code className="px-1 py-0.5 rounded bg-bg-elevated border border-border-subtle font-mono text-text-primary">
+              {'{ "role": "admin" }'}
             </code>
-            .
+            , then click Re-check Role below or sign in with your admin account.
           </p>
-          <Link
-            href="/workspace"
-            className="inline-flex items-center gap-2 bg-accent-gold hover:bg-accent-gold-hover text-[#0A0A0B] font-semibold px-5 py-2.5 text-xs uppercase tracking-widest rounded-sm transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Return to Workspace</span>
-          </Link>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-1">
+            <button
+              type="button"
+              onClick={() => void signOut({ redirectUrl: '/sign-in?redirect_url=/admin' })}
+              className="inline-flex items-center justify-center gap-2 bg-accent-gold hover:bg-accent-gold-hover text-[#0A0A0B] font-semibold px-4 py-2.5 text-xs uppercase tracking-widest rounded-sm transition-colors cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Sign Out &amp; Open Admin Login</span>
+            </button>
+            <button
+              type="button"
+              disabled={recheckingRole}
+              onClick={() => void handleRecheckRole()}
+              className="inline-flex items-center justify-center gap-2 bg-bg-elevated hover:border-border-gold border border-border-subtle text-text-primary font-medium px-4 py-2.5 text-xs uppercase tracking-widest rounded-sm transition-colors cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${recheckingRole ? 'animate-spin' : ''}`} />
+              <span>Re-check Role</span>
+            </button>
+          </div>
+
+          <div className="pt-1">
+            <Link
+              href="/workspace"
+              className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-text-muted hover:text-text-primary transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Return to Workspace</span>
+            </Link>
+          </div>
         </div>
       </div>
     );

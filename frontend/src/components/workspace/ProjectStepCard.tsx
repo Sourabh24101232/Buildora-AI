@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Sparkles, Trophy } from 'lucide-react';
+import { Compass, Trophy } from 'lucide-react';
 import type { Difficulty, ProjectStep, ProjectVariantChoice } from '@/types/buildora';
 
 export type ProjectSubTab = 'build' | 'hall';
@@ -107,10 +107,10 @@ export function ProjectStepCard({
         ) : (
           <div className="p-5 bg-bg-surface border border-border-gold rounded-sm space-y-2">
             <span className="text-[10px] uppercase tracking-widest text-accent-gold font-semibold flex items-center gap-1.5">
-              <Trophy className="w-3.5 h-3.5" /> Hall of Craftsmanship — Top Audited Architectures
+              <Trophy className="w-3.5 h-3.5" /> Hall of Craftsmanship · Top Audited Repositories
             </span>
             <p className="text-xs text-text-muted font-light">
-              Peer showcase gallery and score ≥ 90 opt-in controls will load here in Step 40.
+              Peer showcase gallery and score ≥ 90 submissions appear here once published.
             </p>
           </div>
         )
@@ -120,7 +120,7 @@ export function ProjectStepCard({
           <div className="p-4 bg-bg-surface border border-border-gold rounded-sm space-y-3">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[10px] uppercase tracking-widest text-accent-gold font-semibold flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5" /> Choose 1 of 3 Implementation Variants
+                <Compass className="w-3.5 h-3.5" /> Choose 1 of 3 Implementation Variants
               </span>
               {isSavingVariant && (
                 <span className="text-[10px] font-mono text-text-muted">Saving track...</span>

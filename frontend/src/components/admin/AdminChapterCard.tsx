@@ -143,7 +143,7 @@ export function AdminChapterCard({
             {chapter.topics.length === 0 ? (
               <div className="p-6 text-center">
                 <p className="text-xs text-text-muted border border-dashed border-border-subtle py-4 px-6 rounded-sm">
-                  No topics in this lecture yet — click{' '}
+                  No topics in this lecture yet. Click{' '}
                   <strong className="text-accent-gold">+ Topic</strong> above to add one.
                 </p>
               </div>

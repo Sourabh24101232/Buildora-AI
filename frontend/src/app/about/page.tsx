@@ -1,10 +1,10 @@
 import {
-  Award,
+  Compass,
   Cpu,
+  FolderGit2,
   Github,
   Globe,
   GraduationCap,
-  Layers,
   Linkedin,
   Twitter,
   Youtube,
@@ -15,7 +15,18 @@ import type { SiteSettingsResponse } from '@/types/buildora';
 
 export const dynamic = 'force-dynamic';
 
-const PILLAR_ICONS: readonly LucideIcon[] = [Layers, Cpu, Award];
+const PILLAR_ICONS: readonly LucideIcon[] = [FolderGit2, Cpu, Compass];
+
+function isValidProfileLink(rawUrl?: string | null): boolean {
+  if (!rawUrl) return false;
+  try {
+    const parsed = new URL(rawUrl.trim());
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+    return parsed.pathname.replace(/\/+$/, '').length > 0;
+  } catch {
+    return false;
+  }
+}
 
 function resolveChannelIcon(name: string): LucideIcon {
   const lower = name.toLowerCase();
@@ -95,82 +106,101 @@ export default async function AboutPage() {
           </div>
         </div>
 
-        {/* 3-Column Core Pillars */}
+        {/* Asymmetric Architectural Pillars Layout */}
         {about.pillars.length > 0 && (
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid lg:grid-cols-12 gap-6 items-stretch">
             {about.pillars.map((pillar, idx) => {
               const IconComp = PILLAR_ICONS[idx % PILLAR_ICONS.length];
+              const isPrimary = idx === 0;
               return (
                 <article
                   key={pillar.title}
-                  className="bg-bg-surface border border-border-subtle p-8 rounded-sm shadow-sm hover:border-border-gold transition-all"
+                  className={`${
+                    isPrimary ? 'lg:col-span-7 bg-bg-elevated' : 'lg:col-span-5 bg-bg-surface'
+                  } border border-border-subtle p-7 sm:p-8 rounded-sm hover:border-border-gold transition-colors flex flex-col justify-between gap-6`}
                 >
-                  <div className="w-10 h-10 bg-accent-gold-tint border border-border-gold text-accent-gold rounded-sm flex items-center justify-center mb-6">
-                    <IconComp className="w-5 h-5" />
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between gap-3 border-b border-border-subtle pb-4">
+                      <div className="inline-flex items-center gap-2.5 text-accent-gold">
+                        <IconComp className="w-4 h-4 shrink-0" />
+                        <span className="font-mono text-[10px] uppercase tracking-[0.22em]">
+                          0{idx + 1} / Principle
+                        </span>
+                      </div>
+                    </div>
+                    <h3
+                      className={`font-serif ${
+                        isPrimary ? 'text-2xl sm:text-3xl' : 'text-xl'
+                      } text-text-primary font-medium leading-snug`}
+                    >
+                      {pillar.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm font-light text-text-secondary leading-relaxed">
+                      {pillar.desc}
+                    </p>
                   </div>
-                  <h3 className="font-serif text-xl text-text-primary mb-3 font-medium">
-                    {pillar.title}
-                  </h3>
-                  <p className="text-xs font-light text-text-secondary leading-relaxed">
-                    {pillar.desc}
-                  </p>
                 </article>
               );
             })}
           </div>
         )}
 
-        {/* 4-Column Platform & Community Channels */}
-        {about.socials.length > 0 && (
+        {/* Verified Platform & Community Channels */}
+        {about.socials.some((channel) => isValidProfileLink(channel.link)) && (
           <div>
             <h3 className="font-serif text-2xl text-text-primary mb-6 flex items-center gap-2">
               <Globe className="w-5 h-5 text-accent-gold" />
               <span>Platform &amp; Community Channels</span>
             </h3>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {about.socials.map((channel) => {
-                const IconComp = resolveChannelIcon(channel.name);
-                return (
-                  <a
-                    key={channel.name}
-                    href={channel.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="bg-bg-surface border border-border-subtle p-5 rounded-sm shadow-sm hover:border-border-gold transition-all block"
-                  >
-                    <div className="w-9 h-9 bg-accent-gold-tint border border-border-gold text-accent-gold rounded-sm flex items-center justify-center mb-3">
-                      <IconComp className="w-4 h-4" />
-                    </div>
-                    <h4 className="text-sm font-serif text-text-primary font-medium">
-                      {channel.name}
-                    </h4>
-                    <p className="text-[11px] text-text-muted mt-0.5 truncate">
-                      {channel.handle}
-                    </p>
-                  </a>
-                );
-              })}
+              {about.socials
+                .filter((channel) => isValidProfileLink(channel.link))
+                .map((channel) => {
+                  const IconComp = resolveChannelIcon(channel.name);
+                  return (
+                    <a
+                      key={channel.name}
+                      href={channel.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="bg-bg-surface border border-border-subtle p-5 rounded-sm shadow-sm hover:border-border-gold transition-all block"
+                    >
+                      <div className="flex items-center justify-between mb-3">
+                        <IconComp className="w-4 h-4 text-accent-gold" />
+                        <span className="font-mono text-[9px] uppercase tracking-wider text-text-muted">
+                          External
+                        </span>
+                      </div>
+                      <h4 className="text-sm font-serif text-text-primary font-medium">
+                        {channel.name}
+                      </h4>
+                      <p className="text-[11px] text-text-muted mt-0.5 truncate">
+                        {channel.handle}
+                      </p>
+                    </a>
+                  );
+                })}
             </div>
           </div>
         )}
 
-        {/* 4-Column Platform Contributors & Developers Grid */}
+        {/* Platform Contributors & Maintainers Grid */}
         {contributors.length > 0 && (
           <div>
             <div className="mb-8 pb-4 border-b border-border-subtle">
               <h3 className="font-serif text-2xl text-text-primary flex items-center gap-2">
                 <GraduationCap className="w-6 h-6 text-accent-gold" />
-                <span>Platform Contributors &amp; Developers</span>
+                <span>Platform Maintainers</span>
               </h3>
               <p className="text-xs text-text-muted font-light mt-1">
-                Engineers and educators behind the Website Buildora curriculum and evaluation
-                platform.
+                Engineers maintaining the Buildora curriculum and audit engine.
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               {contributors.map((contrib) => {
                 const initial = contrib.name.trim().charAt(0).toUpperCase() || 'B';
+                const hasRealLinkedin = isValidProfileLink(contrib.linkedin);
                 return (
                   <article
                     key={contrib.id}
@@ -205,17 +235,19 @@ export default async function AboutPage() {
                       </p>
                     </div>
 
-                    <div className="mt-5 pt-4 border-t border-border-subtle">
-                      <a
-                        href={contrib.linkedin}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full border border-border-subtle hover:border-border-gold bg-bg-elevated text-text-primary py-2.5 px-3 text-[10px] uppercase tracking-widest font-semibold flex items-center justify-center gap-2 rounded-sm transition-all"
-                      >
-                        <Linkedin className="w-3.5 h-3.5 text-accent-gold" />
-                        <span>LinkedIn Profile</span>
-                      </a>
-                    </div>
+                    {hasRealLinkedin && (
+                      <div className="mt-5 pt-4 border-t border-border-subtle">
+                        <a
+                          href={contrib.linkedin}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="w-full border border-border-subtle hover:border-border-gold bg-bg-elevated text-text-primary py-2.5 px-3 text-[10px] uppercase tracking-widest font-semibold flex items-center justify-center gap-2 rounded-sm transition-all"
+                        >
+                          <Linkedin className="w-3.5 h-3.5 text-accent-gold" />
+                          <span>LinkedIn Profile</span>
+                        </a>
+                      </div>
+                    )}
                   </article>
                 );
               })}

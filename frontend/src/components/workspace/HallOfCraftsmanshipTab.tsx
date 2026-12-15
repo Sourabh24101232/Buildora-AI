@@ -69,7 +69,7 @@ export function HallOfCraftsmanshipTab({
         <div>
           <span className="text-[10px] uppercase tracking-widest text-accent-gold font-semibold flex items-center gap-1.5">
             <Trophy className="w-3.5 h-3.5" />
-            <span>Hall of Craftsmanship — Top Audited Architectures</span>
+            <span>Hall of Craftsmanship · Top Audited Repositories</span>
           </span>
           <p className="text-xs text-text-muted font-light mt-1">
             Study peer repositories that achieved an AI Audit score ≥ 90 on this milestone.

@@ -557,7 +557,7 @@ export function AdminCurriculumEditor({
         <div className="flex-1 w-full">
           <div className="flex items-center justify-between gap-2 mb-2">
             <span className="text-[10px] uppercase tracking-[0.25em] text-accent-gold font-semibold">
-              {workspaceHeader.kicker} — Admin Editor
+              {workspaceHeader.kicker} · Admin Editor
             </span>
 
             {!editingHeader && (

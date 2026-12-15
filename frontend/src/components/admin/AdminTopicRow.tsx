@@ -111,7 +111,7 @@ export function AdminTopicRow({
           <div className="flex items-center justify-between gap-2">
             <span className="text-[10px] uppercase tracking-widest text-accent-gold font-semibold flex items-center gap-1.5 min-w-0 truncate">
               <BookMarked className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">Official Platform Notes — {topic.title}</span>
+              <span className="truncate">Official Platform Notes · {topic.title}</span>
             </span>
 
             <button

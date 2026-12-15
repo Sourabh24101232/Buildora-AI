@@ -13,19 +13,19 @@ INSERT INTO site_settings (key, value) VALUES
 (
   'home_hero',
   '{
-    "badge": "WHERE PASSION MEETS PRODUCTION CODE",
-    "headlineMain": "Transform from Code Reader to",
-    "headlineAccent": "Master Builder.",
-    "subheadline": "Bridge the gap between passive tutorial consumption and active web building. Master full-stack engineering with structural clarity and automated AI code review."
+    "badge": "PRODUCTION FULL-STACK CURRICULUM",
+    "headlineMain": "Move from Passive Reading to",
+    "headlineAccent": "Verified Code.",
+    "subheadline": "Follow a 35-step engineering sequence with official reference notes, interactive project checklists, and automated repository audits."
   }'::jsonb
 ),
 (
   'home_metrics',
   '[
-    { "value": "14.2k+", "label": "Active Developers" },
-    { "value": "35 Steps", "label": "Curriculum Path" },
-    { "value": "94.8%", "label": "Avg AI Score" },
-    { "value": "120k+", "label": "Code Audits" }
+    { "value": "35 Steps", "label": "Structured Path" },
+    { "value": "124 Lectures", "label": "Core Modules" },
+    { "value": "422 Topics", "label": "Official Notes" },
+    { "value": "11 Builds", "label": "Project Audits" }
   ]'::jsonb
 ),
 (
@@ -48,81 +48,35 @@ INSERT INTO site_settings (key, value) VALUES
   'about_content',
   '{
     "tag": "Architectural Philosophy",
-    "headline": "Empowering Engineers to Build with Precision",
-    "subtext": "Buildora was created to address a critical flaw in modern software education: passive video consumption without rigorous, reflective building leads to fragile knowledge.",
-    "purposeTitle": "Beyond Tutorial Hell: The Project-Based Imperative",
-    "purposeBody": "True software mastery occurs when an engineer translates abstract concepts into concrete repositories, reflects on their choices, and receives deterministic feedback.",
-    "purposeQuote": "\"We do not teach syntax; we cultivate software craftsmanship.\"",
+    "headline": "Engineering Discipline Through Real Builds",
+    "subtext": "Buildora addresses a common flaw in technical learning: watching tutorials without shipping verified repositories leaves gaps when debugging production code.",
+    "purposeTitle": "Beyond Passive Tutorials",
+    "purposeBody": "Reliable engineering skills come from translating concepts into working repositories, verifying requirements line by line, and reviewing structural feedback.",
+    "purposeQuote": "\"Learn systems by shipping working code and reading the specs behind it.\"",
     "pillars": [
       {
-        "title": "Dual-Layer Knowledge Integration",
-        "desc": "Switch seamlessly between authoritative platform standards and your own editable personal notes on every single lecture topic."
+        "title": "Dual-Layer Topic Notes",
+        "desc": "Switch directly between official reference documentation notes and your own editable personal notes on every topic."
       },
       {
-        "title": "Autonomous Code Auditing",
-        "desc": "Our Gen AI scorecard evaluates real public repository trees across syntax standards, spec alignment, security, and accessibility."
+        "title": "Automated Code Auditing",
+        "desc": "Evaluate public GitHub repository trees against concrete project specifications for syntax, requirements, security, and accessibility."
       },
       {
-        "title": "Craftsmanship Over Completion",
-        "desc": "We emphasize clean abstractions, accessibility compliance, and structural elegance rather than rushing through modules."
+        "title": "Verified Over Rushed",
+        "desc": "Every milestone prioritizes clean component boundaries, keyboard accessibility, and parameterized data safety over checking boxes quickly."
       }
     ],
-    "socials": [
-      { "name": "GitHub Org", "handle": "@website-buildora", "link": "https://github.com" },
-      { "name": "LinkedIn", "handle": "Website Buildora", "link": "https://linkedin.com" },
-      { "name": "Twitter / X", "handle": "@buildora_code", "link": "https://twitter.com" },
-      { "name": "YouTube Tech", "handle": "Buildora Labs", "link": "https://youtube.com" }
-    ]
+    "socials": []
   }'::jsonb
 ),
 (
   'contributors',
-  '[
-    {
-      "id": "contrib-1",
-      "name": "Aarav Sharma",
-      "college": "IIT Kharagpur",
-      "role": "Lead Architect & AI Systems",
-      "image": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80",
-      "linkedin": "https://linkedin.com"
-    },
-    {
-      "id": "contrib-2",
-      "name": "Rohan Mehta",
-      "college": "BITS Pilani",
-      "role": "Full-Stack Curriculum Lead",
-      "image": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&auto=format&fit=crop&q=80",
-      "linkedin": "https://linkedin.com"
-    },
-    {
-      "id": "contrib-3",
-      "name": "Ananya Verma",
-      "college": "NIT Trichy",
-      "role": "UX & Design Systems Engineer",
-      "image": "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=400&auto=format&fit=crop&q=80",
-      "linkedin": "https://linkedin.com"
-    },
-    {
-      "id": "contrib-4",
-      "name": "Vikramaditya Roy",
-      "college": "IIIT Hyderabad",
-      "role": "Backend & Database Specialist",
-      "image": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&auto=format&fit=crop&q=80",
-      "linkedin": "https://linkedin.com"
-    }
-  ]'::jsonb
+  '[]'::jsonb
 )
-ON CONFLICT (key) DO NOTHING;
-
-UPDATE site_settings
-SET value = '[
-  { "value": "14.2k+", "label": "Active Developers" },
-  { "value": "35 Steps", "label": "Curriculum Path" },
-  { "value": "94.8%", "label": "Avg AI Score" },
-  { "value": "120k+", "label": "Code Audits" }
-]'::jsonb,
-    updated_at = NOW()
-WHERE key = 'home_metrics';
+ON CONFLICT (key) DO UPDATE SET
+  value = EXCLUDED.value,
+  updated_at = NOW();
 
 UPDATE site_settings
 SET value = '{
@@ -4313,28 +4267,13 @@ ON CONFLICT (id) DO UPDATE SET
   updated_at = NOW();
 
 -- ============================================================================
--- 7. BASELINE VERIFIED FEEDBACK REVIEWS (Idempotent Seed)
+-- 7. REMOVE FABRICATED SEED REVIEWS (Keep Real Submitted Feedback Only)
 -- ============================================================================
 
-INSERT INTO feedback_submissions (id, user_id, author_name, author_role, category, rating, comment) VALUES
-(
+DELETE FROM feedback_submissions
+WHERE id IN (
   '00000000-0000-4000-8000-000000000001'::uuid,
-  NULL,
-  'Elena Rostova',
-  'Full-Stack Developer',
-  'Curriculum',
-  5,
-  'The AI repository audit tool provided actionable feedback that improved my component boundaries and accessibility landmarks.'
-),
-(
-  '00000000-0000-4000-8000-000000000002'::uuid,
-  NULL,
-  'Marcus Chen',
-  'Frontend Engineer',
-  'Feature Request',
-  5,
-  'Having 3 choices for every project milestone allowed me to tackle difficulty levels suited to my experience.'
-)
-ON CONFLICT (id) DO NOTHING;
+  '00000000-0000-4000-8000-000000000002'::uuid
+);
 
 COMMIT;

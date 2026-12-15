@@ -98,7 +98,7 @@ export function BuilderDossierCard({ user, stats }: BuilderDossierCardProps) {
 
         <div className="px-4 py-3 bg-bg-elevated border border-border-subtle rounded-sm">
           <span className="block font-serif text-xl text-accent-gold font-semibold">
-            {stats.averageProjectScore !== null ? `${stats.averageProjectScore}%` : '—'}
+            {stats.averageProjectScore !== null ? `${stats.averageProjectScore}%` : '--'}
           </span>
           <span className="text-[9px] uppercase tracking-wider text-text-muted">
             Avg Score

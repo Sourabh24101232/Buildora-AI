@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { BookMarked, FileCode, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { BookMarked, Compass, FileCode, Plus, Trash2 } from 'lucide-react';
 import { EditableText } from '@/components/admin/EditableText';
 import type {
   AdminProjectSpec,
@@ -53,7 +53,7 @@ export function AdminProjectEditor({
       {step.choices.length > 0 && (
         <div className="p-4 bg-bg-surface border border-border-gold rounded-sm space-y-3">
           <span className="text-[10px] uppercase tracking-widest text-accent-gold font-semibold flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5" />
+            <Compass className="w-3.5 h-3.5" />
             <span>3 Implementation Variants (Click Edit Icon to Rename)</span>
           </span>
 
@@ -119,7 +119,7 @@ export function AdminProjectEditor({
             <div className="flex items-center gap-2 min-w-0">
               <FileCode className="w-4 h-4 text-accent-gold shrink-0" />
               <h4 className="text-xs uppercase tracking-wider text-accent-gold font-semibold">
-                Project Expectations &amp; Specs — {activeVariant.title}
+                Project Expectations &amp; Specs · {activeVariant.title}
               </h4>
             </div>
 
@@ -135,7 +135,7 @@ export function AdminProjectEditor({
 
           {activeVariant.expectations.length === 0 ? (
             <p className="text-xs text-text-muted italic py-2">
-              No specs yet for this variant — click &quot;Add Spec&quot; above.
+              No specs yet for this variant. Click &quot;Add Spec&quot; above.
             </p>
           ) : (
             <ul className="space-y-2 text-xs font-light">

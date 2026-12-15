@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight, Terminal } from 'lucide-react';
 import { ArchitecturePreview } from '@/components/home/ArchitecturePreview';
 import { HomeFooter } from '@/components/home/HomeFooter';
 import { telemetryApi } from '@/lib/apiClient';
@@ -14,18 +14,18 @@ import type {
 export const dynamic = 'force-dynamic';
 
 const DEFAULT_HERO: HomeHeroSetting = {
-  badge: 'WHERE PASSION MEETS PRODUCTION CODE',
-  headlineMain: 'Transform from Code Reader to',
-  headlineAccent: 'Master Builder.',
+  badge: 'PRODUCTION FULL-STACK CURRICULUM',
+  headlineMain: 'Move from Passive Reading to',
+  headlineAccent: 'Verified Code.',
   subheadline:
-    'Bridge the gap between passive tutorial consumption and active web building. Master full-stack engineering with structural clarity and automated AI code review.',
+    'Follow a 35-step engineering sequence with official reference notes, interactive project checklists, and automated repository audits.',
 };
 
 const DEFAULT_METRICS: HomeMetricItem[] = [
-  { value: '--', label: 'Active Developers' },
-  { value: '--', label: 'Curriculum Path' },
-  { value: '--', label: 'Avg AI Score' },
-  { value: '--', label: 'Code Audits' },
+  { value: '35 Steps', label: 'Structured Path' },
+  { value: '124 Lectures', label: 'Core Modules' },
+  { value: '422 Topics', label: 'Official Notes' },
+  { value: '11 Builds', label: 'Project Audits' },
 ];
 
 const DEFAULT_REFERENCE_NOTE: HomeReferenceNoteSetting = {
@@ -62,10 +62,10 @@ export default async function HomePage() {
   return (
     <div className="flex flex-col min-h-[calc(100vh-5rem)]">
       {/* Hero & 4-Part Metrics Section */}
-      <section className="flex-1 bg-gradient-to-b from-bg-surface via-bg-primary to-bg-primary border-b border-border-subtle py-24 px-6 text-center transition-colors duration-300">
+      <section className="flex-1 bg-bg-surface border-b border-border-subtle py-24 px-6 text-center transition-colors duration-300">
         <div className="max-w-4xl mx-auto">
           <div className="inline-flex items-center gap-2 border border-border-gold bg-accent-gold-tint px-4 py-1.5 rounded-full mb-8">
-            <Sparkles className="w-3.5 h-3.5 text-accent-gold" />
+            <Terminal className="w-3.5 h-3.5 text-accent-gold" />
             <span className="text-[10px] uppercase tracking-[0.25em] text-accent-gold font-semibold">
               {hero.badge}
             </span>

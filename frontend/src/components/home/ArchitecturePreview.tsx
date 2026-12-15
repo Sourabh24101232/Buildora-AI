@@ -87,10 +87,10 @@ export function ArchitecturePreview({ referenceNote }: ArchitecturePreviewProps)
               <div className="bg-[#121215] border border-[#242429] p-5 rounded-sm space-y-3">
                 <div className="flex justify-between items-center border-b border-[#242429] pb-3 gap-3">
                   <span className="text-xs font-mono text-[#A1A1AA] truncate">
-                    github.com/alex-builder/semantic-portfolio
+                    sample: github.com/buildora-examples/semantic-web
                   </span>
                   <span className="text-sm font-mono text-[#10B981] font-semibold shrink-0">
-                    94 / 100
+                    Example Audit
                   </span>
                 </div>
 

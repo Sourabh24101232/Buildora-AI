@@ -4,8 +4,8 @@ import type { DragEvent, ReactNode } from 'react';
 import {
   ChevronDown,
   Eye,
+  GitBranch,
   GripVertical,
-  Layers3,
   Plus,
   Save,
   Trash2,
@@ -123,7 +123,7 @@ export function AdminStepCard({
 
             {step.isProject && (
               <span className="text-[9px] uppercase tracking-widest text-accent-gold bg-accent-gold-tint px-2.5 py-0.5 rounded border border-border-gold font-semibold inline-flex items-center gap-1.5 shrink-0">
-                <Layers3 className="w-3 h-3" /> Project Milestone
+                <GitBranch className="w-3 h-3" /> Project Milestone
               </span>
             )}
 

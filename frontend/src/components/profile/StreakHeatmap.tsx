@@ -213,7 +213,7 @@ export function StreakHeatmap({ streaks, heatmap }: StreakHeatmapProps) {
       <div className="flex flex-wrap items-center justify-between gap-3 text-[10px] text-text-muted pt-1">
         <span className="font-mono">
           {hoveredDay
-            ? `${hoveredDay.date} — ${hoveredDay.count} ${
+            ? `${hoveredDay.date} · ${hoveredDay.count} ${
                 hoveredDay.count === 1 ? 'activity/visit' : 'activities/visits'
               }`
             : 'Past 52 Weeks (365 Days) of Workspace Visits & Milestones'}

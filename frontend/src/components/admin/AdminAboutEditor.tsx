@@ -3,21 +3,19 @@
 import { useEffect, useState, type ChangeEvent } from 'react';
 import { useAuth } from '@clerk/nextjs';
 import {
-  Award,
-  Check,
+  Compass,
   Cpu,
   Edit3,
+  FolderGit2,
   Github,
   Globe,
   GraduationCap,
   Image as ImageIcon,
-  Layers,
   Linkedin,
   Plus,
   Trash2,
   Twitter,
   Upload,
-  X,
   Youtube,
   type LucideIcon,
 } from 'lucide-react';
@@ -42,7 +40,7 @@ interface AdminAboutEditorProps {
   onSettingSaved: <K extends SiteSettingKey>(key: K, value: unknown) => void;
 }
 
-const PILLAR_ICONS: readonly LucideIcon[] = [Layers, Cpu, Award];
+const PILLAR_ICONS: readonly LucideIcon[] = [FolderGit2, Cpu, Compass];
 const MAX_UPLOAD_BYTES = 1_500_000;
 
 function resolveSocialIcon(name: string): LucideIcon {
@@ -151,11 +149,11 @@ export function AdminAboutEditor({
   const handleAddContributor = () => {
     const newMember: ContributorItem = {
       id: `contrib-${Date.now().toString(36)}`,
-      name: 'New Contributor',
-      college: 'Engineering Institute',
-      role: 'Curriculum & Platform Contributor',
+      name: 'New Maintainer',
+      college: 'Organization or Institution',
+      role: 'Curriculum & Platform Maintainer',
       image: '',
-      linkedin: 'https://linkedin.com',
+      linkedin: '',
     };
     void persistContributors([...contributors, newMember], 'Added new contributor card.');
   };
@@ -400,16 +398,19 @@ export function AdminAboutEditor({
           )}
         </div>
 
-        {/* 3 Core Pillars (1 Edit Icon Per Card) */}
-        <div className="grid md:grid-cols-3 gap-8">
+        {/* Asymmetric Architectural Pillars Layout (1 Edit Icon Per Card) */}
+        <div className="grid lg:grid-cols-12 gap-6 items-stretch">
           {about.pillars.map((pillar, idx) => {
             const IconComp = PILLAR_ICONS[idx % PILLAR_ICONS.length];
             const boxKey = `pillar-${idx}`;
+            const isPrimary = idx === 0;
 
             return (
               <div
                 key={`${pillar.title}-${idx}`}
-                className="relative bg-bg-surface border border-border-subtle p-8 rounded-sm shadow-sm hover:border-border-gold transition-all"
+                className={`relative ${
+                  isPrimary ? 'lg:col-span-7 bg-bg-elevated' : 'lg:col-span-5 bg-bg-surface'
+                } border border-border-subtle p-7 sm:p-8 rounded-sm hover:border-border-gold transition-colors`}
               >
                 {editingBoxId !== boxKey && (
                   <button
@@ -425,8 +426,11 @@ export function AdminAboutEditor({
                   </button>
                 )}
 
-                <div className="w-10 h-10 bg-accent-gold-tint border border-border-gold text-accent-gold rounded-sm flex items-center justify-center mb-6">
-                  <IconComp className="w-5 h-5" />
+                <div className="flex items-center gap-2.5 text-accent-gold border-b border-border-subtle pb-4 mb-5 pr-8">
+                  <IconComp className="w-4 h-4 shrink-0" />
+                  <span className="font-mono text-[10px] uppercase tracking-[0.22em]">
+                    0{idx + 1} / Principle
+                  </span>
                 </div>
 
                 {editingBoxId === boxKey ? (

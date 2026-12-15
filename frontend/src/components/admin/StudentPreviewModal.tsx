@@ -7,7 +7,7 @@ import {
   Circle,
   Eye,
   FileCode2,
-  Layers3,
+  GitBranch,
   X,
 } from 'lucide-react';
 import { FormattedNoteText } from '@/components/workspace/TopicNotesPanel';
@@ -63,7 +63,7 @@ export function StudentPreviewModal({ step, onClose }: StudentPreviewModalProps)
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-[#0A0A0B]/85 flex items-center justify-center p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -89,7 +89,7 @@ export function StudentPreviewModal({ step, onClose }: StudentPreviewModalProps)
               </h3>
               {step.isProject && (
                 <span className="text-[9px] uppercase tracking-widest text-accent-gold bg-accent-gold-tint px-2.5 py-0.5 rounded border border-border-gold font-semibold inline-flex items-center gap-1.5">
-                  <Layers3 className="w-3 h-3" /> Project Milestone
+                  <GitBranch className="w-3 h-3" /> Project Milestone
                 </span>
               )}
             </div>

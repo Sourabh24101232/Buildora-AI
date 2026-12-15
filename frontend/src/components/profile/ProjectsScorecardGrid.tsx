@@ -25,7 +25,7 @@ function getScorePillClass(score: number): string {
  */
 export function ProjectsScorecardGrid({ stats, projects }: ProjectsScorecardGridProps) {
   return (
-    <section className="bg-bg-surface border border-border-gold p-8 rounded-sm shadow-sm space-y-6 transition-colors duration-300">
+    <section className="bg-bg-surface border border-border-gold p-5 sm:p-8 rounded-sm shadow-sm space-y-6 transition-colors duration-300">
       {/* Header Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-subtle pb-4">
         <div>
@@ -33,13 +33,13 @@ export function ProjectsScorecardGrid({ stats, projects }: ProjectsScorecardGrid
             <UserCheck className="w-3.5 h-3.5" />
             <span>Verified Builder Dossier</span>
           </span>
-          <h2 className="font-serif text-2xl text-text-primary mt-1">
+          <h2 className="font-serif text-xl sm:text-2xl text-text-primary mt-1">
             All Project Milestones &amp; AI Audit Scores
           </h2>
         </div>
 
-        <div className="flex items-center gap-4">
-          <div className="text-right">
+        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 sm:gap-4 w-full sm:w-auto">
+          <div className="text-left sm:text-right">
             <span className="text-[10px] uppercase tracking-wider text-text-muted block">
               Average Project Score
             </span>
@@ -68,7 +68,7 @@ export function ProjectsScorecardGrid({ stats, projects }: ProjectsScorecardGrid
             return (
               <div
                 key={proj.stepId}
-                className="p-4 bg-bg-elevated border border-border-subtle rounded-sm space-y-2.5 flex flex-col justify-between transition-colors hover:border-border-gold"
+                className="p-4 bg-bg-elevated border border-border-subtle rounded-sm space-y-2.5 flex flex-col justify-between transition-colors hover:border-border-gold min-w-0"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-start justify-between gap-2">

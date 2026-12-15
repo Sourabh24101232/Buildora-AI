@@ -82,9 +82,9 @@ export function AdminChapterCard({
             }
           }}
           aria-expanded={isExpanded}
-          className="w-full flex items-center justify-between p-4 hover:bg-bg-elevated/40 transition-colors text-left cursor-pointer gap-3"
+          className="w-full flex flex-col sm:flex-row sm:items-center justify-between p-3.5 sm:p-4 hover:bg-bg-elevated/40 transition-colors text-left cursor-pointer gap-2.5 sm:gap-3"
         >
-          <div className="flex items-center gap-3 flex-wrap min-w-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap min-w-0 w-full sm:w-auto">
             <span
               onClick={(event) => event.stopPropagation()}
               title="Drag to reorder lecture"
@@ -94,13 +94,13 @@ export function AdminChapterCard({
               <GripVertical className="w-4 h-4" />
             </span>
 
-            <span className="text-sm font-medium text-text-primary min-w-0">
+            <span className="text-sm font-medium text-text-primary min-w-0 flex-1">
               <EditableText value={chapter.title} onSave={onUpdateTitle} />
             </span>
           </div>
 
           <div
-            className="flex items-center gap-2.5 shrink-0"
+            className="flex items-center gap-2.5 self-end sm:self-center shrink-0"
             onClick={(event) => event.stopPropagation()}
           >
             <button

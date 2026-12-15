@@ -409,7 +409,7 @@ export function AdminAboutEditor({
   return (
     <div className="transition-colors duration-300">
       {/* About Hero Section (Unified Box Edit) */}
-      <section className="bg-bg-surface border-b border-border-subtle py-20 px-6 text-center">
+      <section className="bg-bg-surface border-b border-border-subtle py-12 sm:py-20 px-4 sm:px-6 text-center">
         <div className="max-w-4xl mx-auto relative">
           {editingBoxId !== 'about-hero' && (
             <button
@@ -495,13 +495,13 @@ export function AdminAboutEditor({
             </div>
           ) : (
             <>
-              <span className="text-[10px] uppercase tracking-[0.3em] text-accent-gold font-semibold">
+              <span className="text-[10px] uppercase tracking-[0.25em] sm:tracking-[0.3em] text-accent-gold font-semibold">
                 {about.tag}
               </span>
-              <h1 className="font-serif text-4xl sm:text-5xl text-text-primary mt-3 mb-6 font-semibold">
+              <h1 className="font-serif text-3xl sm:text-5xl text-text-primary mt-3 mb-5 sm:mb-6 font-semibold">
                 {about.headline}
               </h1>
-              <p className="text-text-secondary font-light text-base leading-relaxed max-w-2xl mx-auto">
+              <p className="text-text-secondary font-light text-sm sm:text-base leading-relaxed max-w-2xl mx-auto">
                 {about.subtext}
               </p>
             </>
@@ -509,9 +509,9 @@ export function AdminAboutEditor({
         </div>
       </section>
 
-      <section className="py-20 px-6 max-w-[1200px] mx-auto space-y-20">
+      <section className="py-12 sm:py-20 px-4 sm:px-6 max-w-[1200px] mx-auto space-y-12 sm:space-y-20">
         {/* Our Purpose Dark Banner (Unified Box Edit) */}
-        <div className="bg-[#121215] text-[#F4F4F5] p-10 sm:p-16 rounded-sm shadow-xl border border-[#242429] relative">
+        <div className="bg-[#121215] text-[#F4F4F5] p-6 sm:p-16 rounded-sm shadow-xl border border-[#242429] relative">
           {editingBoxId !== 'about-purpose' && (
             <button
               type="button"

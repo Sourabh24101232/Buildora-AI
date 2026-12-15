@@ -664,8 +664,8 @@ export default function WorkspacePage() {
 
   if (errorMessage && !curriculum) {
     return (
-      <div className="max-w-[1200px] mx-auto px-6 py-16">
-        <div className="bg-bg-surface border border-border-subtle rounded-sm p-8 text-center space-y-4">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-10 sm:py-16">
+        <div className="bg-bg-surface border border-border-subtle rounded-sm p-6 sm:p-8 text-center space-y-4">
           <p className="font-serif text-xl text-text-primary">Unable to Load Workspace</p>
           <p className="text-sm text-text-secondary max-w-md mx-auto">{errorMessage}</p>
           <button
@@ -684,7 +684,7 @@ export default function WorkspacePage() {
   const summary = curriculum?.summary ?? { total: 0, completed: 0, progressPercentage: 0 };
 
   return (
-    <div className="max-w-[1200px] mx-auto px-6 py-12">
+    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 sm:py-12">
       <WorkspaceHeader header={headerSetting} summary={summary} />
 
       <ResumeBanner
@@ -815,7 +815,7 @@ export default function WorkspacePage() {
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label="Back to top"
           title="Back to Top"
-          className="fixed bottom-6 right-6 z-40 p-3 rounded-sm bg-bg-surface border border-border-gold text-accent-gold hover:bg-accent-gold hover:text-[#0A0A0B] shadow-xl transition-all cursor-pointer"
+          className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 p-3 rounded-sm bg-bg-surface border border-border-gold text-accent-gold hover:bg-accent-gold hover:text-[#0A0A0B] shadow-xl transition-all cursor-pointer"
         >
           <ArrowUp className="w-4 h-4" />
         </button>

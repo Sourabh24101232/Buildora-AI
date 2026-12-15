@@ -25,7 +25,7 @@ export function BuilderDossierCard({ user, stats }: BuilderDossierCardProps) {
   const showAvatarImage = Boolean(user.avatarUrl) && !avatarFailed;
 
   return (
-    <section className="bg-bg-surface border border-border-subtle p-8 rounded-sm shadow-sm flex flex-col lg:flex-row items-center gap-6 transition-colors duration-300">
+    <section className="bg-bg-surface border border-border-subtle p-5 sm:p-8 rounded-sm shadow-sm flex flex-col lg:flex-row items-center gap-5 sm:gap-6 transition-colors duration-300">
       {/* Avatar */}
       {showAvatarImage ? (
         <img
@@ -41,13 +41,13 @@ export function BuilderDossierCard({ user, stats }: BuilderDossierCardProps) {
       )}
 
       {/* Identity & Account Controls */}
-      <div className="text-center lg:text-left flex-1 min-w-0 space-y-2">
+      <div className="text-center lg:text-left flex-1 min-w-0 w-full space-y-2">
         <span className="text-[10px] uppercase tracking-[0.25em] text-accent-gold font-semibold block">
           Verified Builder Profile
         </span>
 
-        <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3">
-          <h1 className="font-serif text-3xl text-text-primary font-semibold truncate">
+        <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-3">
+          <h1 className="font-serif text-2xl sm:text-3xl text-text-primary font-semibold truncate max-w-full">
             {user.username}
           </h1>
 
@@ -86,30 +86,30 @@ export function BuilderDossierCard({ user, stats }: BuilderDossierCardProps) {
       </div>
 
       {/* 3 Core Telemetry Stat Tiles */}
-      <div className="grid grid-cols-3 gap-3 text-center w-full lg:w-auto shrink-0">
-        <div className="px-4 py-3 bg-bg-elevated border border-border-subtle rounded-sm">
-          <span className="block font-serif text-xl text-text-primary font-semibold">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3 text-center w-full lg:w-auto shrink-0">
+        <div className="px-2 sm:px-4 py-2.5 sm:py-3 bg-bg-elevated border border-border-subtle rounded-sm min-w-0">
+          <span className="block font-serif text-lg sm:text-xl text-text-primary font-semibold">
             {stats.completedMilestones}
           </span>
-          <span className="text-[9px] uppercase tracking-wider text-text-muted">
+          <span className="text-[9px] uppercase tracking-wider text-text-muted block truncate">
             Completed
           </span>
         </div>
 
-        <div className="px-4 py-3 bg-bg-elevated border border-border-subtle rounded-sm">
-          <span className="block font-serif text-xl text-accent-gold font-semibold">
+        <div className="px-2 sm:px-4 py-2.5 sm:py-3 bg-bg-elevated border border-border-subtle rounded-sm min-w-0">
+          <span className="block font-serif text-lg sm:text-xl text-accent-gold font-semibold">
             {stats.averageProjectScore !== null ? `${stats.averageProjectScore}%` : '--'}
           </span>
-          <span className="text-[9px] uppercase tracking-wider text-text-muted">
+          <span className="text-[9px] uppercase tracking-wider text-text-muted block truncate">
             Avg Score
           </span>
         </div>
 
-        <div className="px-4 py-3 bg-bg-elevated border border-border-subtle rounded-sm">
-          <span className="block font-serif text-xl text-text-primary font-semibold">
+        <div className="px-2 sm:px-4 py-2.5 sm:py-3 bg-bg-elevated border border-border-subtle rounded-sm min-w-0">
+          <span className="block font-serif text-lg sm:text-xl text-text-primary font-semibold">
             {stats.customNotesCount}
           </span>
-          <span className="text-[9px] uppercase tracking-wider text-text-muted">
+          <span className="text-[9px] uppercase tracking-wider text-text-muted block truncate">
             Custom Notes
           </span>
         </div>

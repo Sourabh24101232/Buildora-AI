@@ -19,12 +19,12 @@ export function WorkspaceHeader({ header, summary }: WorkspaceHeaderProps) {
     CIRCLE_CIRCUMFERENCE - (CIRCLE_CIRCUMFERENCE * clampedPct) / 100;
 
   return (
-    <section className="bg-bg-surface border border-border-subtle shadow-sm p-8 flex flex-col md:flex-row justify-between items-center gap-8 mb-6 rounded-sm transition-colors duration-300">
-      <div className="flex-1 min-w-0">
+    <section className="bg-bg-surface border border-border-subtle shadow-sm p-5 sm:p-8 flex flex-col md:flex-row justify-between items-center gap-6 sm:gap-8 mb-6 rounded-sm transition-colors duration-300">
+      <div className="flex-1 min-w-0 w-full">
         <span className="text-[10px] uppercase tracking-[0.25em] text-accent-gold font-semibold block mb-2">
           {header.kicker}
         </span>
-        <h1 className="font-serif text-3xl text-text-primary font-semibold mb-2">
+        <h1 className="font-serif text-2xl sm:text-3xl text-text-primary font-semibold mb-2">
           {header.title}
         </h1>
         <p className="font-serif italic text-base text-accent-gold mb-4">

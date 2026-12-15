@@ -70,7 +70,7 @@ export function ProjectSpecsChecklist({
                   <Circle className="w-4 h-4 text-text-muted shrink-0 mt-0.5" />
                 )}
                 <span
-                  className={`text-xs font-light leading-relaxed ${
+                  className={`text-xs font-light leading-relaxed min-w-0 break-words ${
                     spec.checked ? 'text-text-primary' : 'text-text-secondary'
                   }`}
                 >

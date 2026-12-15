@@ -64,48 +64,48 @@ export default async function HomePage() {
   return (
     <div className="flex flex-col min-h-[calc(100vh-5rem)]">
       {/* Hero & 4-Part Metrics Section */}
-      <section className="flex-1 bg-bg-surface border-b border-border-subtle py-24 px-6 text-center transition-colors duration-300">
+      <section className="flex-1 bg-bg-surface border-b border-border-subtle py-14 sm:py-24 px-4 sm:px-6 text-center transition-colors duration-300">
         <div className="max-w-4xl mx-auto">
-          <div className="inline-flex items-center gap-2 border border-border-gold bg-accent-gold-tint px-4 py-1.5 rounded-full mb-8">
-            <Terminal className="w-3.5 h-3.5 text-accent-gold" />
-            <span className="text-[10px] uppercase tracking-[0.25em] text-accent-gold font-semibold">
+          <div className="inline-flex items-center gap-2 border border-border-gold bg-accent-gold-tint px-3 sm:px-4 py-1.5 rounded-full mb-6 sm:mb-8 max-w-full">
+            <Terminal className="w-3.5 h-3.5 text-accent-gold shrink-0" />
+            <span className="text-[10px] uppercase tracking-[0.14em] sm:tracking-[0.25em] text-accent-gold font-semibold">
               {hero.badge}
             </span>
           </div>
 
-          <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl text-text-primary tracking-tight leading-[1.15] mb-8 font-bold">
+          <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl text-text-primary tracking-tight leading-[1.15] mb-6 sm:mb-8 font-bold">
             {hero.headlineMain}{' '}
             <span className="text-accent-gold italic">{hero.headlineAccent}</span>
           </h1>
 
-          <p className="text-text-secondary font-light text-base sm:text-lg leading-relaxed max-w-2xl mx-auto mb-10">
+          <p className="text-text-secondary font-light text-sm sm:text-lg leading-relaxed max-w-2xl mx-auto mb-8 sm:mb-10">
             {hero.subheadline}
           </p>
 
-          <div className="flex flex-col sm:flex-row justify-center items-center gap-4">
+          <div className="flex flex-col sm:flex-row justify-center items-center gap-3 sm:gap-4">
             <Link
               href="/workspace"
-              className="w-full sm:w-auto bg-accent-gold hover:bg-accent-gold-hover text-[#0A0A0B] font-semibold px-8 py-4 text-xs uppercase tracking-[0.2em] transition-all duration-300 shadow-lg flex items-center justify-center gap-3 rounded-sm group"
+              className="w-full sm:w-auto bg-accent-gold hover:bg-accent-gold-hover text-[#0A0A0B] font-semibold px-6 sm:px-8 py-3.5 sm:py-4 text-xs uppercase tracking-[0.2em] transition-all duration-300 shadow-lg flex items-center justify-center gap-3 rounded-sm group"
             >
               <span>Start Learning</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </Link>
             <Link
               href="/about"
-              className="w-full sm:w-auto border border-border-subtle hover:border-border-gold bg-bg-surface text-text-primary px-8 py-4 text-xs uppercase tracking-[0.2em] transition-all duration-300 shadow-sm rounded-sm"
+              className="w-full sm:w-auto border border-border-subtle hover:border-border-gold bg-bg-surface text-text-primary px-6 sm:px-8 py-3.5 sm:py-4 text-xs uppercase tracking-[0.2em] transition-all duration-300 shadow-sm rounded-sm"
             >
               Know About Us
             </Link>
           </div>
 
           {/* 4-Part Metrics Bar */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-16 pt-12 border-t border-border-subtle max-w-4xl mx-auto">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6 mt-10 sm:mt-16 pt-8 sm:pt-12 border-t border-border-subtle max-w-4xl mx-auto">
             {metrics.map((metric) => (
               <div
                 key={metric.label}
-                className="p-4 bg-bg-surface border border-border-subtle rounded-sm shadow-2xs hover:border-border-gold transition-all"
+                className="p-3.5 sm:p-4 bg-bg-surface border border-border-subtle rounded-sm shadow-2xs hover:border-border-gold transition-all min-w-0"
               >
-                <span className="block font-serif text-2xl sm:text-3xl text-text-primary font-semibold">
+                <span className="block font-serif text-xl sm:text-3xl text-text-primary font-semibold">
                   {metric.value}
                 </span>
                 <span className="text-[10px] uppercase tracking-widest text-text-muted mt-1 block font-medium">

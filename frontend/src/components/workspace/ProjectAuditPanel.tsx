@@ -80,7 +80,7 @@ export function ProjectAuditPanel({
   };
 
   return (
-    <div className="p-5 bg-bg-surface border border-border-subtle rounded-sm space-y-4">
+    <div className="p-4 sm:p-5 bg-bg-surface border border-border-subtle rounded-sm space-y-4">
       {/* Header Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <span className="text-xs uppercase tracking-wider text-text-primary font-semibold flex items-center gap-2">
@@ -158,7 +158,7 @@ export function ProjectAuditPanel({
           onBlur={handleRepoBlur}
           placeholder="https://github.com/username/project-repository"
           aria-label={`GitHub repository URL for ${step.title}`}
-          className="flex-1 bg-bg-elevated border border-border-subtle px-3.5 py-2.5 text-xs font-mono text-text-primary placeholder:text-text-muted focus:border-border-gold focus:outline-none rounded-sm transition-colors"
+          className="flex-1 min-w-0 w-full bg-bg-elevated border border-border-subtle px-3.5 py-2.5 text-xs font-mono text-text-primary placeholder:text-text-muted focus:border-border-gold focus:outline-none rounded-sm transition-colors"
         />
 
         <button
@@ -234,7 +234,7 @@ export function ProjectAuditPanel({
 
       {/* Key Architectural Learnings */}
       <div className="pt-2 space-y-2">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <label
             htmlFor={`learnings-${step.id}`}
             className="block text-[10px] uppercase tracking-widest text-text-muted"

@@ -60,7 +60,7 @@ export function ProjectStepCard({
     <div className="space-y-6">
       {/* Tab Switcher: My Build & AI Audit vs Hall of Craftsmanship */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-3">
-        <div className="inline-flex items-center gap-2" role="tablist">
+        <div className="flex flex-wrap items-center gap-2" role="tablist">
           <button
             type="button"
             role="tab"

@@ -64,7 +64,7 @@ export function HallOfCraftsmanshipTab({
   }, [loadEntries, refreshKey]);
 
   return (
-    <div className="p-5 bg-bg-surface border border-border-gold rounded-sm space-y-4">
+    <div className="p-4 sm:p-5 bg-bg-surface border border-border-gold rounded-sm space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border-subtle pb-3">
         <div>
           <span className="text-[10px] uppercase tracking-widest text-accent-gold font-semibold flex items-center gap-1.5">
@@ -125,7 +125,7 @@ export function HallOfCraftsmanshipTab({
           {entries.map((entry) => (
             <div
               key={entry.id}
-              className={`p-4 bg-bg-elevated border rounded-sm space-y-3 flex flex-col justify-between transition-colors ${
+              className={`p-4 bg-bg-elevated border rounded-sm space-y-3 flex flex-col justify-between transition-colors min-w-0 ${
                 entry.isCurrentUser ? 'border-border-gold' : 'border-border-subtle'
               }`}
             >

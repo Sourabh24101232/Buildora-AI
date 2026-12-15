@@ -102,42 +102,42 @@ export function StreakHeatmap({ streaks, heatmap }: StreakHeatmapProps) {
   }, [heatmap]);
 
   return (
-    <section className="bg-bg-surface border border-border-subtle p-8 rounded-sm shadow-sm space-y-5 transition-colors duration-300">
+    <section className="bg-bg-surface border border-border-subtle p-5 sm:p-8 rounded-sm shadow-sm space-y-5 transition-colors duration-300">
       {/* Header & Streak Badges */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-subtle pb-4">
         <div>
           <span className="text-[10px] uppercase tracking-[0.25em] text-accent-gold font-semibold block">
             Builder Consistency Telemetry
           </span>
-          <h2 className="font-serif text-2xl text-text-primary mt-1">
+          <h2 className="font-serif text-xl sm:text-2xl text-text-primary mt-1">
             Visiting Streak &amp; Activity Heatmap
           </h2>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="px-3.5 py-2 bg-bg-elevated border border-border-gold rounded-sm text-center">
-            <span className="block font-serif text-lg text-accent-gold font-semibold">
+        <div className="grid grid-cols-3 sm:flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
+          <div className="px-2 sm:px-3.5 py-2 bg-bg-elevated border border-border-gold rounded-sm text-center min-w-0">
+            <span className="block font-serif text-base sm:text-lg text-accent-gold font-semibold">
               {formatDayPlural(streaks.currentStreak)}
             </span>
-            <span className="text-[9px] uppercase tracking-wider text-text-muted">
+            <span className="text-[8px] sm:text-[9px] uppercase tracking-wider text-text-muted block truncate">
               Current Streak
             </span>
           </div>
 
-          <div className="px-3.5 py-2 bg-bg-elevated border border-border-subtle rounded-sm text-center">
-            <span className="block font-serif text-lg text-text-primary font-semibold">
+          <div className="px-2 sm:px-3.5 py-2 bg-bg-elevated border border-border-subtle rounded-sm text-center min-w-0">
+            <span className="block font-serif text-base sm:text-lg text-text-primary font-semibold">
               {formatDayPlural(streaks.longestStreak)}
             </span>
-            <span className="text-[9px] uppercase tracking-wider text-text-muted">
+            <span className="text-[8px] sm:text-[9px] uppercase tracking-wider text-text-muted block truncate">
               Longest Streak
             </span>
           </div>
 
-          <div className="px-3.5 py-2 bg-bg-elevated border border-border-subtle rounded-sm text-center">
-            <span className="block font-serif text-lg text-text-primary font-semibold">
+          <div className="px-2 sm:px-3.5 py-2 bg-bg-elevated border border-border-subtle rounded-sm text-center min-w-0">
+            <span className="block font-serif text-base sm:text-lg text-text-primary font-semibold">
               {formatDayPlural(streaks.activeVisits)}
             </span>
-            <span className="text-[9px] uppercase tracking-wider text-text-muted">
+            <span className="text-[8px] sm:text-[9px] uppercase tracking-wider text-text-muted block truncate">
               Active Visits
             </span>
           </div>

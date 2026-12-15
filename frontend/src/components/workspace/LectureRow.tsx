@@ -58,7 +58,7 @@ export function LectureRow({
         onClick={() => onToggleExpandNotes(topic.id)}
         onKeyDown={handleRowKeyDown}
         aria-expanded={isNotesExpanded}
-        className={`flex flex-col sm:flex-row sm:items-center justify-between p-4 hover:bg-bg-elevated/70 cursor-pointer transition-colors gap-3 ${
+        className={`flex flex-col sm:flex-row sm:items-center justify-between p-3.5 sm:p-4 hover:bg-bg-elevated/70 cursor-pointer transition-colors gap-2.5 sm:gap-3 ${
           isNotesExpanded ? 'bg-bg-elevated/60' : ''
         } ${isHighlighted ? 'ring-1 ring-inset ring-accent-gold/50 bg-accent-gold-tint/40' : ''}`}
       >
@@ -89,7 +89,7 @@ export function LectureRow({
           </span>
         </div>
 
-        <div className="flex items-center gap-3 self-end sm:self-center shrink-0">
+        <div className="flex items-center flex-wrap gap-2.5 sm:gap-3 self-end sm:self-center shrink-0">
           <span className="text-[10px] text-accent-gold uppercase tracking-wider flex items-center gap-1 opacity-85">
             <BookOpen className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">{isNotesExpanded ? 'Hide Notes' : 'Notes'}</span>

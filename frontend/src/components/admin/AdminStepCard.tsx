@@ -103,11 +103,11 @@ export function AdminStepCard({
             }
           }}
           aria-expanded={isExpanded}
-          className={`w-full flex flex-col sm:flex-row sm:items-center justify-between p-5 gap-3 border-t-4 ${
+          className={`w-full flex flex-col sm:flex-row sm:items-center justify-between p-4 sm:p-5 gap-3 border-t-4 ${
             step.isProject ? 'border-t-accent-gold' : 'border-t-text-muted'
           } hover:bg-bg-elevated/40 transition-colors text-left cursor-pointer`}
         >
-          <div className="flex items-center gap-3 flex-wrap min-w-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap min-w-0">
             <span
               onClick={(event) => event.stopPropagation()}
               title="Drag to reorder step"
@@ -117,7 +117,7 @@ export function AdminStepCard({
               <GripVertical className="w-4 h-4" />
             </span>
 
-            <span className="font-serif text-lg text-text-primary font-medium min-w-0">
+            <span className="font-serif text-base sm:text-lg text-text-primary font-medium min-w-0">
               <EditableText value={step.title} onSave={onUpdateStepTitle} />
             </span>
 
@@ -200,7 +200,7 @@ export function AdminStepCard({
       {/* Bottom-Right + After Each Step Card */}
       <div className="flex justify-end">
         {isInsertPopoverOpen ? (
-          <div className="inline-flex items-center gap-2 bg-bg-surface border border-border-gold px-3 py-1 rounded-sm shadow-md">
+          <div className="inline-flex flex-wrap items-center gap-2 bg-bg-surface border border-border-gold px-2.5 sm:px-3 py-1 rounded-sm shadow-md">
             <button
               type="button"
               disabled={mutating}

@@ -551,9 +551,9 @@ export function AdminCurriculumEditor({
   );
 
   return (
-    <div className="max-w-[1200px] mx-auto px-6 py-12">
+    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 sm:py-12">
       {/* Unified Workspace Header Box Editor */}
-      <section className="bg-bg-surface border border-border-subtle shadow-sm p-8 flex flex-col md:flex-row justify-between items-center gap-8 mb-8 rounded-sm">
+      <section className="bg-bg-surface border border-border-subtle shadow-sm p-5 sm:p-8 flex flex-col md:flex-row justify-between items-center gap-6 sm:gap-8 mb-6 sm:mb-8 rounded-sm">
         <div className="flex-1 w-full">
           <div className="flex items-center justify-between gap-2 mb-2">
             <span className="text-[10px] uppercase tracking-[0.25em] text-accent-gold font-semibold">
@@ -693,7 +693,7 @@ export function AdminCurriculumEditor({
       </section>
 
       {/* Auto-Renumber Steps & + Insert Step Above Step 1 */}
-      <div className="flex items-center justify-between mb-3 gap-3">
+      <div className="flex flex-wrap items-center justify-between mb-3 gap-2 sm:gap-3">
         <button
           type="button"
           disabled={mutating}
@@ -706,7 +706,7 @@ export function AdminCurriculumEditor({
         </button>
 
         {insertStepMenuPos === 0 ? (
-          <div className="inline-flex items-center gap-2 bg-bg-surface border border-border-gold px-3 py-1 rounded-sm shadow-md">
+          <div className="inline-flex flex-wrap items-center gap-2 bg-bg-surface border border-border-gold px-2.5 sm:px-3 py-1 rounded-sm shadow-md">
             <button
               type="button"
               disabled={mutating}

@@ -20,9 +20,9 @@ export function ResumeBanner({ target, onJump }: ResumeBannerProps) {
   return (
     <section
       aria-label="Continue where you left off"
-      className="bg-bg-surface border border-border-gold px-6 py-4 mb-6 rounded-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm transition-colors duration-300"
+      className="bg-bg-surface border border-border-gold px-4 sm:px-6 py-4 mb-6 rounded-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm transition-colors duration-300"
     >
-      <div className="flex items-center gap-3.5 min-w-0">
+      <div className="flex items-start sm:items-center gap-3.5 min-w-0">
         <div className="w-9 h-9 rounded-sm bg-accent-gold-tint border border-border-gold flex items-center justify-center text-accent-gold shrink-0">
           <Play className="w-4 h-4 fill-current" />
         </div>
@@ -30,7 +30,7 @@ export function ResumeBanner({ target, onJump }: ResumeBannerProps) {
           <span className="text-[9px] uppercase tracking-[0.25em] text-accent-gold font-semibold block">
             Continue Where You Left Off
           </span>
-          <p className="text-xs text-text-primary font-medium mt-0.5 truncate">
+          <p className="text-xs text-text-primary font-medium mt-0.5 line-clamp-2 sm:truncate">
             {target.stepTitle}{' '}
             <span className="text-text-muted" aria-hidden="true">
               →
@@ -43,7 +43,7 @@ export function ResumeBanner({ target, onJump }: ResumeBannerProps) {
       <button
         type="button"
         onClick={() => onJump(target)}
-        className="bg-accent-gold hover:bg-accent-gold-hover text-[#0A0A0B] font-semibold px-4 py-2 text-[10px] uppercase tracking-widest rounded-sm flex items-center gap-1.5 self-start sm:self-center shrink-0 transition-colors cursor-pointer"
+        className="w-full sm:w-auto justify-center bg-accent-gold hover:bg-accent-gold-hover text-[#0A0A0B] font-semibold px-4 py-2 text-[10px] uppercase tracking-widest rounded-sm flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
       >
         <span>Jump to Topic</span>
         <ArrowRight className="w-3.5 h-3.5" />

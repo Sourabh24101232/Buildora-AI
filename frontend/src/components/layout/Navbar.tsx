@@ -67,17 +67,17 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-border-subtle bg-bg-surface shadow-sm transition-colors duration-300">
-      <div className="max-w-[1600px] mx-auto px-6 h-20 flex items-center justify-between gap-4">
+      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
         {/* Brand Wordmark */}
-        <Link href="/" className="flex items-center gap-3.5 group shrink-0">
-          <div className="w-10 h-10 rounded-sm bg-accent-gold-tint border border-border-gold flex items-center justify-center text-accent-gold group-hover:bg-accent-gold group-hover:text-[#0A0A0B] transition-all duration-300">
-            <Code className="w-5 h-5 stroke-[1.75]" />
+        <Link href="/" className="flex items-center gap-2.5 sm:gap-3.5 group min-w-0">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-sm bg-accent-gold-tint border border-border-gold flex items-center justify-center text-accent-gold group-hover:bg-accent-gold group-hover:text-[#0A0A0B] transition-all duration-300 shrink-0">
+            <Code className="w-4 h-4 sm:w-5 sm:h-5 stroke-[1.75]" />
           </div>
-          <div className="flex flex-col">
-            <span className="font-serif text-2xl tracking-[0.18em] uppercase text-text-primary font-semibold leading-none">
+          <div className="flex flex-col min-w-0">
+            <span className="font-serif text-lg sm:text-2xl tracking-[0.12em] sm:tracking-[0.18em] uppercase text-text-primary font-semibold leading-none truncate">
               Buildora
             </span>
-            <span className="text-[9px] tracking-[0.28em] uppercase text-accent-gold mt-1 font-medium">
+            <span className="text-[8px] sm:text-[9px] tracking-[0.16em] sm:tracking-[0.28em] uppercase text-accent-gold mt-1 font-medium truncate">
               ARCHITECTING CODE MASTERY
             </span>
           </div>
@@ -104,13 +104,13 @@ export function Navbar() {
         </nav>
 
         {/* Right Controls: Theme Toggle, Auth Pill / CTAs, Mobile Trigger */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
             title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            className="p-2.5 rounded-sm border border-border-subtle hover:border-border-gold text-text-muted hover:text-text-primary transition-all cursor-pointer"
+            className="p-2 sm:p-2.5 rounded-sm border border-border-subtle hover:border-border-gold text-text-muted hover:text-text-primary transition-all cursor-pointer"
           >
             {isDarkMode ? (
               <Sun className="w-4 h-4 text-accent-gold" />
@@ -122,7 +122,7 @@ export function Navbar() {
           <Show when="signed-in">
             <Link
               href="/profile"
-              className={`px-3.5 py-2 rounded-sm border transition-all flex items-center gap-2.5 ${
+              className={`px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-sm border transition-all flex items-center gap-2 sm:gap-2.5 ${
                 profileActive
                   ? 'border-accent-gold bg-accent-gold-tint'
                   : 'border-border-subtle hover:border-border-gold'
@@ -173,7 +173,7 @@ export function Navbar() {
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileMenuOpen}
-            className="md:hidden p-2.5 rounded-sm border border-border-subtle hover:border-border-gold text-text-muted hover:text-text-primary transition-all cursor-pointer"
+            className="md:hidden p-2 sm:p-2.5 rounded-sm border border-border-subtle hover:border-border-gold text-text-muted hover:text-text-primary transition-all cursor-pointer"
           >
             {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
@@ -184,7 +184,7 @@ export function Navbar() {
       {mobileMenuOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="md:hidden border-t border-border-subtle bg-bg-surface px-6 py-4 space-y-2"
+          className="md:hidden border-t border-border-subtle bg-bg-surface px-4 sm:px-6 py-4 space-y-2"
         >
           {NAV_ITEMS.map((item) => {
             const active = isRouteActive(pathname, item.href);

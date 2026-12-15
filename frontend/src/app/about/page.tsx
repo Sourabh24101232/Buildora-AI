@@ -94,34 +94,34 @@ export default async function AboutPage() {
   return (
     <div className="transition-colors duration-300">
       {/* About Hero Header */}
-      <section className="bg-bg-surface border-b border-border-subtle py-20 px-6 text-center transition-colors duration-300">
+      <section className="bg-bg-surface border-b border-border-subtle py-12 sm:py-20 px-4 sm:px-6 text-center transition-colors duration-300">
         <div className="max-w-4xl mx-auto">
-          <span className="text-[10px] uppercase tracking-[0.3em] text-accent-gold font-semibold">
+          <span className="text-[10px] uppercase tracking-[0.25em] sm:tracking-[0.3em] text-accent-gold font-semibold">
             {about.tag}
           </span>
-          <h1 className="font-serif text-4xl sm:text-5xl text-text-primary mt-3 mb-6 font-semibold">
+          <h1 className="font-serif text-3xl sm:text-5xl text-text-primary mt-3 mb-5 sm:mb-6 font-semibold">
             {about.headline}
           </h1>
-          <p className="text-text-secondary font-light text-base leading-relaxed max-w-2xl mx-auto">
+          <p className="text-text-secondary font-light text-sm sm:text-base leading-relaxed max-w-2xl mx-auto">
             {about.subtext}
           </p>
         </div>
       </section>
 
-      <section className="py-20 px-6 max-w-[1200px] mx-auto space-y-20">
+      <section className="py-12 sm:py-20 px-4 sm:px-6 max-w-[1200px] mx-auto space-y-12 sm:space-y-20">
         {/* Dark "Our Purpose" Mission Banner */}
-        <div className="bg-[#121215] text-[#F4F4F5] p-10 sm:p-16 rounded-sm shadow-xl border border-[#242429]">
-          <div className="max-w-3xl space-y-5">
-            <span className="text-[10px] uppercase tracking-[0.3em] text-[#D4AF37] font-semibold block">
+        <div className="bg-[#121215] text-[#F4F4F5] p-6 sm:p-16 rounded-sm shadow-xl border border-[#242429]">
+          <div className="max-w-3xl space-y-4 sm:space-y-5">
+            <span className="text-[10px] uppercase tracking-[0.25em] sm:tracking-[0.3em] text-[#D4AF37] font-semibold block">
               Our Purpose
             </span>
-            <h2 className="font-serif text-3xl sm:text-4xl text-[#F4F4F5]">
+            <h2 className="font-serif text-2xl sm:text-4xl text-[#F4F4F5]">
               {about.purposeTitle}
             </h2>
-            <p className="text-[#A1A1AA] font-light text-sm leading-relaxed">
+            <p className="text-[#A1A1AA] font-light text-xs sm:text-sm leading-relaxed">
               {about.purposeBody}
             </p>
-            <p className="text-[#D4AF37] font-serif italic text-base">
+            <p className="text-[#D4AF37] font-serif italic text-sm sm:text-base">
               {about.purposeQuote}
             </p>
           </div>
@@ -129,7 +129,7 @@ export default async function AboutPage() {
 
         {/* Asymmetric Architectural Pillars Layout */}
         {about.pillars.length > 0 && (
-          <div className="grid lg:grid-cols-12 gap-6 items-stretch">
+          <div className="grid lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
             {about.pillars.map((pillar, idx) => {
               const IconComp = PILLAR_ICONS[idx % PILLAR_ICONS.length];
               const isPrimary = idx === 0;
@@ -138,7 +138,7 @@ export default async function AboutPage() {
                   key={pillar.title}
                   className={`${
                     isPrimary ? 'lg:col-span-7 bg-bg-elevated' : 'lg:col-span-5 bg-bg-surface'
-                  } border border-border-subtle p-7 sm:p-8 rounded-sm hover:border-border-gold transition-colors flex flex-col justify-between gap-6`}
+                  } border border-border-subtle p-5 sm:p-8 rounded-sm hover:border-border-gold transition-colors flex flex-col justify-between gap-5 sm:gap-6 min-w-0`}
                 >
                   <div className="space-y-4">
                     <div className="flex items-center justify-between gap-3 border-b border-border-subtle pb-4">

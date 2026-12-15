@@ -90,7 +90,7 @@ export function AdminHomeEditor({
   return (
     <div className="transition-colors duration-300">
       {/* Mirror Hero Section */}
-      <section className="bg-bg-surface border-b border-border-subtle py-24 px-6 text-center">
+      <section className="bg-bg-surface border-b border-border-subtle py-14 sm:py-24 px-4 sm:px-6 text-center">
         <div className="max-w-4xl mx-auto relative">
           {editingBoxId !== 'home-hero' && (
             <button
@@ -202,30 +202,30 @@ export function AdminHomeEditor({
             </div>
           ) : (
             <>
-              <div className="inline-flex items-center gap-2 border border-border-gold bg-accent-gold-tint px-4 py-1.5 rounded-full mb-8">
-                <Terminal className="w-3.5 h-3.5 text-accent-gold" />
-                <span className="text-[10px] uppercase tracking-[0.25em] text-accent-gold font-semibold">
+              <div className="inline-flex items-center gap-2 border border-border-gold bg-accent-gold-tint px-3 sm:px-4 py-1.5 rounded-full mb-6 sm:mb-8 max-w-full pr-10 sm:pr-4">
+                <Terminal className="w-3.5 h-3.5 text-accent-gold shrink-0" />
+                <span className="text-[10px] uppercase tracking-[0.14em] sm:tracking-[0.25em] text-accent-gold font-semibold">
                   {hero.badge}
                 </span>
               </div>
 
-              <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl text-text-primary tracking-tight leading-[1.15] mb-8 font-bold">
+              <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl text-text-primary tracking-tight leading-[1.15] mb-6 sm:mb-8 font-bold">
                 {hero.headlineMain}{' '}
                 <span className="text-accent-gold italic">{hero.headlineAccent}</span>
               </h1>
 
-              <p className="text-text-secondary font-light text-base sm:text-lg leading-relaxed max-w-2xl mx-auto mb-10">
+              <p className="text-text-secondary font-light text-sm sm:text-lg leading-relaxed max-w-2xl mx-auto mb-8 sm:mb-10">
                 {hero.subheadline}
               </p>
             </>
           )}
 
           {/* Mirror Navigation CTAs */}
-          <div className="flex flex-col sm:flex-row justify-center items-center gap-4">
+          <div className="flex flex-col sm:flex-row justify-center items-center gap-3 sm:gap-4">
             <button
               type="button"
               onClick={() => onNavigateTab('workspace')}
-              className="w-full sm:w-auto bg-accent-gold hover:bg-accent-gold-hover text-[#0A0A0B] font-semibold px-8 py-4 text-xs uppercase tracking-[0.2em] transition-all shadow-lg flex items-center justify-center gap-3 rounded-sm group cursor-pointer"
+              className="w-full sm:w-auto bg-accent-gold hover:bg-accent-gold-hover text-[#0A0A0B] font-semibold px-6 sm:px-8 py-3.5 sm:py-4 text-xs uppercase tracking-[0.2em] transition-all shadow-lg flex items-center justify-center gap-3 rounded-sm group cursor-pointer"
             >
               <span>Edit Workspace Curriculum</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -234,14 +234,14 @@ export function AdminHomeEditor({
             <button
               type="button"
               onClick={() => onNavigateTab('about')}
-              className="w-full sm:w-auto border border-border-subtle hover:border-border-gold bg-bg-surface text-text-primary px-8 py-4 text-xs uppercase tracking-[0.2em] transition-all shadow-sm rounded-sm cursor-pointer"
+              className="w-full sm:w-auto border border-border-subtle hover:border-border-gold bg-bg-surface text-text-primary px-6 sm:px-8 py-3.5 sm:py-4 text-xs uppercase tracking-[0.2em] transition-all shadow-sm rounded-sm cursor-pointer"
             >
               Edit About Us &amp; Images
             </button>
           </div>
 
           {/* 4-Part Metrics Bar (1 Edit Trigger Per Card) */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-16 pt-12 border-t border-border-subtle max-w-4xl mx-auto">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6 mt-10 sm:mt-16 pt-8 sm:pt-12 border-t border-border-subtle max-w-4xl mx-auto">
             {metrics.map((metric, mIdx) => {
               const boxKey = `metric-${mIdx}`;
               const isEditingMetric = editingBoxId === boxKey;
@@ -325,23 +325,23 @@ export function AdminHomeEditor({
       </section>
 
       {/* Interactive Architecture Preview & Reference Note Box Editor */}
-      <section className="py-20 px-6 border-y border-[#242429] bg-[#0E0E11] text-[#F4F4F5]">
+      <section className="py-12 sm:py-20 px-4 sm:px-6 border-y border-[#242429] bg-[#0E0E11] text-[#F4F4F5]">
         <div className="max-w-[1400px] mx-auto">
-          <div className="text-center mb-12">
-            <span className="text-[10px] uppercase tracking-[0.3em] text-[#D4AF37] font-semibold">
+          <div className="text-center mb-8 sm:mb-12">
+            <span className="text-[10px] uppercase tracking-[0.25em] sm:tracking-[0.3em] text-[#D4AF37] font-semibold">
               Interactive Architecture
             </span>
-            <h2 className="font-serif text-3xl text-[#F4F4F5] mt-2">
+            <h2 className="font-serif text-2xl sm:text-3xl text-[#F4F4F5] mt-2">
               Official Platform Architecture Note &amp; Rubric Preview
             </h2>
           </div>
 
-          <div className="flex justify-center border-b border-[#242429] mb-10">
-            <div className="flex gap-8">
+          <div className="flex justify-center border-b border-[#242429] mb-8 sm:mb-10">
+            <div className="flex flex-wrap justify-center gap-4 sm:gap-8">
               <button
                 type="button"
                 onClick={() => setPreviewTab('notes')}
-                className={`pb-4 text-xs uppercase tracking-widest font-medium border-b-2 transition-colors cursor-pointer ${
+                className={`pb-3 sm:pb-4 text-[11px] sm:text-xs uppercase tracking-widest font-medium border-b-2 transition-colors cursor-pointer ${
                   previewTab === 'notes'
                     ? 'border-[#D4AF37] text-[#D4AF37]'
                     : 'border-transparent text-[#71717A] hover:text-[#A1A1AA]'
@@ -352,7 +352,7 @@ export function AdminHomeEditor({
               <button
                 type="button"
                 onClick={() => setPreviewTab('audit')}
-                className={`pb-4 text-xs uppercase tracking-widest font-medium border-b-2 transition-colors cursor-pointer ${
+                className={`pb-3 sm:pb-4 text-[11px] sm:text-xs uppercase tracking-widest font-medium border-b-2 transition-colors cursor-pointer ${
                   previewTab === 'audit'
                     ? 'border-[#D4AF37] text-[#D4AF37]'
                     : 'border-transparent text-[#71717A] hover:text-[#A1A1AA]'
@@ -363,9 +363,9 @@ export function AdminHomeEditor({
             </div>
           </div>
 
-          <div className="bg-[#0A0A0B] border border-[#242429] rounded-sm p-6 sm:p-8 max-w-4xl mx-auto shadow-2xl">
+          <div className="bg-[#0A0A0B] border border-[#242429] rounded-sm p-4 sm:p-8 max-w-4xl mx-auto shadow-2xl">
             {previewTab === 'notes' ? (
-              <div className="bg-[#121215] border border-[#242429] rounded-sm p-6 space-y-4">
+              <div className="bg-[#121215] border border-[#242429] rounded-sm p-4 sm:p-6 space-y-4">
                 <div className="flex items-center justify-between gap-3 border-b border-[#242429] pb-3">
                   <span className="text-xs uppercase tracking-widest text-[#D4AF37] font-semibold flex items-center gap-2">
                     <BookOpen className="w-4 h-4" /> Official Platform Architecture Note

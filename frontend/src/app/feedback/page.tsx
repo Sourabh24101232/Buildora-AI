@@ -170,11 +170,11 @@ export default function FeedbackPage() {
   const filledAverageStars = Math.round(summary.averageRating);
 
   return (
-    <div className="max-w-[1200px] mx-auto px-6 py-16 transition-colors duration-300">
+    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 sm:py-16 transition-colors duration-300">
       {/* Top Rating Summary Card */}
-      <section className="bg-bg-surface border border-border-subtle p-8 shadow-sm rounded-sm mb-12">
-        <div className="grid md:grid-cols-12 gap-8 items-center">
-          <div className="md:col-span-5 border-b md:border-b-0 md:border-r border-border-subtle pb-8 md:pb-0 md:pr-8 text-center md:text-left">
+      <section className="bg-bg-surface border border-border-subtle p-5 sm:p-8 shadow-sm rounded-sm mb-8 sm:mb-12">
+        <div className="grid md:grid-cols-12 gap-6 sm:gap-8 items-center">
+          <div className="md:col-span-5 border-b md:border-b-0 md:border-r border-border-subtle pb-6 sm:pb-8 md:pb-0 md:pr-8 text-center md:text-left">
             <span className="text-[10px] uppercase tracking-[0.3em] text-accent-gold font-semibold block mb-2">
               Verified Builder Feedback
             </span>
@@ -209,17 +209,17 @@ export default function FeedbackPage() {
 
           <div className="md:col-span-7 space-y-2.5">
             {summary.distribution.map((row) => (
-              <div key={row.stars} className="flex items-center gap-4 text-xs">
-                <span className="w-14 text-text-secondary font-light">
+              <div key={row.stars} className="flex items-center gap-3 sm:gap-4 text-xs">
+                <span className="w-12 sm:w-14 text-text-secondary font-light shrink-0">
                   {row.stars} {row.stars === 1 ? 'Star' : 'Stars'}
                 </span>
-                <div className="flex-1 h-2 bg-bg-elevated rounded-full overflow-hidden border border-border-subtle">
+                <div className="flex-1 h-2 bg-bg-elevated rounded-full overflow-hidden border border-border-subtle min-w-0">
                   <div
                     className="h-full bg-accent-gold rounded-full transition-all duration-500"
                     style={{ width: `${row.percentage}%` }}
                   />
                 </div>
-                <span className="w-12 text-right font-mono text-text-muted text-[11px]">
+                <span className="w-8 sm:w-12 text-right font-mono text-text-muted text-[11px] shrink-0">
                   {row.count}
                 </span>
               </div>
@@ -245,7 +245,7 @@ export default function FeedbackPage() {
             reviews.map((rev) => (
               <article
                 key={rev.id}
-                className="bg-bg-surface border border-border-subtle p-6 rounded-sm shadow-sm space-y-3 hover:border-border-gold transition-colors"
+                className="bg-bg-surface border border-border-subtle p-4 sm:p-6 rounded-sm shadow-sm space-y-3 hover:border-border-gold transition-colors"
               >
                 <div className="flex flex-wrap justify-between items-center gap-2">
                   <div className="flex items-center gap-2.5">
@@ -295,7 +295,7 @@ export default function FeedbackPage() {
         <div className="lg:col-span-5">
           <form
             onSubmit={(e) => void handleSubmitReview(e)}
-            className="bg-bg-surface border border-border-subtle p-6 rounded-sm space-y-4 lg:sticky lg:top-28"
+            className="bg-bg-surface border border-border-subtle p-4 sm:p-6 rounded-sm space-y-4 lg:sticky lg:top-28"
           >
             <span className="text-[10px] uppercase tracking-widest text-accent-gold font-semibold block">
               Share Your Experience

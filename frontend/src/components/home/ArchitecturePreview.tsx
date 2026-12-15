@@ -25,25 +25,29 @@ export function ArchitecturePreview({ referenceNote }: ArchitecturePreviewProps)
   const [personalDraft, setPersonalDraft] = useState<string>(referenceNote.standardBody);
 
   return (
-    <section className="py-20 px-6 border-y border-[#242429] bg-[#0E0E11] text-[#F4F4F5] transition-colors duration-300">
+    <section className="py-12 sm:py-20 px-4 sm:px-6 border-y border-[#242429] bg-[#0E0E11] text-[#F4F4F5] transition-colors duration-300">
       <div className="max-w-[1400px] mx-auto">
-        <div className="text-center mb-12">
-          <span className="text-[10px] uppercase tracking-[0.3em] text-[#D4AF37] font-semibold">
+        <div className="text-center mb-8 sm:mb-12">
+          <span className="text-[10px] uppercase tracking-[0.25em] sm:tracking-[0.3em] text-[#D4AF37] font-semibold">
             Interactive Architecture
           </span>
-          <h2 className="font-serif text-3xl text-[#F4F4F5] mt-2">
+          <h2 className="font-serif text-2xl sm:text-3xl text-[#F4F4F5] mt-2">
             Platform Reference Notes &amp; AI Code Audits
           </h2>
         </div>
 
-        <div className="flex justify-center border-b border-[#242429] mb-10">
-          <div className="flex gap-8" role="tablist" aria-label="Architecture showcase">
+        <div className="flex justify-center border-b border-[#242429] mb-8 sm:mb-10">
+          <div
+            className="flex flex-wrap justify-center gap-4 sm:gap-8"
+            role="tablist"
+            aria-label="Architecture showcase"
+          >
             <button
               type="button"
               role="tab"
               aria-selected={activeTab === 'audit'}
               onClick={() => setActiveTab('audit')}
-              className={`pb-4 text-xs uppercase tracking-widest font-medium transition-all border-b-2 cursor-pointer ${
+              className={`pb-3 sm:pb-4 text-[11px] sm:text-xs uppercase tracking-widest font-medium transition-all border-b-2 cursor-pointer whitespace-nowrap ${
                 activeTab === 'audit'
                   ? 'border-[#D4AF37] text-[#D4AF37]'
                   : 'border-transparent text-[#71717A] hover:text-[#A1A1AA]'
@@ -56,7 +60,7 @@ export function ArchitecturePreview({ referenceNote }: ArchitecturePreviewProps)
               role="tab"
               aria-selected={activeTab === 'notes'}
               onClick={() => setActiveTab('notes')}
-              className={`pb-4 text-xs uppercase tracking-widest font-medium transition-all border-b-2 cursor-pointer ${
+              className={`pb-3 sm:pb-4 text-[11px] sm:text-xs uppercase tracking-widest font-medium transition-all border-b-2 cursor-pointer whitespace-nowrap ${
                 activeTab === 'notes'
                   ? 'border-[#D4AF37] text-[#D4AF37]'
                   : 'border-transparent text-[#71717A] hover:text-[#A1A1AA]'
@@ -67,14 +71,14 @@ export function ArchitecturePreview({ referenceNote }: ArchitecturePreviewProps)
           </div>
         </div>
 
-        <div className="bg-[#0A0A0B] border border-[#242429] rounded-sm p-6 sm:p-8 max-w-5xl mx-auto shadow-2xl">
+        <div className="bg-[#0A0A0B] border border-[#242429] rounded-sm p-4 sm:p-8 max-w-5xl mx-auto shadow-2xl">
           {activeTab === 'audit' ? (
-            <div className="grid md:grid-cols-2 gap-8 items-center">
-              <div className="space-y-4">
+            <div className="grid md:grid-cols-2 gap-6 sm:gap-8 items-center">
+              <div className="space-y-3 sm:space-y-4 min-w-0">
                 <span className="text-[10px] uppercase tracking-widest text-[#D4AF37] font-semibold flex items-center gap-2">
-                  <Cpu className="w-4 h-4" /> Deterministic Rubric Evaluation
+                  <Cpu className="w-4 h-4 shrink-0" /> Deterministic Rubric Evaluation
                 </span>
-                <h3 className="font-serif text-2xl text-[#F4F4F5]">
+                <h3 className="font-serif text-xl sm:text-2xl text-[#F4F4F5]">
                   Real GitHub Repository Grading
                 </h3>
                 <p className="text-xs sm:text-sm text-[#A1A1AA] font-light leading-relaxed">
@@ -84,21 +88,21 @@ export function ArchitecturePreview({ referenceNote }: ArchitecturePreviewProps)
                 </p>
               </div>
 
-              <div className="bg-[#121215] border border-[#242429] p-5 rounded-sm space-y-3">
+              <div className="bg-[#121215] border border-[#242429] p-4 sm:p-5 rounded-sm space-y-3 min-w-0">
                 <div className="flex justify-between items-center border-b border-[#242429] pb-3 gap-3">
-                  <span className="text-xs font-mono text-[#A1A1AA] truncate">
+                  <span className="text-[11px] sm:text-xs font-mono text-[#A1A1AA] truncate min-w-0">
                     sample: github.com/buildora-examples/semantic-web
                   </span>
-                  <span className="text-sm font-mono text-[#10B981] font-semibold shrink-0">
+                  <span className="text-xs sm:text-sm font-mono text-[#10B981] font-semibold shrink-0">
                     Example Audit
                   </span>
                 </div>
 
                 {PREVIEW_AUDIT_CATEGORIES.map((category) => (
                   <div key={category.label} className="space-y-1">
-                    <div className="flex justify-between text-[11px]">
+                    <div className="flex justify-between gap-2 text-[11px]">
                       <span className="text-[#A1A1AA]">{category.label}</span>
-                      <span className="text-[#D4AF37] font-mono">{category.score}%</span>
+                      <span className="text-[#D4AF37] font-mono shrink-0">{category.score}%</span>
                     </div>
                     <div className="h-1.5 bg-[#18181C] rounded-full overflow-hidden">
                       <div
@@ -111,7 +115,7 @@ export function ArchitecturePreview({ referenceNote }: ArchitecturePreviewProps)
               </div>
             </div>
           ) : (
-            <div className="max-w-2xl mx-auto bg-[#121215] border border-[#242429] rounded-sm p-6 space-y-4">
+            <div className="max-w-2xl mx-auto bg-[#121215] border border-[#242429] rounded-sm p-4 sm:p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#242429] pb-3">
                 <div className="flex items-center gap-2">
                   <BookOpen className="w-4 h-4 text-[#D4AF37]" />

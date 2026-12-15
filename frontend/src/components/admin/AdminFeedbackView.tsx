@@ -41,11 +41,11 @@ export function AdminFeedbackView({
   const filledAverageStars = Math.round(summary.averageRating);
 
   return (
-    <div className="max-w-[1200px] mx-auto px-6 py-16 space-y-12">
+    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 sm:py-16 space-y-8 sm:space-y-12">
       {/* Verified Builder Feedback Summary Card */}
-      <section className="bg-bg-surface border border-border-subtle p-8 shadow-sm rounded-sm">
-        <div className="grid md:grid-cols-12 gap-8 items-center">
-          <div className="md:col-span-5 border-b md:border-b-0 md:border-r border-border-subtle pb-8 md:pb-0 md:pr-8 text-center md:text-left">
+      <section className="bg-bg-surface border border-border-subtle p-5 sm:p-8 shadow-sm rounded-sm">
+        <div className="grid md:grid-cols-12 gap-6 sm:gap-8 items-center">
+          <div className="md:col-span-5 border-b md:border-b-0 md:border-r border-border-subtle pb-6 sm:pb-8 md:pb-0 md:pr-8 text-center md:text-left">
             <span className="text-[10px] uppercase tracking-[0.3em] text-accent-gold font-semibold block mb-2">
               Verified Builder Feedback (Read-Only View)
             </span>
@@ -81,17 +81,17 @@ export function AdminFeedbackView({
 
           <div className="md:col-span-7 space-y-2.5">
             {summary.distribution.map((row) => (
-              <div key={row.stars} className="flex items-center gap-4 text-xs">
-                <span className="w-14 text-text-secondary font-light">
+              <div key={row.stars} className="flex items-center gap-3 sm:gap-4 text-xs">
+                <span className="w-12 sm:w-14 text-text-secondary font-light shrink-0">
                   {row.stars} {row.stars === 1 ? 'Star' : 'Stars'}
                 </span>
-                <div className="flex-1 h-2 bg-bg-elevated rounded-full overflow-hidden border border-border-subtle">
+                <div className="flex-1 h-2 bg-bg-elevated rounded-full overflow-hidden border border-border-subtle min-w-0">
                   <div
                     className="h-full bg-accent-gold rounded-full transition-all duration-500"
                     style={{ width: `${row.percentage}%` }}
                   />
                 </div>
-                <span className="w-12 text-right font-mono text-text-muted text-[11px]">
+                <span className="w-8 sm:w-12 text-right font-mono text-text-muted text-[11px] shrink-0">
                   {row.count}
                 </span>
               </div>
@@ -102,8 +102,8 @@ export function AdminFeedbackView({
 
       {/* Reviews Grid Header + Refresh */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between gap-4">
-          <h2 className="font-serif text-2xl text-text-primary">
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+          <h2 className="font-serif text-xl sm:text-2xl text-text-primary">
             Submitted Builder Reviews
           </h2>
 

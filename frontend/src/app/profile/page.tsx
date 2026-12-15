@@ -57,18 +57,18 @@ export default function ProfilePage() {
   if (loading && !profile) {
     return (
       <div
-        className="max-w-[1050px] mx-auto px-6 py-16 space-y-8"
+        className="max-w-[1050px] mx-auto px-4 sm:px-6 py-8 sm:py-16 space-y-6 sm:space-y-8"
         role="status"
         aria-label="Loading builder profile"
       >
-        <div className="bg-bg-surface border border-border-subtle p-8 rounded-sm animate-pulse flex flex-col lg:flex-row items-center gap-6">
+        <div className="bg-bg-surface border border-border-subtle p-5 sm:p-8 rounded-sm animate-pulse flex flex-col lg:flex-row items-center gap-6">
           <div className="w-20 h-20 rounded-full bg-bg-elevated shrink-0" />
           <div className="flex-1 w-full space-y-3">
             <div className="h-3 w-36 bg-bg-elevated rounded-sm" />
-            <div className="h-7 w-48 bg-bg-elevated rounded-sm" />
-            <div className="h-3 w-72 bg-bg-elevated rounded-sm" />
+            <div className="h-7 w-44 sm:w-48 bg-bg-elevated rounded-sm" />
+            <div className="h-3 w-48 sm:w-72 bg-bg-elevated rounded-sm" />
           </div>
-          <div className="grid grid-cols-3 gap-3 w-full lg:w-72">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3 w-full lg:w-72">
             {[1, 2, 3].map((tile) => (
               <div key={tile} className="h-16 bg-bg-elevated rounded-sm" />
             ))}
@@ -82,8 +82,8 @@ export default function ProfilePage() {
 
   if (errorMessage && !profile) {
     return (
-      <div className="max-w-[1050px] mx-auto px-6 py-16">
-        <div className="bg-bg-surface border border-border-subtle rounded-sm p-8 text-center space-y-4">
+      <div className="max-w-[1050px] mx-auto px-4 sm:px-6 py-10 sm:py-16">
+        <div className="bg-bg-surface border border-border-subtle rounded-sm p-6 sm:p-8 text-center space-y-4">
           <p className="font-serif text-xl text-text-primary">Unable to Load Profile</p>
           <p className="text-sm text-text-secondary max-w-md mx-auto">{errorMessage}</p>
           <button
@@ -104,7 +104,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="max-w-[1050px] mx-auto px-6 py-16 space-y-8">
+    <div className="max-w-[1050px] mx-auto px-4 sm:px-6 py-8 sm:py-16 space-y-6 sm:space-y-8">
       <BuilderDossierCard user={profile.user} stats={profile.stats} />
       <StreakHeatmap streaks={profile.streaks} heatmap={profile.heatmap} />
       <ProjectsScorecardGrid stats={profile.stats} projects={profile.projects} />

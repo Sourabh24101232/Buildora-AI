@@ -34,8 +34,8 @@ function SignInForm() {
 /** Clerk Sign-In page supporting Username/Password, Google OAuth, GitHub OAuth, and Forgot Password. */
 export default function SignInPage() {
   return (
-    <section className="min-h-[calc(100vh-5rem)] flex items-center justify-center px-6 py-12 bg-bg-primary">
-      <div className="w-full max-w-md flex flex-col items-center">
+    <section className="min-h-[calc(100vh-4rem)] sm:min-h-[calc(100vh-5rem)] flex items-center justify-center px-4 sm:px-6 py-8 sm:py-12 bg-bg-primary">
+      <div className="w-full max-w-md flex flex-col items-center [&>*]:max-w-full">
         <Suspense
           fallback={
             <div className="w-full max-w-sm h-96 rounded-sm border border-border-subtle bg-bg-surface animate-pulse" />

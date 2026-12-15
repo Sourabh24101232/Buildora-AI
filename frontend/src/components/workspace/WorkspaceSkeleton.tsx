@@ -7,28 +7,28 @@
 export function WorkspaceSkeleton() {
   return (
     <div
-      className="max-w-[1200px] mx-auto px-6 py-12 space-y-6"
+      className="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6"
       role="status"
       aria-label="Loading Buildora curriculum workspace"
     >
       {/* Header Card Skeleton */}
-      <div className="bg-bg-surface border border-border-subtle rounded-sm p-8 animate-pulse flex flex-col md:flex-row justify-between items-center gap-8">
+      <div className="bg-bg-surface border border-border-subtle rounded-sm p-5 sm:p-8 animate-pulse flex flex-col md:flex-row justify-between items-center gap-6 sm:gap-8">
         <div className="flex-1 w-full space-y-3">
-          <div className="h-3 w-44 bg-bg-elevated rounded-sm" />
-          <div className="h-8 w-56 bg-bg-elevated rounded-sm" />
-          <div className="h-4 w-72 bg-bg-elevated rounded-sm" />
+          <div className="h-3 w-40 sm:w-44 bg-bg-elevated rounded-sm" />
+          <div className="h-8 w-44 sm:w-56 bg-bg-elevated rounded-sm" />
+          <div className="h-4 w-56 sm:w-72 bg-bg-elevated rounded-sm" />
           <div className="h-3 w-full max-w-xl bg-bg-elevated rounded-sm" />
         </div>
         <div className="w-32 h-32 rounded-full bg-bg-elevated border-4 border-border-subtle shrink-0" />
       </div>
 
       {/* Continue Where You Left Off Banner Skeleton */}
-      <div className="bg-bg-surface border border-border-gold rounded-sm px-6 py-4 animate-pulse flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
+      <div className="bg-bg-surface border border-border-gold rounded-sm px-4 sm:px-6 py-4 animate-pulse flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5 min-w-0">
           <div className="w-9 h-9 rounded-sm bg-bg-elevated shrink-0" />
-          <div className="space-y-2">
-            <div className="h-2.5 w-36 bg-bg-elevated rounded-sm" />
-            <div className="h-3.5 w-64 bg-bg-elevated rounded-sm" />
+          <div className="space-y-2 min-w-0">
+            <div className="h-2.5 w-32 sm:w-36 bg-bg-elevated rounded-sm" />
+            <div className="h-3.5 w-44 sm:w-64 bg-bg-elevated rounded-sm" />
           </div>
         </div>
         <div className="h-8 w-28 bg-bg-elevated rounded-sm shrink-0" />

@@ -110,7 +110,7 @@ export function StudentPreviewModal({ step, onClose }: StudentPreviewModalProps)
           <div className="space-y-5">
             {/* 3 Implementation Variant Cards matching ProjectStepCard */}
             <div className="space-y-2.5">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[11px] uppercase tracking-wider text-text-secondary font-medium">
                   Select Implementation Variant
                 </span>

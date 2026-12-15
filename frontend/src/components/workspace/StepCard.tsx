@@ -64,12 +64,12 @@ export function StepCard({
         type="button"
         onClick={() => onToggleStep(step.id)}
         aria-expanded={isExpanded}
-        className={`w-full flex flex-col sm:flex-row sm:items-center justify-between p-5 gap-3 border-t-4 ${
+        className={`w-full flex items-start sm:items-center justify-between p-4 sm:p-5 gap-3 border-t-4 ${
           step.isProject ? 'border-t-accent-gold' : 'border-t-text-muted'
         } hover:bg-bg-elevated/50 transition-colors text-left cursor-pointer`}
       >
-        <div className="flex items-center gap-3 flex-wrap min-w-0">
-          <span className="font-serif text-lg text-text-primary font-medium">
+        <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap min-w-0">
+          <span className="font-serif text-base sm:text-lg text-text-primary font-medium">
             {step.title}
           </span>
 
@@ -90,7 +90,7 @@ export function StepCard({
           )}
         </div>
 
-        <div className="flex items-center gap-4 self-end sm:self-center shrink-0">
+        <div className="flex items-center gap-2.5 sm:gap-4 shrink-0 pt-0.5 sm:pt-0">
           <span className="text-xs font-mono text-text-muted">
             {step.completed} / {step.total}
           </span>

@@ -37,9 +37,9 @@ export function ChapterAccordion({
         type="button"
         onClick={() => onToggleChapter(chapter.id)}
         aria-expanded={isExpanded}
-        className="w-full flex items-center justify-between gap-4 p-4 hover:bg-bg-elevated/60 transition-colors text-left cursor-pointer"
+        className="w-full flex items-center justify-between gap-3 sm:gap-4 p-3.5 sm:p-4 hover:bg-bg-elevated/60 transition-colors text-left cursor-pointer"
       >
-        <span className="text-sm font-medium text-text-primary">{chapter.title}</span>
+        <span className="text-sm font-medium text-text-primary min-w-0">{chapter.title}</span>
 
         <div className="flex items-center gap-3 shrink-0">
           <span className="text-xs font-mono text-text-muted">

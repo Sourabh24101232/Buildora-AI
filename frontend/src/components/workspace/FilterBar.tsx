@@ -77,8 +77,8 @@ export function FilterBar({
       </div>
 
       {/* Search, Filter Pills & Single Expand Toggle Button */}
-      <div className="bg-bg-surface border border-border-subtle p-4 mb-6 rounded-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-colors duration-300">
-        <div className="relative flex-1 max-w-md">
+      <div className="bg-bg-surface border border-border-subtle p-3.5 sm:p-4 mb-6 rounded-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 sm:gap-4 transition-colors duration-300">
+        <div className="relative flex-1 w-full lg:max-w-md min-w-0">
           <Search
             className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"

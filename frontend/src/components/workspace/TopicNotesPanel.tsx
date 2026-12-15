@@ -21,14 +21,14 @@ export function FormattedNoteText({ text }: { text: string }) {
   const parts = cleaned.split(/(`[^`]+`)/g);
 
   return (
-    <span className="whitespace-pre-wrap">
+    <span className="whitespace-pre-wrap break-words">
       {parts.map((part, index) => {
         if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
           const codeToken = stripHtmlAngleBrackets(part.slice(1, -1));
           return (
             <code
               key={index}
-              className="px-1.5 py-0.5 mx-0.5 rounded font-mono text-[12px] bg-bg-surface border border-border-subtle text-accent-gold"
+              className="px-1.5 py-0.5 mx-0.5 rounded font-mono text-[12px] bg-bg-surface border border-border-subtle text-accent-gold break-all sm:break-words"
             >
               {codeToken}
             </code>
@@ -183,7 +183,7 @@ export function TopicNotesPanel({
   }
 
   return (
-    <div className="p-5 bg-bg-elevated border-t border-border-gold space-y-4">
+    <div className="p-3.5 sm:p-5 bg-bg-elevated border-t border-border-gold space-y-4">
       {/* Top Action Row: Top-Left Edit/Reset (Personal Mode) & Top-Right Platform|Personal Switch */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">

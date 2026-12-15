@@ -1,6 +1,26 @@
 import env from '../config/env.js';
 import { AppError } from '../middleware/errorHandler.js';
 
+const WARMUP_COOLDOWN_MS = 60_000;
+let lastWarmupAt = 0;
+
+/**
+ * Fires a non-blocking health probe to wake the AI microservice if it is sleeping.
+ * Rate-limited in-memory to at most once per minute.
+ */
+export function warmUpAiService() {
+  const now = Date.now();
+  if (now - lastWarmupAt < WARMUP_COOLDOWN_MS) {
+    return;
+  }
+  lastWarmupAt = now;
+
+  fetch(`${env.aiServiceUrl}/health`, {
+    method: 'GET',
+    signal: AbortSignal.timeout(60_000),
+  }).catch(() => {});
+}
+
 async function postToAiService(endpoint, payload, timeoutMs) {
   const url = `${env.aiServiceUrl}${endpoint}`;
   let response;
@@ -50,7 +70,7 @@ export async function requestTopicMentor({ topicTitle, platformNotes, prompt }) 
       platform_notes: platformNotes || '',
       prompt,
     },
-    30_000
+    60_000
   );
 
   return {
@@ -72,6 +92,6 @@ export async function requestProjectAudit({ stepTitle, variantTitle, difficulty,
       repo_url: repoUrl,
       specs,
     },
-    60_000
+    90_000
   );
 }

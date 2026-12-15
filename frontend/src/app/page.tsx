@@ -37,9 +37,11 @@ async function loadHomePageData(): Promise<{
   settings: SiteSettingsResponse | null;
   telemetry: TelemetrySnapshot | null;
 }> {
+  // Bound SSR wait so sleeping free-tier backends fall back cleanly without blocking initial render.
+  const signal = AbortSignal.timeout(4000);
   const [settingsResult, telemetryResult] = await Promise.allSettled([
-    telemetryApi.getSiteSettings(),
-    telemetryApi.getTelemetry(),
+    telemetryApi.getSiteSettings(signal),
+    telemetryApi.getTelemetry(signal),
   ]);
 
   return {

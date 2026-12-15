@@ -1,8 +1,32 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Toaster } from 'react-hot-toast';
+import { getApiBaseUrl } from '@/lib/apiClient';
 import { ThemeProvider, useTheme } from './ThemeProvider';
+
+const WARMUP_SESSION_KEY = 'buildora_backend_warmed';
+
+function BackendWarmupProbe() {
+  useEffect(() => {
+    try {
+      if (window.sessionStorage.getItem(WARMUP_SESSION_KEY) === '1') {
+        return;
+      }
+      window.sessionStorage.setItem(WARMUP_SESSION_KEY, '1');
+    } catch {
+      // Ignore storage access errors in restricted browsing contexts.
+    }
+
+    fetch(`${getApiBaseUrl()}/api/health?warmup=1`, {
+      method: 'GET',
+      mode: 'cors',
+      cache: 'no-store',
+    }).catch(() => {});
+  }, []);
+
+  return null;
+}
 
 function ThemedToaster() {
   const { isDarkMode } = useTheme();
@@ -42,6 +66,7 @@ function ThemedToaster() {
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider>
+      <BackendWarmupProbe />
       {children}
       <ThemedToaster />
     </ThemeProvider>

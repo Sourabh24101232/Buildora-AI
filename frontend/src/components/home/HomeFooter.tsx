@@ -27,7 +27,7 @@ export function HomeFooter({ initialTelemetry }: HomeFooterProps) {
             <Code className="w-3 h-3" />
           </div>
           <span className="font-serif tracking-widest text-text-primary uppercase">
-            Buildora
+            Buildora AI
           </span>
         </div>
 
@@ -71,7 +71,7 @@ export function HomeFooter({ initialTelemetry }: HomeFooterProps) {
         </div>
 
         {/* Right Copyright */}
-        <span>© 2026 Buildora. Structured Code Engineering.</span>
+        <span>© 2026 Buildora AI. Structured Code Engineering.</span>
       </div>
     </footer>
   );

@@ -75,7 +75,7 @@ export function AdminShell({
             </div>
             <div className="flex flex-col min-w-0">
               <span className="font-serif text-lg sm:text-2xl tracking-[0.12em] sm:tracking-[0.18em] uppercase text-text-primary font-semibold leading-none truncate">
-                Buildora
+                Buildora AI
               </span>
               <span className="text-[8px] sm:text-[9px] tracking-[0.16em] sm:tracking-[0.28em] uppercase text-accent-gold mt-1 font-medium truncate">
                 ARCHITECTING CODE MASTERY

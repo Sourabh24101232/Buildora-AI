@@ -31,25 +31,25 @@ const metadataUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
 export const metadata: Metadata = {
   metadataBase: new URL(metadataUrl),
   title: {
-    default: 'Buildora | Full-Stack Engineering Curriculum & Code Audits',
-    template: '%s | Buildora',
+    default: 'Buildora AI | Full-Stack Engineering Curriculum & Code Audits',
+    template: '%s | Buildora AI',
   },
   description:
     'Milestone-driven web engineering workspace with 35 structured steps, official-docs notes, contextual technical mentorship, and automated GitHub repository audits.',
-  applicationName: 'Buildora',
+  applicationName: 'Buildora AI',
   icons: {
     icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
   },
   openGraph: {
     type: 'website',
-    siteName: 'Buildora',
-    title: 'Buildora | Full-Stack Engineering Curriculum & Code Audits',
+    siteName: 'Buildora AI',
+    title: 'Buildora AI | Full-Stack Engineering Curriculum & Code Audits',
     description:
       'Milestone-driven web engineering workspace with structured lessons, specification checklists, and automated GitHub repository audits.',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Buildora | Full-Stack Engineering Curriculum & Code Audits',
+    title: 'Buildora AI | Full-Stack Engineering Curriculum & Code Audits',
     description:
       'Learn full-stack engineering by building milestone projects graded directly against your public GitHub repositories.',
   },

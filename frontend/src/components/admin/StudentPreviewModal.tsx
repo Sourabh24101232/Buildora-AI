@@ -10,6 +10,7 @@ import {
   GitBranch,
   X,
 } from 'lucide-react';
+import { MarkdownNoteRenderer } from '@/components/workspace/MarkdownNoteRenderer';
 import { FormattedNoteText } from '@/components/workspace/TopicNotesPanel';
 import type { AdminCurriculumStep, Difficulty } from '@/types/buildora';
 
@@ -31,6 +32,7 @@ const PREVIEW_DIFFICULTY_STYLES: Record<Difficulty, string> = {
  */
 export function StudentPreviewModal({ step, onClose }: StudentPreviewModalProps) {
   const [selectedChoiceId, setSelectedChoiceId] = useState<string | null>(null);
+  const [expandedTopicId, setExpandedTopicId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!step) return;
@@ -39,6 +41,7 @@ export function StudentPreviewModal({ step, onClose }: StudentPreviewModalProps)
     } else {
       setSelectedChoiceId(null);
     }
+    setExpandedTopicId(null);
   }, [step]);
 
   useEffect(() => {
@@ -238,36 +241,58 @@ export function StudentPreviewModal({ step, onClose }: StudentPreviewModalProps)
                     </div>
                   ) : (
                     <div className="divide-y divide-border-subtle/50">
-                      {chapter.topics.map((topic) => (
-                        <div
-                          key={topic.id}
-                          className="px-4 py-3 flex items-center justify-between gap-3 hover:bg-bg-surface/40 transition-colors"
-                        >
-                          <div className="flex items-center gap-3 min-w-0">
-                            <Circle className="w-4 h-4 text-text-muted shrink-0" />
-                            <span className="text-xs sm:text-sm text-text-primary truncate">
-                              {topic.title}
-                            </span>
-                          </div>
-
-                          <div className="flex items-center gap-2 shrink-0">
-                            {topic.platformNotes.trim() && (
-                              <span
-                                title="Official Platform Notes attached"
-                                className="text-[10px] font-mono text-accent-gold hidden sm:inline-flex items-center gap-1"
-                              >
-                                <FileCode2 className="w-3 h-3" />
-                                <span>Notes</span>
-                              </span>
-                            )}
-                            <span
-                              className={`text-[10px] uppercase tracking-wider px-2 py-0.5 rounded font-semibold ${PREVIEW_DIFFICULTY_STYLES[topic.difficulty]}`}
+                      {chapter.topics.map((topic) => {
+                        const isTopicOpen = expandedTopicId === topic.id;
+                        return (
+                          <div key={topic.id}>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setExpandedTopicId((prev) =>
+                                  prev === topic.id ? null : topic.id
+                                )
+                              }
+                              className="w-full text-left px-4 py-3 flex items-center justify-between gap-3 hover:bg-bg-surface/40 transition-colors cursor-pointer"
                             >
-                              {topic.difficulty}
-                            </span>
+                              <div className="flex items-center gap-3 min-w-0">
+                                <Circle className="w-4 h-4 text-text-muted shrink-0" />
+                                <span className="text-xs sm:text-sm text-text-primary truncate">
+                                  {topic.title}
+                                </span>
+                              </div>
+
+                              <div className="flex items-center gap-2 shrink-0">
+                                {topic.platformNotes.trim() && (
+                                  <span
+                                    title="Official Platform Notes attached"
+                                    className="text-[10px] font-mono text-accent-gold hidden sm:inline-flex items-center gap-1"
+                                  >
+                                    <FileCode2 className="w-3 h-3" />
+                                    <span>{isTopicOpen ? 'Hide' : 'Notes'}</span>
+                                  </span>
+                                )}
+                                <span
+                                  className={`text-[10px] uppercase tracking-wider px-2 py-0.5 rounded font-semibold ${PREVIEW_DIFFICULTY_STYLES[topic.difficulty]}`}
+                                >
+                                  {topic.difficulty}
+                                </span>
+                              </div>
+                            </button>
+
+                            {isTopicOpen && topic.platformNotes.trim() && (
+                              <div className="px-4 py-4 bg-bg-surface/80 border-t border-border-gold/60">
+                                {topic.contentFormat === 'markdown' ? (
+                                  <MarkdownNoteRenderer markdown={topic.platformNotes} />
+                                ) : (
+                                  <div className="text-xs sm:text-sm text-text-secondary leading-relaxed">
+                                    <FormattedNoteText text={topic.platformNotes} />
+                                  </div>
+                                )}
+                              </div>
+                            )}
                           </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                 </div>

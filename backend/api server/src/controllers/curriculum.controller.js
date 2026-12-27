@@ -112,9 +112,9 @@ export async function getCurriculum(req, res) {
        FROM curriculum_chapters
        ORDER BY order_index ASC, id ASC`
     ),
-    // Deliberately exclude platform_notes so topic notes remain lazy-loaded per topic
+    // Deliberately exclude platform_notes/ai_summary so topic notes remain lazy-loaded per topic
     query(
-      `SELECT id, chapter_id, title, difficulty, order_index
+      `SELECT id, chapter_id, title, difficulty, content_format, order_index
        FROM curriculum_topics
        ORDER BY order_index ASC, id ASC`
     ),
@@ -232,6 +232,7 @@ export async function getCurriculum(req, res) {
           id: tRow.id,
           title: tRow.title,
           difficulty: tRow.difficulty,
+          contentFormat: tRow.content_format || 'plain',
           orderIndex: tRow.order_index,
           done,
           starred,

@@ -118,3 +118,20 @@
 *::-webkit-scrollbar-thumb:hover {
   background-color: var(--accent-gold);
 }
+
+/* Native modal <dialog> scroll containment for Full Reader Drawer */
+dialog.buildora-reader-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.buildora-reader-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.buildora-reader-dialog::backdrop {
+  background-color: rgba(10, 10, 11, 0.78);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}

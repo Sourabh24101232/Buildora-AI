@@ -17,6 +17,8 @@ import { adminApi } from '@/lib/apiClient';
 import type {
   AdminCurriculumStep,
   Difficulty,
+  NoteContentFormat,
+  NoteSourceStatus,
   WorkspaceHeaderSetting,
 } from '@/types/buildora';
 
@@ -405,11 +407,16 @@ export function AdminCurriculumEditor({
     }
   };
 
-  const handleTopicNotesDraftChange = (
+  const handleTopicDraftPatch = (
     stepId: string,
     chapterId: string,
     topicId: string,
-    nextNotes: string
+    patch: Partial<{
+      platformNotes: string;
+      contentFormat: NoteContentFormat;
+      aiSummary: string;
+      sourceStatus: NoteSourceStatus;
+    }>
   ) => {
     onStepsChange(
       steps.map((step) =>
@@ -421,7 +428,7 @@ export function AdminCurriculumEditor({
                   ? {
                       ...ch,
                       topics: ch.topics.map((t) =>
-                        t.id === topicId ? { ...t, platformNotes: nextNotes } : t
+                        t.id === topicId ? { ...t, ...patch } : t
                       ),
                     }
                   : ch
@@ -435,13 +442,27 @@ export function AdminCurriculumEditor({
 
   const handleSaveTopicNotes = async (
     stepId: string,
-    topicId: string,
-    platformNotes: string
+    topic: {
+      id: string;
+      platformNotes: string;
+      contentFormat?: NoteContentFormat;
+      aiSummary?: string;
+      sourceStatus?: NoteSourceStatus;
+    }
   ) => {
     if (savingNoteTopicId) return;
-    setSavingNoteTopicId(topicId);
+    setSavingNoteTopicId(topic.id);
     try {
-      await adminApi.updateTopic(topicId, { platformNotes }, { getToken });
+      await adminApi.updateTopic(
+        topic.id,
+        {
+          platformNotes: topic.platformNotes,
+          contentFormat: topic.contentFormat ?? 'plain',
+          aiSummary: topic.aiSummary ?? '',
+          sourceStatus: topic.sourceStatus ?? 'draft',
+        },
+        { getToken }
+      );
       onClearStepDirty(stepId);
       setActiveNoteTopicId(null);
       toast.success('Official Platform Notes synced to PostgreSQL.');
@@ -892,19 +913,27 @@ export function AdminCurriculumEditor({
                           )
                         }
                         onPlatformNotesChange={(nextNotes) =>
-                          handleTopicNotesDraftChange(
-                            step.id,
-                            chapterId,
-                            topic.id,
-                            nextNotes
-                          )
+                          handleTopicDraftPatch(step.id, chapterId, topic.id, {
+                            platformNotes: nextNotes,
+                          })
+                        }
+                        onContentFormatChange={(nextFormat) =>
+                          handleTopicDraftPatch(step.id, chapterId, topic.id, {
+                            contentFormat: nextFormat,
+                          })
+                        }
+                        onAiSummaryChange={(nextSummary) =>
+                          handleTopicDraftPatch(step.id, chapterId, topic.id, {
+                            aiSummary: nextSummary,
+                          })
+                        }
+                        onSourceStatusChange={(nextStatus) =>
+                          handleTopicDraftPatch(step.id, chapterId, topic.id, {
+                            sourceStatus: nextStatus,
+                          })
                         }
                         onSavePlatformNotes={() =>
-                          void handleSaveTopicNotes(
-                            step.id,
-                            topic.id,
-                            topic.platformNotes
-                          )
+                          void handleSaveTopicNotes(step.id, topic)
                         }
                         onRequestDelete={() =>
                           setDeleteTarget({

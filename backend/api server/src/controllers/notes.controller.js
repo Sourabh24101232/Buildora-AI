@@ -1,7 +1,7 @@
 import { query } from '../db/pool.js';
 import { AppError } from '../middleware/errorHandler.js';
 
-const MAX_PERSONAL_NOTE_LENGTH = 20000;
+const MAX_PERSONAL_NOTE_LENGTH = 50000;
 
 async function findTopicOrThrow(topicId) {
   const cleanId = typeof topicId === 'string' ? topicId.trim() : '';
@@ -10,7 +10,7 @@ async function findTopicOrThrow(topicId) {
   }
 
   const { rows } = await query(
-    `SELECT id, title, platform_notes
+    `SELECT id, title, platform_notes, content_format, last_verified_at
      FROM curriculum_topics
      WHERE id = $1`,
     [cleanId]
@@ -54,6 +54,8 @@ export async function getTopicNotes(req, res) {
     topicId: topic.id,
     title: topic.title,
     platformNotes: topic.platform_notes,
+    contentFormat: topic.content_format || 'plain',
+    lastVerifiedAt: topic.last_verified_at || null,
     personalNotes,
     isCustomized,
     updatedAt,
@@ -97,6 +99,8 @@ export async function updateTopicPersonalNotes(req, res) {
     topicId: topic.id,
     title: topic.title,
     platformNotes: topic.platform_notes,
+    contentFormat: topic.content_format || 'plain',
+    lastVerifiedAt: topic.last_verified_at || null,
     personalNotes: saved.content,
     isCustomized: saved.content !== topic.platform_notes,
     updatedAt: saved.updated_at,
@@ -120,6 +124,8 @@ export async function resetTopicPersonalNotes(req, res) {
     topicId: topic.id,
     title: topic.title,
     platformNotes: topic.platform_notes,
+    contentFormat: topic.content_format || 'plain',
+    lastVerifiedAt: topic.last_verified_at || null,
     personalNotes: topic.platform_notes,
     isCustomized: false,
     updatedAt: null,

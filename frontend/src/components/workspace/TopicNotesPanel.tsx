@@ -2,9 +2,10 @@
 
 import { Fragment, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useAuth } from '@clerk/nextjs';
-import { Edit3, RefreshCw, RotateCcw, Save } from 'lucide-react';
+import { ArrowLeft, BookOpenText, Edit3, RefreshCw, RotateCcw, Save } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { AskBuildoraDrawer } from '@/components/workspace/AskBuildoraDrawer';
+import { MarkdownNoteRenderer } from '@/components/workspace/MarkdownNoteRenderer';
 import { notesApi } from '@/lib/apiClient';
 import type { TopicNotesResponse } from '@/types/buildora';
 
@@ -43,17 +44,26 @@ export function FormattedNoteText({ text }: { text: string }) {
 interface TopicNotesPanelProps {
   topicId: string;
   cachedNotes?: TopicNotesResponse;
+  backTargetTitle?: string | null;
+  onGoBack?: () => void;
+  onNavigateTopic?: (targetTopicId: string, fromTopicId: string) => void;
+  onOpenReader?: (notes: TopicNotesResponse) => void;
   onNotesUpdated: (topicId: string, notes: TopicNotesResponse) => void;
   renderAiSection?: (notes: TopicNotesResponse) => ReactNode;
 }
 
 /**
  * Single-view lazy-loaded topic notes panel switching cleanly between Platform Notes
- * and Personal Notes with Edit, Save (PUT), and Reset (DELETE) persistence.
+ * and Personal Notes with Markdown rendering, internal topic links, Full Reader Drawer,
+ * and Edit/Save/Reset persistence.
  */
 export function TopicNotesPanel({
   topicId,
   cachedNotes,
+  backTargetTitle,
+  onGoBack,
+  onNavigateTopic,
+  onOpenReader,
   onNotesUpdated,
   renderAiSection,
 }: TopicNotesPanelProps) {
@@ -184,9 +194,32 @@ export function TopicNotesPanel({
 
   return (
     <div className="p-3.5 sm:p-5 bg-bg-elevated border-t border-border-gold space-y-4">
-      {/* Top Action Row: Top-Left Edit/Reset (Personal Mode) & Top-Right Platform|Personal Switch */}
+      {/* Top Action Row: Full Reader / Back / Edit/Reset & Top-Right Platform|Personal Switch */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {viewMode === 'platform' && onOpenReader && (
+            <button
+              type="button"
+              onClick={() => onOpenReader(notes)}
+              title="Open Full Reader Drawer with Table of Contents"
+              className="px-2.5 py-1.5 rounded-sm bg-accent-gold-tint border border-border-gold text-accent-gold hover:bg-accent-gold hover:text-[#0A0A0B] transition-all inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-semibold cursor-pointer"
+            >
+              <BookOpenText className="w-3.5 h-3.5" />
+              <span>Full Reader</span>
+            </button>
+          )}
+
+          {backTargetTitle && onGoBack && (
+            <button
+              type="button"
+              onClick={onGoBack}
+              className="px-2.5 py-1.5 rounded-sm border border-border-subtle bg-bg-surface text-text-secondary hover:text-accent-gold hover:border-border-gold transition-all inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider cursor-pointer"
+            >
+              <ArrowLeft className="w-3 h-3" />
+              <span className="max-w-[200px] truncate">Back: {backTargetTitle}</span>
+            </button>
+          )}
+
           {viewMode === 'personal' && !isEditing && (
             <>
               <button
@@ -261,18 +294,28 @@ export function TopicNotesPanel({
 
       {/* Single-View Notes Body */}
       {viewMode === 'platform' ? (
-        <div className="text-[14.5px] leading-[1.7] text-text-secondary p-1">
-          <FormattedNoteText text={notes.platformNotes} />
-        </div>
+        notes.contentFormat === 'markdown' ? (
+          <div className="p-1">
+            <MarkdownNoteRenderer
+              markdown={notes.platformNotes}
+              idPrefix={`inline-${notes.topicId}-`}
+              onNavigateTopic={(targetId) => onNavigateTopic?.(targetId, notes.topicId)}
+            />
+          </div>
+        ) : (
+          <div className="text-[14.5px] leading-[1.7] text-text-secondary p-1">
+            <FormattedNoteText text={notes.platformNotes} />
+          </div>
+        )
       ) : isEditing ? (
         <div className="space-y-2.5">
           <textarea
-            rows={5}
+            rows={8}
             autoFocus
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             aria-label={`Personal notes editor for ${notes.title}`}
-            className="w-full bg-bg-surface border border-border-gold p-3 text-[14px] text-text-primary focus:outline-none rounded-sm leading-relaxed"
+            className="w-full bg-bg-surface border border-border-gold p-3 text-[14px] text-text-primary focus:outline-none rounded-sm leading-relaxed font-mono"
           />
           <div className="flex justify-end gap-2">
             <button
@@ -296,6 +339,14 @@ export function TopicNotesPanel({
               Cancel
             </button>
           </div>
+        </div>
+      ) : notes.contentFormat === 'markdown' ? (
+        <div className="p-1">
+          <MarkdownNoteRenderer
+            markdown={notes.personalNotes}
+            idPrefix={`personal-${notes.topicId}-`}
+            onNavigateTopic={(targetId) => onNavigateTopic?.(targetId, notes.topicId)}
+          />
         </div>
       ) : (
         <div className="text-[14.5px] leading-[1.7] text-text-secondary p-1">

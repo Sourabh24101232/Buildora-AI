@@ -8,6 +8,8 @@ import {
 import { getFeedback } from './feedback.controller.js';
 
 const ALLOWED_DIFFICULTIES = new Set(['Beginner', 'Intermediate', 'Advanced']);
+const ALLOWED_CONTENT_FORMATS = new Set(['plain', 'markdown']);
+const ALLOWED_SOURCE_STATUSES = new Set(['draft', 'verified', 'gfg_aligned', 'no_gfg']);
 const ALLOWED_SETTING_KEYS = new Set([
   'home_hero',
   'home_metrics',
@@ -83,7 +85,7 @@ export async function getAdminCurriculum(_req, res) {
        ORDER BY order_index ASC, id ASC`
     ),
     query(
-      `SELECT id, chapter_id, title, difficulty, platform_notes, order_index
+      `SELECT id, chapter_id, title, difficulty, platform_notes, content_format, ai_summary, source_status, last_verified_at, order_index
        FROM curriculum_topics
        ORDER BY order_index ASC, id ASC`
     ),
@@ -139,6 +141,10 @@ export async function getAdminCurriculum(_req, res) {
         title: t.title,
         difficulty: t.difficulty,
         platformNotes: t.platform_notes || '',
+        contentFormat: t.content_format || 'plain',
+        aiSummary: t.ai_summary || '',
+        sourceStatus: t.source_status || 'draft',
+        lastVerifiedAt: t.last_verified_at || null,
         orderIndex: t.order_index,
       })),
     }));
@@ -486,7 +492,9 @@ export async function createTopic(req, res) {
 export async function updateTopic(req, res) {
   const topicId = requireNonEmptyString(req.params.topicId, 'topicId', 120);
   const existing = await query(
-    `SELECT id, title, difficulty, platform_notes FROM curriculum_topics WHERE id = $1`,
+    `SELECT id, title, difficulty, platform_notes, content_format, ai_summary, source_status, last_verified_at
+     FROM curriculum_topics
+     WHERE id = $1`,
     [topicId]
   );
 
@@ -521,15 +529,58 @@ export async function updateTopic(req, res) {
           })()
       : curr.platform_notes;
 
+  let contentFormat = curr.content_format || 'plain';
+  if (req.body?.contentFormat !== undefined) {
+    if (!ALLOWED_CONTENT_FORMATS.has(req.body.contentFormat)) {
+      throw new AppError(400, 'VALIDATION_ERROR', 'contentFormat must be plain or markdown.');
+    }
+    contentFormat = req.body.contentFormat;
+  }
+
+  const aiSummary =
+    req.body?.aiSummary !== undefined
+      ? typeof req.body.aiSummary === 'string'
+        ? req.body.aiSummary
+        : (() => {
+            throw new AppError(400, 'VALIDATION_ERROR', 'aiSummary must be a string.');
+          })()
+      : curr.ai_summary || '';
+
+  let sourceStatus = curr.source_status || 'draft';
+  if (req.body?.sourceStatus !== undefined) {
+    if (!ALLOWED_SOURCE_STATUSES.has(req.body.sourceStatus)) {
+      throw new AppError(
+        400,
+        'VALIDATION_ERROR',
+        'sourceStatus must be draft, verified, gfg_aligned, or no_gfg.'
+      );
+    }
+    sourceStatus = req.body.sourceStatus;
+  }
+
+  const shouldStampVerified =
+    req.body?.sourceStatus !== undefined &&
+    (sourceStatus === 'verified' || sourceStatus === 'gfg_aligned') &&
+    sourceStatus !== curr.source_status;
+
   const { rows } = await query(
     `UPDATE curriculum_topics
-     SET title = $1, difficulty = $2, platform_notes = $3, updated_at = NOW()
-     WHERE id = $4
-     RETURNING id, chapter_id, title, difficulty, platform_notes, order_index`,
-    [title, difficulty, platformNotes, topicId]
+     SET title = $1,
+         difficulty = $2,
+         platform_notes = $3,
+         content_format = $4,
+         ai_summary = $5,
+         source_status = $6,
+         last_verified_at = CASE WHEN $7 THEN NOW() ELSE last_verified_at END,
+         updated_at = NOW()
+     WHERE id = $8
+     RETURNING id, chapter_id, title, difficulty, platform_notes, content_format, ai_summary, source_status, last_verified_at, order_index`,
+    [title, difficulty, platformNotes, contentFormat, aiSummary, sourceStatus, shouldStampVerified, topicId]
   );
 
-  if (req.body?.platformNotes !== undefined && platformNotes !== curr.platform_notes) {
+  const notesChanged = req.body?.platformNotes !== undefined && platformNotes !== curr.platform_notes;
+  const summaryChanged = req.body?.aiSummary !== undefined && aiSummary !== (curr.ai_summary || '');
+  if (notesChanged || summaryChanged) {
     await query(`DELETE FROM ai_qa_cache WHERE topic_id = $1`, [topicId]);
   }
 
@@ -541,6 +592,10 @@ export async function updateTopic(req, res) {
       title: saved.title,
       difficulty: saved.difficulty,
       platformNotes: saved.platform_notes,
+      contentFormat: saved.content_format || 'plain',
+      aiSummary: saved.ai_summary || '',
+      sourceStatus: saved.source_status || 'draft',
+      lastVerifiedAt: saved.last_verified_at || null,
       orderIndex: saved.order_index,
     },
   });

@@ -14,6 +14,8 @@ import type {
   HallOfCraftsmanshipResponse,
   HeartbeatResponse,
   MediaUploadSignatureResponse,
+  NoteContentFormat,
+  NoteSourceStatus,
   ProfileSummaryResponse,
   ProjectAuditResult,
   ProjectStateResponse,
@@ -427,7 +429,14 @@ export const adminApi = {
 
   updateTopic(
     topicId: string,
-    payload: { title?: string; difficulty?: Difficulty; platformNotes?: string },
+    payload: {
+      title?: string;
+      difficulty?: Difficulty;
+      platformNotes?: string;
+      contentFormat?: NoteContentFormat;
+      aiSummary?: string;
+      sourceStatus?: NoteSourceStatus;
+    },
     options: { getToken?: TokenGetter; token?: string | null }
   ) {
     return apiRequest<{ topic: AdminCurriculumTopic }>(

@@ -40,7 +40,7 @@ export async function askBuildoraAi(req, res) {
   }
 
   const topicRes = await query(
-    `SELECT id, title, platform_notes
+    `SELECT id, title, platform_notes, ai_summary
      FROM curriculum_topics
      WHERE id = $1`,
     [topicId]
@@ -51,7 +51,9 @@ export async function askBuildoraAi(req, res) {
   }
 
   const topic = topicRes.rows[0];
-  const promptHash = computePromptHash(prompt, topic.platform_notes);
+  const aiContext =
+    (topic.ai_summary || '').trim() || (topic.platform_notes || '').slice(0, 3500);
+  const promptHash = computePromptHash(prompt, aiContext);
 
   const cacheRes = await query(
     `SELECT response_text, model_name, created_at
@@ -74,7 +76,7 @@ export async function askBuildoraAi(req, res) {
 
   const aiResult = await requestTopicMentor({
     topicTitle: topic.title,
-    platformNotes: topic.platform_notes,
+    platformNotes: aiContext,
     prompt,
   });
 

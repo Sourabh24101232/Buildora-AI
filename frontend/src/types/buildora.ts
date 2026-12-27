@@ -1,5 +1,9 @@
 export type Difficulty = 'Beginner' | 'Intermediate' | 'Advanced';
 
+export type NoteContentFormat = 'plain' | 'markdown';
+
+export type NoteSourceStatus = 'draft' | 'verified' | 'gfg_aligned' | 'no_gfg';
+
 export type FeedbackCategory = 'General' | 'Bug' | 'Curriculum' | 'Feature Request';
 
 export type AuditCategoryName =
@@ -125,6 +129,7 @@ export interface CurriculumTopicMeta {
   id: string;
   title: string;
   difficulty: Difficulty;
+  contentFormat?: NoteContentFormat;
   orderIndex: number;
   done: boolean;
   starred: boolean;
@@ -230,6 +235,8 @@ export interface TopicNotesResponse {
   topicId: string;
   title: string;
   platformNotes: string;
+  contentFormat?: NoteContentFormat;
+  lastVerifiedAt?: string | null;
   personalNotes: string;
   isCustomized: boolean;
   updatedAt: string | null;
@@ -426,6 +433,10 @@ export interface AdminCurriculumTopic {
   title: string;
   difficulty: Difficulty;
   platformNotes: string;
+  contentFormat?: NoteContentFormat;
+  aiSummary?: string;
+  sourceStatus?: NoteSourceStatus;
+  lastVerifiedAt?: string | null;
   orderIndex: number;
 }
 

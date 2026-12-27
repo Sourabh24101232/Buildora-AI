@@ -1,0 +1,237 @@
+{
+  "stepId": "step-1",
+  "title": "Step 1: Web & Browser Basics",
+  "notesPolicy": "Original Buildora Markdown notes aligned strictly to official GeeksforGeeks Web Technology, Computer Networks, Browser Rendering, Security, Node.js/npm, and DevTools concepts. No external GFG hyperlinks in UI; related concepts link internally via topic://.",
+  "topics": [
+    {
+      "id": "t-1-1",
+      "chapterId": "c-1-1",
+      "title": "Clients, Servers, IP Addresses & DNS Resolution",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-1-1.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Client-server architecture, IPv4 vs IPv6, public/private/loopback IPs, hierarchical DNS lookup (Browser/OS/Router cache -> Recursive Resolver -> Root -> TLD -> Authoritative), iterative vs recursive queries, DNS record types (A, AAAA, CNAME, MX, TXT, NS), and TTL."
+    },
+    {
+      "id": "t-1-21",
+      "chapterId": "c-1-1",
+      "title": "OSI Model & TCP/IP Stack (Layers Mapped to Web Protocols)",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-1-21.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "7-layer OSI model vs 4-layer TCP/IP stack, PDUs (Data, Segment, Packet, Frame, Bits), encapsulation/decapsulation, and mapping web protocols (HTTP, TLS, DNS, TCP, UDP, IP, Ethernet) to their exact layers."
+    },
+    {
+      "id": "t-1-2",
+      "chapterId": "c-1-1",
+      "title": "TCP 3-Way Handshake, Packets & UDP Overview",
+      "difficulty": "Beginner",
+      "orderIndex": 3,
+      "file": "t-1-2.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "TCP vs UDP trade-offs, 3-way handshake (SYN, SYN-ACK, ACK), sequence/acknowledgment numbers, 4-way teardown (FIN/ACK), flow control vs congestion control, retransmission, and real-world use cases."
+    },
+    {
+      "id": "t-1-3",
+      "chapterId": "c-1-1",
+      "title": "HTTPS, TLS 1.3 Encryption & Digital Certificates",
+      "difficulty": "Intermediate",
+      "orderIndex": 4,
+      "file": "t-1-3.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "How HTTPS wraps HTTP inside TLS for confidentiality, integrity, and authentication; symmetric vs asymmetric encryption; X.509 certificates and CA chain of trust; TLS 1.2 (2-RTT) vs TLS 1.3 (1-RTT/0-RTT); HSTS and mixed content."
+    },
+    {
+      "id": "t-1-4",
+      "chapterId": "c-1-1",
+      "title": "URL Anatomy, Query Strings, Fragments & Percent-Encoding",
+      "difficulty": "Beginner",
+      "orderIndex": 5,
+      "file": "t-1-4.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "URI vs URL vs URN, full URL anatomy (scheme, authority, host, port, path, query, fragment), common ports (80, 443, 22, 5432), client-only fragments, percent-encoding, and encodeURI vs encodeURIComponent."
+    },
+    {
+      "id": "t-1-5",
+      "chapterId": "c-1-2",
+      "title": "HTTP Request-Response Cycle: HTTP/1.1 vs HTTP/2 vs HTTP/3 (QUIC)",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-1-5.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Stateless HTTP request/response message format, keep-alive connections, application-layer vs transport-layer head-of-line blocking, HTTP/2 binary framing, multiplexing, HPACK, server push deprecation, and HTTP/3 over QUIC/UDP."
+    },
+    {
+      "id": "t-1-6",
+      "chapterId": "c-1-2",
+      "title": "HTTP Methods, Safety & Idempotency (GET, POST, PUT, PATCH, DELETE)",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-1-6.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Safe vs idempotent vs cacheable HTTP methods, GET vs POST, PUT vs PATCH, HEAD/OPTIONS/TRACE/CONNECT, and practical REST CRUD semantics."
+    },
+    {
+      "id": "t-1-7",
+      "chapterId": "c-1-2",
+      "title": "HTTP Status Codes & Redirect Semantics (2xx, 3xx, 4xx, 5xx)",
+      "difficulty": "Beginner",
+      "orderIndex": 3,
+      "file": "t-1-7.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "1xx–5xx status code families, critical codes (200, 201, 204, 301, 302, 304, 307, 308, 400, 401, 403, 404, 409, 422, 429, 500, 502, 503, 504), 401 vs 403, 301 vs 302 vs 307 vs 308, and 502 vs 503 vs 504."
+    },
+    {
+      "id": "t-1-8",
+      "chapterId": "c-1-2",
+      "title": "HTTP Headers, Content Negotiation (`Content-Type`) & Cache-Control",
+      "difficulty": "Intermediate",
+      "orderIndex": 4,
+      "file": "t-1-8.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Request, response, and representation headers, Content-Type/Accept negotiation, gzip/brotli compression, Cache-Control directives (public, private, no-cache, no-store, max-age, s-maxage, immutable), ETag/If-None-Match 304 validation, and Vary."
+    },
+    {
+      "id": "t-1-9",
+      "chapterId": "c-1-3",
+      "title": "HTML Parsing to DOM & CSS Parsing to CSSOM",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-1-9.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Browser core components and multi-process architecture, bytes -> characters -> tokens -> nodes -> DOM pipeline, CSSOM construction, why CSS is render-blocking, FOUC, and the preload scanner."
+    },
+    {
+      "id": "t-1-10",
+      "chapterId": "c-1-3",
+      "title": "Combining DOM + CSSOM into the Render Tree",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-1-10.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "How DOM + CSSOM merge into the Render Tree with visible nodes only, excluded elements (head, script, meta, display: none), display: none vs visibility: hidden vs opacity: 0, and pseudo-elements."
+    },
+    {
+      "id": "t-1-11",
+      "chapterId": "c-1-3",
+      "title": "Layout (Reflow), Paint & GPU Compositing Pipeline",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-1-11.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Layout (reflow), paint (rasterization), and GPU compositing stages, cost comparison, triggers for reflow vs repaint, layout thrashing fixes, 60fps 16.6ms frame budget, and animating transform/opacity safely."
+    },
+    {
+      "id": "t-1-12",
+      "chapterId": "c-1-3",
+      "title": "Critical Rendering Path & Script Loading (`defer`, `async`, `type=\"module\"`)",
+      "difficulty": "Intermediate",
+      "orderIndex": 4,
+      "file": "t-1-12.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Optimizing the Critical Rendering Path, parser-blocking scripts vs defer vs async vs type=module execution timelines, DOMContentLoaded vs load events, and resource hints (dns-prefetch, preconnect, preload, prefetch)."
+    },
+    {
+      "id": "t-1-13",
+      "chapterId": "c-1-4",
+      "title": "How Frontend, Backend & Databases Connect End-to-End",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-1-13.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Multi-tier web application architecture separating client/frontend, backend API/business logic, and database persistence, request lifecycle trace, REST/JSON contract boundaries, and server-side validation rules."
+    },
+    {
+      "id": "t-1-22",
+      "chapterId": "c-1-4",
+      "title": "Web Server, Application Server, Reverse Proxy, Load Balancer & CDN",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-1-22.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Web server vs application server, forward proxy vs reverse proxy, load balancing algorithms (round robin, least connections, IP hash), health checks, and CDN edge caching for static/global traffic."
+    },
+    {
+      "id": "t-1-14",
+      "chapterId": "c-1-4",
+      "title": "Rendering Models: CSR vs SSR vs SSG vs Streaming RSC",
+      "difficulty": "Beginner",
+      "orderIndex": 3,
+      "file": "t-1-14.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "SPA vs MPA, Client-Side Rendering (CSR), Server-Side Rendering (SSR), Static Site Generation (SSG), ISR, hydration mechanics, and TTFB/FCP/SEO trade-offs comparison table."
+    },
+    {
+      "id": "t-1-15",
+      "chapterId": "c-1-4",
+      "title": "Same-Origin Policy (SOP) & Cross-Origin Resource Sharing (CORS)",
+      "difficulty": "Beginner",
+      "orderIndex": 4,
+      "file": "t-1-15.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Origin definition (scheme, host, port), Same-Origin Policy protections, CORS simple requests vs OPTIONS preflight requests, key Access-Control-* headers, credentials wildcard restriction, and why curl/Postman bypass CORS."
+    },
+    {
+      "id": "t-1-16",
+      "chapterId": "c-1-4",
+      "title": "Browser Sandbox, Origins & Client-Side Storage Overview",
+      "difficulty": "Beginner",
+      "orderIndex": 5,
+      "file": "t-1-16.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Browser process sandboxing and origin isolation, Cookies vs localStorage vs sessionStorage vs IndexedDB comparison matrix, HttpOnly/Secure/SameSite cookie flags, and XSS/CSRF storage risks."
+    },
+    {
+      "id": "t-1-23",
+      "chapterId": "c-1-4",
+      "title": "What Happens When You Type a URL in the Browser? (End-to-End Flow)",
+      "difficulty": "Intermediate",
+      "orderIndex": 6,
+      "file": "t-1-23.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Complete SDE-1 interview walkthrough tracing every stage from typing a URL to pixels on screen: URL parsing, HSTS/cache check, DNS lookup, TCP 3-way handshake, TLS handshake, HTTP request, load balancer/server processing, HTTP response, DOM/CSSOM/Render Tree/Layout/Paint/Composite, and JS execution."
+    },
+    {
+      "id": "t-1-17",
+      "chapterId": "c-1-5",
+      "title": "Command Line Interface (CLI), Shells & Process Ports Mastery",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-1-17.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Terminal vs shell, PATH resolution, everyday file/search/process commands (bash/zsh & PowerShell), pipes and redirection, environment variables, TCP ports, and diagnosing EADDRINUSE."
+    },
+    {
+      "id": "t-1-18",
+      "chapterId": "c-1-5",
+      "title": "Node.js Runtime, npm / pnpm Workspaces, SemVer & Lockfiles",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-1-18.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Node.js V8/libuv runtime overview, package.json anatomy, dependencies vs devDependencies vs peerDependencies, package-lock.json integrity, SemVer MAJOR.MINOR.PATCH with caret (^) and tilde (~), npm install vs npm ci, and npx."
+    },
+    {
+      "id": "t-1-19",
+      "chapterId": "c-1-6",
+      "title": "Chrome DevTools Deep Debugging (Elements, Console, Network, Lighthouse)",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-1-19.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Elements DOM/box model debugging, Console logging & stack traces, Sources breakpoints, Network waterfall timing (DNS/TCP/TLS/TTFB/Download), throttling, Application storage panel, Lighthouse Core Web Vitals (LCP, INP, CLS), and node --inspect."
+    },
+    {
+      "id": "t-1-20",
+      "chapterId": "c-1-6",
+      "title": "Bundlers (Vite/Turbopack), Transpilers, ESLint & Prettier Workflow",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-1-20.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Why bundlers exist, native ESM vs bundled production assets, Vite dev server (esbuild) vs Rollup production build, transpilation (Babel/SWC), minification, tree-shaking, code splitting, source maps, and ESLint vs Prettier."
+    }
+  ]
+}

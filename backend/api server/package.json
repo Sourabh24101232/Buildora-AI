@@ -11,7 +11,8 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "db:init": "node src/db/migrate.js",
-    "db:schema": "node src/db/migrate.js --schema-only"
+    "db:schema": "node src/db/migrate.js --schema-only",
+    "db:sync-notes": "node src/db/syncStepNotes.js"
   },
   "dependencies": {
     "@clerk/express": "^2.1.109",

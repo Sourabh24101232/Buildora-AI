@@ -53,10 +53,24 @@ CREATE TABLE IF NOT EXISTS curriculum_topics (
   title TEXT NOT NULL,
   difficulty TEXT NOT NULL DEFAULT 'Beginner' CHECK (difficulty IN ('Beginner', 'Intermediate', 'Advanced')),
   platform_notes TEXT NOT NULL DEFAULT '',
+  content_format TEXT NOT NULL DEFAULT 'plain' CHECK (content_format IN ('plain', 'markdown')),
+  ai_summary TEXT NOT NULL DEFAULT '',
+  source_status TEXT NOT NULL DEFAULT 'draft' CHECK (source_status IN ('draft', 'verified', 'gfg_aligned', 'no_gfg')),
+  last_verified_at TIMESTAMPTZ,
   order_index INTEGER NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Idempotent column migrations for existing databases
+ALTER TABLE curriculum_topics
+  ADD COLUMN IF NOT EXISTS content_format TEXT NOT NULL DEFAULT 'plain';
+ALTER TABLE curriculum_topics
+  ADD COLUMN IF NOT EXISTS ai_summary TEXT NOT NULL DEFAULT '';
+ALTER TABLE curriculum_topics
+  ADD COLUMN IF NOT EXISTS source_status TEXT NOT NULL DEFAULT 'draft';
+ALTER TABLE curriculum_topics
+  ADD COLUMN IF NOT EXISTS last_verified_at TIMESTAMPTZ;
 
 CREATE INDEX IF NOT EXISTS idx_curriculum_topics_chapter_order
   ON curriculum_topics (chapter_id, order_index);

@@ -1,0 +1,97 @@
+{
+  "stepId": "step-14",
+  "title": "Step 14: React Performance, Patterns & Frontend Testing",
+  "notesPolicy": "Original Buildora Markdown notes aligned strictly to official GeeksforGeeks React, Performance, Design Patterns, and Frontend Testing concepts. Related concepts link internally via topic://.",
+  "topics": [
+    {
+      "id": "t-14-1",
+      "chapterId": "c-14-1",
+      "title": "React DevTools Profiler & Diagnosing Wasted Re-Renders",
+      "difficulty": "Intermediate",
+      "orderIndex": 1,
+      "file": "t-14-1.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "React DevTools Profiler views (Flamegraph, Ranked Chart, Why did this render?, Highlight Updates), production build benchmarking, structural fixes (moving state down, children composition), programmatic <Profiler>, and root causes of wasted re-renders."
+    },
+    {
+      "id": "t-14-2",
+      "chapterId": "c-14-1",
+      "title": "`React.memo`, `useMemo` & `useCallback` (When to Use vs Avoid)",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-14-2.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Side-by-side comparison of React.memo, useMemo, and useCallback, shallow Object.is checks, working TSX TaskBoard example combining all three, memoization anti-patterns (inline props, trivial primitives, stale closures), and React Compiler context."
+    },
+    {
+      "id": "t-14-3",
+      "chapterId": "c-14-1",
+      "title": "Code Splitting (`React.lazy`, `Suspense`) & List Virtualization",
+      "difficulty": "Advanced",
+      "orderIndex": 3,
+      "file": "t-14-3.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Route-level and widget-level code splitting via React.lazy + Suspense + ErrorBoundary, named export remapping, comparing code splitting vs virtualization vs pagination, and GPU-translated list virtualization with @tanstack/react-virtual."
+    },
+    {
+      "id": "t-14-4",
+      "chapterId": "c-14-2",
+      "title": "Compound Components & Extracting Clean Custom Hooks",
+      "difficulty": "Intermediate",
+      "orderIndex": 1,
+      "file": "t-14-4.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Avoiding prop soup via compound components with guarded React Context, practical typed Tabs example, extracting reusable custom hooks (useDebouncedValue), hook API design checklist, and cleanup rules."
+    },
+    {
+      "id": "t-14-5",
+      "chapterId": "c-14-2",
+      "title": "Feature-Based Folder Architecture for Scalable React Apps",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-14-5.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Type-based vs feature-based architecture comparison, production src/layout (app, components/ui, lib, features), strict one-way dependency rules, TypeScript path aliases, co-located tests, and barrel file pitfalls."
+    },
+    {
+      "id": "t-14-6",
+      "chapterId": "c-14-2",
+      "title": "Modals, Drawers, Portals (`createPortal`) & Focus Accessibility",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-14-6.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Escaping overflow/z-index traps with createPortal, synthetic event bubbling through React tree, modal accessibility checklist (ARIA dialog semantics, focus trap, Escape dismiss, focus restoration, scroll lock), TSX Modal example, and native <dialog>."
+    },
+    {
+      "id": "t-14-7",
+      "chapterId": "c-14-3",
+      "title": "Testing Pyramid (Unit, Integration & E2E)",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-14-7.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Testing Pyramid layers (Unit, Integration/Component, E2E) trade-offs in speed/cost/confidence, Testing Trophy ROI for React apps, what to test vs avoid, and Arrange-Act-Assert structure."
+    },
+    {
+      "id": "t-14-8",
+      "chapterId": "c-14-3",
+      "title": "Unit & Component Tests with Vitest/Jest + React Testing Library",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-14-8.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Vitest + jsdom + RTL + jest-dom setup, query priority (getByRole, getByLabelText, queryBy*, findBy*), realistic user interactions with userEvent.setup(), LoginForm test example, and Vitest vs Jest comparison."
+    },
+    {
+      "id": "t-14-9",
+      "chapterId": "c-14-3",
+      "title": "Mocking APIs (`MSW`) & E2E Smoke Testing with Playwright",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-14-9.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Network-level API mocking with MSW v2 vs manual fetch spies, setupServer lifecycle (listen/resetHandlers/close), per-test 500 error overrides, Playwright E2E smoke test example, and anti-flakiness web-first assertions."
+    }
+  ]
+}

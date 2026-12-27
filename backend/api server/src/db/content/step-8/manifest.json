@@ -1,0 +1,227 @@
+{
+  "stepId": "step-8",
+  "title": "Step 8: Advanced JavaScript, DOM & Async Programming",
+  "notesPolicy": "Original Buildora Markdown notes aligned strictly to official GeeksforGeeks Advanced JavaScript, DOM, Event Loop, Async Programming, Web APIs, and Performance concepts. Related concepts link internally via topic://.",
+  "topics": [
+    {
+      "id": "t-8-1",
+      "chapterId": "c-8-1",
+      "title": "`this` Binding Rules (Default, Implicit, Explicit, `new` & Arrow Functions)",
+      "difficulty": "Intermediate",
+      "orderIndex": 1,
+      "file": "t-8-1.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Call-site determination of this across the 5 binding rules and precedence order (new > explicit > implicit > default, plus lexical arrow functions), strict vs non-strict defaults, detached method implicit loss, and DOM listener receiver semantics."
+    },
+    {
+      "id": "t-8-2",
+      "chapterId": "c-8-1",
+      "title": "Explicit Binding with `call()`, `apply()` & `bind()`",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-8-2.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Comparing call(), apply(), and bind() invocation timing, argument passing, partial application, method borrowing, chained bind() immutability, primitive boxing, and Symbol-based custom call/apply implementations."
+    },
+    {
+      "id": "t-8-3",
+      "chapterId": "c-8-1",
+      "title": "Prototypes, Prototype Chain & Prototypal Inheritance",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-8-3.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Internal [[Prototype]] delegation chain, prototype vs __proto__ vs Object.getPrototypeOf(), constructor inheritance with Object.create(), how the new operator works, property shadowing, and prototype pollution prevention."
+    },
+    {
+      "id": "t-8-4",
+      "chapterId": "c-8-1",
+      "title": "ES6 Classes, Constructors, Getters/Setters, Static & Private Fields (`#`)",
+      "difficulty": "Intermediate",
+      "orderIndex": 4,
+      "file": "t-8-4.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "ES6 class mechanics over prototypes, TDZ hoisting, automatic strict mode, getters/setters, static members, engine-enforced #private fields vs naming conventions, and extends/super() initialization order."
+    },
+    {
+      "id": "t-8-5",
+      "chapterId": "c-8-2",
+      "title": "Selecting & Traversing DOM Nodes (`querySelector`, `querySelectorAll`)",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-8-5.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "DOM selection APIs comparing live HTMLCollection vs static NodeList, element-only traversal properties vs raw node properties, closest(), matches(), contains(), and converting NodeList snapshots to Arrays."
+    },
+    {
+      "id": "t-8-6",
+      "chapterId": "c-8-2",
+      "title": "`textContent` vs `innerText` vs `innerHTML` (and XSS Safety)",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-8-6.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Differences between textContent, innerText, and innerHTML across HTML parsing, CSS awareness, forced layout reflow cost, inline event handler XSS risks, insertAdjacentHTML(), and safe DOM construction patterns."
+    },
+    {
+      "id": "t-8-7",
+      "chapterId": "c-8-2",
+      "title": "Attributes, `classList`, Creating/Removing Nodes & `DocumentFragment`",
+      "difficulty": "Beginner",
+      "orderIndex": 3,
+      "file": "t-8-7.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "HTML attributes vs live DOM properties vs dataset, classList manipulation, modern DOM insertion/removal methods (append, prepend, replaceWith, remove, replaceChildren), boolean attribute pitfalls, and DocumentFragment batching."
+    },
+    {
+      "id": "t-8-8",
+      "chapterId": "c-8-2",
+      "title": "Event Listeners, Bubbling vs Capturing, `stopPropagation` & `preventDefault`",
+      "difficulty": "Intermediate",
+      "orderIndex": 4,
+      "file": "t-8-8.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Three-phase DOM event flow (capturing, target, bubbling), event.target vs event.currentTarget, stopPropagation() vs stopImmediatePropagation() vs preventDefault(), addEventListener options (capture, once, passive), and non-bubbling events."
+    },
+    {
+      "id": "t-8-9",
+      "chapterId": "c-8-2",
+      "title": "Event Delegation Pattern for Dynamic Lists",
+      "difficulty": "Intermediate",
+      "orderIndex": 5,
+      "file": "t-8-9.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Scaling event handling to O(1) listeners using bubbling delegation, robust closest() + container.contains() checks for nested icons/spans, dynamic list support, non-bubbling caveats, and React root delegation connection."
+    },
+    {
+      "id": "t-8-10",
+      "chapterId": "c-8-3",
+      "title": "Sync vs Async Execution & Single-Threaded Concurrency Model",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-8-10.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Single-threaded call stack run-to-completion semantics, host runtime offloading (Web APIs / libuv), concurrency vs parallelism, busy-wait blocking demonstrations, and offloading CPU-bound work to Web Workers."
+    },
+    {
+      "id": "t-8-11",
+      "chapterId": "c-8-3",
+      "title": "Call Stack, Web APIs, Microtask Queue vs Macrotask Queue",
+      "difficulty": "Advanced",
+      "orderIndex": 2,
+      "file": "t-8-11.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Full event loop turn cycle, Microtask Queue priority draining vs one-per-tick Macrotask Queue, starvation risk, runnable output-order trace involving Promise chains and queueMicrotask, and Node.js nextTick/setImmediate notes."
+    },
+    {
+      "id": "t-8-12",
+      "chapterId": "c-8-3",
+      "title": "Callbacks, Callback Hell & Inversion of Control",
+      "difficulty": "Beginner",
+      "orderIndex": 3,
+      "file": "t-8-12.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Synchronous vs asynchronous callbacks, error-first callback pyramids, Inversion of Control trust hazards (multiple calls, silent hangs, Zalgo bug), how Promises fix both issues, and building a promisify() helper."
+    },
+    {
+      "id": "t-8-13",
+      "chapterId": "c-8-3",
+      "title": "Promises Lifecycle, Chaining & Error Propagation",
+      "difficulty": "Intermediate",
+      "orderIndex": 4,
+      "file": "t-8-13.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Immutable pending/fulfilled/rejected state machine, synchronous executor timing, flat .then()/.catch()/.finally() chaining rules, value pass-through, recovery vs rethrowing, and common unreturned Promise pitfalls."
+    },
+    {
+      "id": "t-8-14",
+      "chapterId": "c-8-3",
+      "title": "Promise Combinators (`Promise.all`, `allSettled`, `race`, `any`)",
+      "difficulty": "Intermediate",
+      "orderIndex": 5,
+      "file": "t-8-14.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Comparison of Promise.all, allSettled, race, and any fulfillment/rejection semantics, AggregateError, empty iterable edge cases, runnable comparison example, timeout wrapper pattern, and non-cancelling fail-fast behavior."
+    },
+    {
+      "id": "t-8-15",
+      "chapterId": "c-8-3",
+      "title": "`async`/`await` & `try`/`catch`/`finally` Patterns",
+      "difficulty": "Intermediate",
+      "orderIndex": 6,
+      "file": "t-8-15.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "How async/await maps onto Promises and microtasks, avoiding sequential waterfalls with Promise.all, forEach(async) trap, try/catch/finally patterns, and return vs return await inside try blocks."
+    },
+    {
+      "id": "t-8-16",
+      "chapterId": "c-8-4",
+      "title": "`fetch()` API, Headers, JSON Bodies & `AbortController`",
+      "difficulty": "Intermediate",
+      "orderIndex": 1,
+      "file": "t-8-16.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "fetch() HTTP lifecycle showing why 4xx/5xx do not reject, response.ok checks, POST JSON bodies/headers/credentials, one-time body stream reads, AbortController cancellation & timeouts, and stale search race-condition guards."
+    },
+    {
+      "id": "t-8-17",
+      "chapterId": "c-8-4",
+      "title": "Error Types, Custom Errors & Global Rejection Handling",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-8-17.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Built-in Error subclasses (SyntaxError, ReferenceError, TypeError, RangeError, URIError, AggregateError), custom operational Error classes with ES2022 { cause } chaining, global error/unhandledrejection listeners, and sync try/catch boundaries."
+    },
+    {
+      "id": "t-8-18",
+      "chapterId": "c-8-4",
+      "title": "ES Modules (`import`/`export`, Named vs Default & Dynamic `import()`)",
+      "difficulty": "Beginner",
+      "orderIndex": 3,
+      "file": "t-8-18.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Named vs default exports, static live read-only bindings, ESM vs CommonJS comparison (strict mode, top-level await, tree-shaking), dynamic import() for lazy code splitting, module singletons, and browser CORS rules."
+    },
+    {
+      "id": "t-8-19",
+      "chapterId": "c-8-4",
+      "title": "Currying, Composition & Classic Interview Polyfills (`map`, `bind`, `Promise.all`)",
+      "difficulty": "Advanced",
+      "orderIndex": 4,
+      "file": "t-8-19.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "General curry() implementation, compose vs pipe helpers, and spec-aware interview polyfills for Array.prototype.myMap (sparse arrays), Function.prototype.myBind (new precedence), and Promise.myAll (index order preservation)."
+    },
+    {
+      "id": "t-8-20",
+      "chapterId": "c-8-5",
+      "title": "`localStorage`, `sessionStorage`, Cookies & `IntersectionObserver`",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-8-20.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Comparison of localStorage, sessionStorage, and Cookies (capacity, lifetime, scope, HTTP attachment, HttpOnly security), safe JSON storage helpers, cross-tab storage events, and IntersectionObserver lazy loading with unobserve() cleanup."
+    },
+    {
+      "id": "t-8-21",
+      "chapterId": "c-8-5",
+      "title": "`setTimeout`, `setInterval` & `requestAnimationFrame`",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-8-21.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Comparing macrotask timers with vsync-aligned requestAnimationFrame, avoiding overlapping async polls with recursive setTimeout, delta-time GPU-friendly animations, var vs let timer loop closures, and minimum-delay clamping."
+    },
+    {
+      "id": "t-8-22",
+      "chapterId": "c-8-5",
+      "title": "Memory Leaks & Garbage Collection Basics",
+      "difficulty": "Advanced",
+      "orderIndex": 3,
+      "file": "t-8-22.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Generational mark-and-sweep reachability GC and circular reference handling, top 5 JS memory leaks (timers, listeners, detached DOM, globals/caches, retained closures), AbortController/WeakMap cleanup patterns, and DevTools Heap Snapshot workflow."
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "stepId": "step-12",
+  "title": "Step 12: React Routing, Forms, Data Fetching & State Management",
+  "notesPolicy": "Original Buildora Markdown notes aligned strictly to official GeeksforGeeks React Routing, Forms, API Integration, Server State, and Global State Management concepts. Related concepts link internally via topic://.",
+  "topics": [
+    {
+      "id": "t-12-1",
+      "chapterId": "c-12-1",
+      "title": "Routes, `Link`, `NavLink`, `Outlet` & Nested Layouts",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-12-1.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Client-side routing with React Router (createBrowserRouter, RouterProvider, Routes/Route), nested layouts with Outlet and index routes, Link vs NavLink (isActive/end) vs native anchor vs useNavigate, and preserving shared layout state across transitions."
+    },
+    {
+      "id": "t-12-2",
+      "chapterId": "c-12-1",
+      "title": "Dynamic Params (`useParams`), Query Strings (`useSearchParams`) & Navigation",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-12-2.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "URL as single source of truth using useParams for resource IDs, useSearchParams for filters/pagination/sort, useLocation state, useNavigate push vs replace history semantics, safe param cloning/parsing, and avoiding duplicated useState."
+    },
+    {
+      "id": "t-12-3",
+      "chapterId": "c-12-1",
+      "title": "Protected Routes, Route Guards & 404 Fallback Pages",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-12-3.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Auth and role-based route guard wrappers using Outlet and Navigate replace, loading-state handling to avoid login flicker, post-login redirect state sanitization, wildcard 404 fallback routes, SPA server rewrites, and backend authorization reminder."
+    },
+    {
+      "id": "t-12-4",
+      "chapterId": "c-12-2",
+      "title": "Multi-Field Controlled Forms & Submission States",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-12-4.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Consolidated multi-field controlled form state, generic change handler supporting checkboxes, idle/submitting/success/error lifecycle state machine, preventing double submissions, preserving user input on failure, and blur vs keystroke validation."
+    },
+    {
+      "id": "t-12-5",
+      "chapterId": "c-12-2",
+      "title": "`react-hook-form` + Schema Validation (`Zod` / `Yup`)",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-12-5.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Uncontrolled ref-based form performance with react-hook-form, Zod schema validation via zodResolver, inferred TypeScript types, cross-field .refine() rules, coercion, mapping server errors via setError, and Zod vs Yup comparison."
+    },
+    {
+      "id": "t-12-6",
+      "chapterId": "c-12-2",
+      "title": "Accessible Inline Validation & Error Announcements",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-12-6.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Semantic label pairings with useId, aria-invalid and aria-describedby wiring, aria-live='polite' vs role='alert' announcements, focus management on invalid submit, error summaries, and avoiding color-only or placeholder-only validation cues."
+    },
+    {
+      "id": "t-12-7",
+      "chapterId": "c-12-3",
+      "title": "Fetching with `fetch`/`axios`, Interceptors & Request Cancellation",
+      "difficulty": "Intermediate",
+      "orderIndex": 1,
+      "file": "t-12-7.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Native fetch vs axios trade-offs, handling non-2xx responses (res.ok vs AxiosError), reusable axios instances with auth request and 401 response interceptors, and AbortController cleanup to eliminate stale search race conditions."
+    },
+    {
+      "id": "t-12-8",
+      "chapterId": "c-12-3",
+      "title": "Loading, Error, Empty & Optimistic UI States",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-12-8.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Modeling loading, error, empty, and success states with TypeScript discriminated unions, skeleton placeholders vs spinners, optimistic updates with immediate UI feedback and rollback on server error, and optimistic vs pessimistic criteria."
+    },
+    {
+      "id": "t-12-9",
+      "chapterId": "c-12-3",
+      "title": "Server-State Caching with TanStack Query (`useQuery`, `useMutation`, Invalidation)",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-12-9.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Managing async server state with TanStack Query: query keys and deduplication, staleTime vs gcTime lifecycle, AbortSignal forwarding, mutations with useMutation, cache invalidation via invalidateQueries, and optimistic mutation hooks."
+    },
+    {
+      "id": "t-12-10",
+      "chapterId": "c-12-4",
+      "title": "Prop Drilling vs Context API (`createContext`, `useContext` & Re-Render Pitfalls)",
+      "difficulty": "Intermediate",
+      "orderIndex": 1,
+      "file": "t-12-10.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Comparing prop drilling, component composition, and Context API; safe typed custom hooks with undefined guards; splitting state and dispatch contexts; memoizing Provider values; and avoiding monolithic God Context re-renders."
+    },
+    {
+      "id": "t-12-11",
+      "chapterId": "c-12-4",
+      "title": "Redux Toolkit (Store, Slices, Reducers, Async Thunks & Selectors)",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-12-11.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Unidirectional RTK data flow with configureStore, createSlice powered by Immer immutable drafts, createAsyncThunk lifecycle extraReducers, typed useAppDispatch/useAppSelector hooks, memoized createSelector, and serializability rules."
+    },
+    {
+      "id": "t-12-12",
+      "chapterId": "c-12-4",
+      "title": "Zustand Overview & Choosing Local vs Server vs Global State",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-12-12.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Provider-free typed Zustand stores with persist middleware and fine-grained selectors (plus useShallow), comparison matrix of Context vs Zustand vs Redux Toolkit, and framework for assigning local, URL, server, config, and shared client state."
+    }
+  ]
+}

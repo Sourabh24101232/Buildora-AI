@@ -1,0 +1,117 @@
+{
+  "stepId": "step-18",
+  "title": "Step 18: Express.js & RESTful API Design",
+  "notesPolicy": "Original Buildora Markdown notes aligned strictly to official GeeksforGeeks Express.js, Middleware, REST API Design, Validation, and API Documentation concepts. Related concepts link internally via topic://.",
+  "topics": [
+    {
+      "id": "t-18-1",
+      "chapterId": "c-18-1",
+      "title": "Express Setup & Layered Architecture (Routes -> Controllers -> Services)",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-18-1.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Layered Express architecture (Routes -> Controllers -> Services -> Repositories), separating app.js from server.js for Supertest testability, thin controllers, pure services without req/res, and Express 4 vs 5 async note."
+    },
+    {
+      "id": "t-18-2",
+      "chapterId": "c-18-1",
+      "title": "Route Handlers, Params, Query Strings & Modular `express.Router()`",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-18-2.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "req.params vs req.query vs req.body vs req.headers, modular express.Router() with mergeParams: true, static-before-dynamic route ordering, Express 5 wildcard syntax, app.use vs app.all, and query pollution traps."
+    },
+    {
+      "id": "t-18-3",
+      "chapterId": "c-18-1",
+      "title": "Request/Response Helpers & Accurate HTTP Status Codes",
+      "difficulty": "Beginner",
+      "orderIndex": 3,
+      "file": "t-18-3.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Express res/req helpers (status, json, send, sendStatus, redirect, download, cookie), CRUD-to-status mapping (200, 201+Location, 204, 400, 401, 403, 404, 409, 422, 429), returning early to avoid ERR_HTTP_HEADERS_SENT."
+    },
+    {
+      "id": "t-18-4",
+      "chapterId": "c-18-2",
+      "title": "Middleware Lifecycle (`req`, `res`, `next`) & Execution Order",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-18-4.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Middleware pipeline diagram, the 5 Express middleware categories, execution order, next() vs next('route') vs next(err), res.on('finish') timing, and common lifecycle ordering bugs."
+    },
+    {
+      "id": "t-18-5",
+      "chapterId": "c-18-2",
+      "title": "Built-In (`express.json`, `urlencoded`, `static`) & Security (`cors`, `helmet`, `morgan`)",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-18-5.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Baseline security/parser ordering, express.json/urlencoded/static/raw limits, helmet headers, strict CORS allowlists with credentials, morgan logging hygiene, and raw-body ordering for webhook HMAC checks."
+    },
+    {
+      "id": "t-18-6",
+      "chapterId": "c-18-2",
+      "title": "Custom Middleware (Request IDs, Logging, Validation & Rate Limiting)",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-18-6.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Correlation X-Request-Id with process.hrtime.bigint() timing, validation middleware factories, fixed-window rate limiter with .unref() cleanup and Retry-After 429 headers, trust proxy, and Redis scaling notes."
+    },
+    {
+      "id": "t-18-7",
+      "chapterId": "c-18-2",
+      "title": "Centralized 4-Arg Error Middleware & Async Error Propagation",
+      "difficulty": "Intermediate",
+      "orderIndex": 4,
+      "file": "t-18-7.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Operational AppError hierarchy, Express 4 asyncHandler vs Express 5 automatic rejection forwarding, 4-arg errorHandler.length requirement, DB/JSON error mapping (23505, 11000, 23503), headersSent guard, and safe prod responses."
+    },
+    {
+      "id": "t-18-8",
+      "chapterId": "c-18-3",
+      "title": "Resource Naming, CRUD Semantics, Filtering, Sorting & Pagination (Offset vs Cursor)",
+      "difficulty": "Intermediate",
+      "orderIndex": 1,
+      "file": "t-18-8.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "RESTful plural noun URLs, shallow nesting, allowlisted filtering/sorting with limit caps, offset vs cursor/keyset pagination trade-offs, limit+1 hasMore pattern, and unique tie-breaker columns."
+    },
+    {
+      "id": "t-18-9",
+      "chapterId": "c-18-3",
+      "title": "Runtime Payload Validation with Zod / Joi",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-18-9.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Compile-time vs runtime validation, Zod vs Joi comparison, validating body/query/params with z.coerce, Express 5 req.query read-only getter note (req.validated), safeParse error formatting, and mass-assignment defense."
+    },
+    {
+      "id": "t-18-10",
+      "chapterId": "c-18-3",
+      "title": "Consistent Error/Response Envelopes & API Versioning (`/api/v1`)",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-18-10.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Standard data/meta and error (code, message, details, requestId) envelopes, RFC 9457 note, URI vs header vs query API versioning, additive vs breaking changes, and Deprecation/Sunset/Link headers."
+    },
+    {
+      "id": "t-18-11",
+      "chapterId": "c-18-3",
+      "title": "API Testing with Postman / Thunder Client & OpenAPI (Swagger) Basics",
+      "difficulty": "Beginner",
+      "orderIndex": 4,
+      "file": "t-18-11.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Postman/Thunder Client environments, chained token scripts, negative status tests, OpenAPI 3.1 YAML basics, serving Swagger UI safely, code-first vs design-first, and keeping secrets out of exported collections."
+    }
+  ]
+}

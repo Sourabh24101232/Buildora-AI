@@ -1,0 +1,107 @@
+{
+  "stepId": "step-29",
+  "title": "Step 29: Backend Testing, Docker, CI/CD & Cloud Deployment",
+  "notesPolicy": "Original Buildora Markdown notes aligned strictly to official GeeksforGeeks Software Testing, Docker, CI/CD, Cloud Deployment, DevOps, and Observability concepts. Related concepts link internally via topic://.",
+  "topics": [
+    {
+      "id": "t-29-1",
+      "chapterId": "c-29-1",
+      "title": "Unit Tests with Jest/Vitest & Mocking External Dependencies",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-29-1.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Isolated backend unit testing with Vitest/Jest using AAA structure, dependency injection for external boundaries, stubs vs mocks vs spies vs fakes, fake timers, mock cleanup, and avoiding over-mocking."
+    },
+    {
+      "id": "t-29-2",
+      "chapterId": "c-29-1",
+      "title": "HTTP Integration Tests with Supertest Against a Test Database",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-29-2.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Separating Express app.ts from server.ts for testability, Supertest HTTP integration testing against an isolated test DB, cleanup/isolation strategies (TRUNCATE, transaction rollback, Testcontainers), and closing pools in afterAll."
+    },
+    {
+      "id": "t-29-3",
+      "chapterId": "c-29-1",
+      "title": "Contract & Regression Testing Critical Auth/CRUD Flows",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-29-3.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Verifying 401 vs 403 auth/RBAC/ownership invariants, strict Zod response contracts catching leaked fields and mass-assignment bugs, consumer-driven contracts, and red-green-permanent regression test workflows."
+    },
+    {
+      "id": "t-29-4",
+      "chapterId": "c-29-2",
+      "title": "Images, Containers, Layers & Multi-Stage `Dockerfile`",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-29-4.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Docker images vs containers vs VMs, immutable layer caching optimization, multi-stage production Dockerfile with node:22-alpine and npm ci, COPY vs ADD, and JSON exec-form CMD for SIGTERM signal handling."
+    },
+    {
+      "id": "t-29-5",
+      "chapterId": "c-29-2",
+      "title": "`docker-compose.yml` (Frontend + Express + MongoDB/PostgreSQL + Redis)",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-29-5.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Orchestrating multi-container local stacks in docker-compose.yml, service-name DNS networking, named volumes for DB persistence, healthcheck-gated depends_on, and essential Compose CLI commands."
+    },
+    {
+      "id": "t-29-6",
+      "chapterId": "c-29-2",
+      "title": "`.dockerignore`, Health Checks & Non-Root Container Security",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-29-6.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Keeping build contexts slim and secret-free with .dockerignore, running containers as non-root USER node, Node fetch-based HEALTHCHECK instructions, and separating liveness vs readiness probe endpoints."
+    },
+    {
+      "id": "t-29-7",
+      "chapterId": "c-29-3",
+      "title": "GitHub Actions Pipelines (Lint -> Typecheck -> Test -> Build -> Deploy)",
+      "difficulty": "Intermediate",
+      "orderIndex": 1,
+      "file": "t-29-7.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "GitHub Actions YAML pipeline with npm caching, least-privilege permissions, ephemeral PostgreSQL service container for Supertest CI, fail-fast lint/tsc/test/build stages, branch protection, and secret-safe deploys."
+    },
+    {
+      "id": "t-29-8",
+      "chapterId": "c-29-3",
+      "title": "Cloud Deployment (Vercel/Netlify, Render/Railway/AWS & Atlas/Neon/RDS)",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-29-8.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Managed full-stack cloud hosting tiers (frontend CDN, Node/Docker API, managed Postgres/Mongo/Redis), binding 0.0.0.0 with PORT, Express trust proxy for TLS cookies and rate limiting, CORS origin hygiene, and pre-deploy migrations."
+    },
+    {
+      "id": "t-29-9",
+      "chapterId": "c-29-3",
+      "title": "Custom Domains, HTTPS/SSL, Secrets & Zero-Downtime Rollouts",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-29-9.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "DNS A/AAAA/CNAME/TXT records, automated TLS certificates and HSTS, fail-fast Zod startup env validation, secret rotation rules, rolling vs blue-green vs canary deployments, and expand-and-contract DB migrations."
+    },
+    {
+      "id": "t-29-10",
+      "chapterId": "c-29-3",
+      "title": "Structured Logging (Pino/Winston), Error Tracking (Sentry) & Uptime Alerts",
+      "difficulty": "Intermediate",
+      "orderIndex": 4,
+      "file": "t-29-10.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Observability with structured JSON logging via Pino (correlation request IDs, secret redaction, stdout collection), Pino vs Winston, Sentry error tracking with private source maps, and external uptime monitoring alerts."
+    }
+  ]
+}

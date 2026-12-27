@@ -1,0 +1,107 @@
+{
+  "stepId": "step-10",
+  "title": "Step 10: TypeScript Fundamentals",
+  "notesPolicy": "Original Buildora Markdown notes aligned strictly to official GeeksforGeeks TypeScript and modern strict TS concepts. Related concepts link internally via topic://.",
+  "topics": [
+    {
+      "id": "t-10-1",
+      "chapterId": "c-10-1",
+      "title": "Why TypeScript, `tsconfig.json` & `strict: true` Mode",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-10-1.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Static vs dynamic typing, compile-time type erasure and structural typing, essential tsconfig.json options (target, module, moduleResolution, strict, noUncheckedIndexedAccess, noEmit, isolatedModules), and the strict: true compiler family."
+    },
+    {
+      "id": "t-10-2",
+      "chapterId": "c-10-1",
+      "title": "Primitives, Arrays, Tuples, Enums, `any`, `unknown`, `void` & `never`",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-10-2.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Core primitive annotations, arrays and readonly tuples, enums vs as const string literal unions, any vs unknown, void callback semantics, and using never for unreachable paths and exhaustive union checks."
+    },
+    {
+      "id": "t-10-3",
+      "chapterId": "c-10-1",
+      "title": "Type Inference, Union, Intersection & Literal Types",
+      "difficulty": "Beginner",
+      "orderIndex": 3,
+      "file": "t-10-3.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Let vs const inference and object widening, as const, union (|) vs intersection (&) composition, literal and template literal types, and contextual typing in callbacks."
+    },
+    {
+      "id": "t-10-4",
+      "chapterId": "c-10-2",
+      "title": "`interface` vs `type`, Optional/Readonly Props & Index Signatures",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-10-4.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Choosing between interface and type aliases, declaration merging, extends vs intersection, optional (?) and shallow readonly properties, index signatures vs Record<K, V>, and excess property checking on fresh literals."
+    },
+    {
+      "id": "t-10-5",
+      "chapterId": "c-10-2",
+      "title": "Type Narrowing (`typeof`, `instanceof`, `in`, Discriminated Unions & Predicates)",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-10-5.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Control-flow narrowing with typeof, truthiness, instanceof, in, and strict equality; discriminated (tagged) unions with exhaustive never checks; custom type predicates (x is T); and assertion functions (asserts)."
+    },
+    {
+      "id": "t-10-6",
+      "chapterId": "c-10-2",
+      "title": "Type Assertions & Avoiding Unsafe `as` Casts",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-10-6.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Why TypeScript assertions perform zero runtime validation, comparing annotations vs as vs satisfies vs as const vs non-null (!), double-cast pitfalls, and safe narrowing alternatives."
+    },
+    {
+      "id": "t-10-7",
+      "chapterId": "c-10-3",
+      "title": "Typing Functions, Overloads & Async Return Types",
+      "difficulty": "Intermediate",
+      "orderIndex": 1,
+      "file": "t-10-7.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Function type aliases, optional/default/rest/this parameters, function overloads vs union parameters, hidden implementation signatures, Promise<T> async return types, and safe unknown catch error handling."
+    },
+    {
+      "id": "t-10-8",
+      "chapterId": "c-10-3",
+      "title": "Generics (`<T>`, Constraints `extends` & Default Type Params)",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-10-8.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Generic functions, interfaces, and classes vs any/duplication; type inference at call sites; extends and keyof constraints; default generic type parameters; and avoiding single-use unnecessary generics."
+    },
+    {
+      "id": "t-10-9",
+      "chapterId": "c-10-3",
+      "title": "Utility Types (`Partial`, `Required`, `Pick`, `Omit`, `Record`, `Readonly`, `ReturnType`, `Awaited`)",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-10-9.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Built-in generic utility types (Partial, Required, Readonly, Pick, Omit, Record, ReturnType, Awaited, Extract, Exclude, NonNullable, Parameters), shallow transformation caveats, DTO composition, and mapped-type implementations."
+    },
+    {
+      "id": "t-10-10",
+      "chapterId": "c-10-3",
+      "title": "Typing API Contracts, DOM Elements & Event Handlers",
+      "difficulty": "Intermediate",
+      "orderIndex": 4,
+      "file": "t-10-10.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Typing fetch() responses safely via unknown + type guards and discriminated ApiResult<T>, HTMLElement subtypes, MouseEvent/KeyboardEvent/SubmitEvent, event.target vs event.currentTarget, and event delegation narrowing."
+    }
+  ]
+}

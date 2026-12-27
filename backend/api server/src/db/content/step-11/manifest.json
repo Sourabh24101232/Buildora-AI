@@ -1,0 +1,167 @@
+{
+  "stepId": "step-11",
+  "title": "Step 11: React.js Core",
+  "notesPolicy": "Original Buildora Markdown notes aligned strictly to official GeeksforGeeks React.js Core concepts. Related concepts link internally via topic://.",
+  "topics": [
+    {
+      "id": "t-11-1",
+      "chapterId": "c-11-1",
+      "title": "SPA vs MPA, Virtual DOM, Reconciliation & Fiber Overview",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-11-1.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "SPA vs MPA trade-offs, Virtual DOM element trees, O(n) heuristic reconciliation/diffing rules, and Fiber architecture splitting interruptible render work from synchronous commits with priority lanes."
+    },
+    {
+      "id": "t-11-2",
+      "chapterId": "c-11-1",
+      "title": "Project Setup with Vite (`src/` Folder Architecture)",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-11-2.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Scaffolding React + TypeScript with Vite, dev/build/preview scripts, index.html -> main.tsx -> App.tsx entry flow, createRoot and StrictMode double-invocation checks, scalable src/ folder architecture, and VITE_* env exposure."
+    },
+    {
+      "id": "t-11-3",
+      "chapterId": "c-11-1",
+      "title": "JSX Rules, Expressions, Fragments & Conditional Rendering",
+      "difficulty": "Beginner",
+      "orderIndex": 3,
+      "file": "t-11-3.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "JSX compilation to react/jsx-runtime, single root, self-closing tags, camelCase attributes, inline style objects, automatic escaping, Fragment vs <>...</>, and conditional rendering patterns including the falsy 0 trap."
+    },
+    {
+      "id": "t-11-4",
+      "chapterId": "c-11-1",
+      "title": "Rendering Lists & Why Stable Unique `key` Props Matter",
+      "difficulty": "Beginner",
+      "orderIndex": 4,
+      "file": "t-11-4.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Rendering dynamic lists with map(), how reconciliation matches sibling elements by key, why array index or Math.random() keys break state/performance, and using changing keys intentionally to reset subtree state."
+    },
+    {
+      "id": "t-11-5",
+      "chapterId": "c-11-2",
+      "title": "Functional Components & Pure Rendering Rules",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-11-5.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "PascalCase functional components, avoiding nested component definitions, pure rendering rules (same inputs -> same JSX, no render-phase side effects), concurrent safety under Fiber/StrictMode, and functional vs class components."
+    },
+    {
+      "id": "t-11-6",
+      "chapterId": "c-11-2",
+      "title": "Props, `children`, Defaults & Composition Over Inheritance",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-11-6.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Read-only typed props with ES default parameters, the children prop and named slot patterns, composition over class inheritance, and avoiding unnecessary child re-renders via parent-created children."
+    },
+    {
+      "id": "t-11-7",
+      "chapterId": "c-11-2",
+      "title": "Lifting State Up & Unidirectional Data Flow",
+      "difficulty": "Beginner",
+      "orderIndex": 3,
+      "file": "t-11-7.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "One-way data flow (state down, callbacks up), lifting shared state to the lowest common ancestor for a single source of truth, comparison with two-way binding, and avoiding lifting too high or duplicating derived state."
+    },
+    {
+      "id": "t-11-8",
+      "chapterId": "c-11-3",
+      "title": "`useState`, State Batching, Updater Functions & Immutability",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-11-8.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "State snapshots, chained functional updater functions (prev => prev + 1), lazy initialization, React 18+ automatic batching across async boundaries, Object.is bailout checks, and immutable object/array updates."
+    },
+    {
+      "id": "t-11-9",
+      "chapterId": "c-11-3",
+      "title": "Handling Events & Controlled vs Uncontrolled Inputs",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-11-9.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Synthetic Events delegated at the React root container, preventDefault/stopPropagation, target vs currentTarget, and controlled (useState/value) vs uncontrolled (FormData/ref/defaultValue) input trade-offs."
+    },
+    {
+      "id": "t-11-10",
+      "chapterId": "c-11-3",
+      "title": "Thinking in React (UI as a Function of State)",
+      "difficulty": "Beginner",
+      "orderIndex": 3,
+      "file": "t-11-10.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "5-step React design workflow treating UI = f(state), minimal state test separating source-of-truth state from derived values, normalizing selection by ID, and replacing contradictory booleans with discriminated unions."
+    },
+    {
+      "id": "t-11-11",
+      "chapterId": "c-11-4",
+      "title": "`useEffect` Dependency Array, Cleanup Functions & Stale Closures",
+      "difficulty": "Intermediate",
+      "orderIndex": 1,
+      "file": "t-11-11.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Synchronizing with external systems via useEffect, dependency array modes, preventing race conditions with AbortController cleanup, fixing stale closures with functional updaters, and useEffect vs useLayoutEffect timing."
+    },
+    {
+      "id": "t-11-12",
+      "chapterId": "c-11-4",
+      "title": "When NOT to Use `useEffect` (Derived State & Event Handlers)",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-11-12.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Avoiding wasted extra render cycles caused by misused Effects: compute derived values inline during render, handle user actions directly inside event handlers, and reset subtree state with key props."
+    },
+    {
+      "id": "t-11-13",
+      "chapterId": "c-11-4",
+      "title": "`useRef` (DOM Refs & Mutable Values Without Re-Renders)",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-11-13.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Comparing useRef vs useState vs local variables, imperative DOM focus/measurement refs, mutable instance containers (interval IDs) without re-renders, React 19 ref-as-prop and callback refs, and purity rules."
+    },
+    {
+      "id": "t-11-14",
+      "chapterId": "c-11-4",
+      "title": "`useId`, `useReducer` & Building Reusable Custom Hooks",
+      "difficulty": "Intermediate",
+      "orderIndex": 4,
+      "file": "t-11-14.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "SSR/hydration-safe accessible IDs with useId, predictable pure state transitions with useReducer, Rules of Hooks call-order mechanics, and building typed reusable custom hooks like useDebounce that share logic rather than state."
+    },
+    {
+      "id": "t-11-15",
+      "chapterId": "c-11-5",
+      "title": "Error Boundaries & Graceful Fallback UIs",
+      "difficulty": "Intermediate",
+      "orderIndex": 1,
+      "file": "t-11-15.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Class-based ErrorBoundary implementing getDerivedStateFromError and componentDidCatch, errors caught vs missed (event handlers, async fetches, SSR), granular widget/route placement, and resetting boundaries on navigation."
+    },
+    {
+      "id": "t-11-16",
+      "chapterId": "c-11-5",
+      "title": "Suspense Basics & Strict TypeScript Patterns in React",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-11-16.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Code splitting with React.lazy + Suspense paired with ErrorBoundary, why raw useEffect fetches do not suspend, and strict TypeScript patterns: ReactNode, typed DOM events, ComponentPropsWithoutRef, discriminated unions, and generic components."
+    }
+  ]
+}

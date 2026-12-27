@@ -1,0 +1,207 @@
+{
+  "stepId": "step-7",
+  "title": "Step 7: JavaScript Fundamentals",
+  "notesPolicy": "Original Buildora Markdown notes aligned strictly to official GeeksforGeeks JavaScript concepts. Related concepts link internally via topic://.",
+  "topics": [
+    {
+      "id": "t-7-1",
+      "chapterId": "c-7-1",
+      "title": "JS Engines & Running JS in Browser vs Node.js",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-7-1.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "V8 JIT pipeline (Parser/AST -> Ignition bytecode -> TurboFan optimizing compiler & deoptimization), Call Stack vs Memory Heap, Browser vs Node.js runtime APIs, globalThis, and hidden classes."
+    },
+    {
+      "id": "t-7-2",
+      "chapterId": "c-7-1",
+      "title": "`var`, `let`, `const` & Block / Function / Global Scope",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-7-2.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Comparison of var, let, and const across scope, re-declaration, reassignment, hoisting/TDZ, global object attachment, loop closure trap, const binding vs immutability, Object.freeze, and illegal shadowing."
+    },
+    {
+      "id": "t-7-3",
+      "chapterId": "c-7-1",
+      "title": "Primitive Types vs Reference Types & Memory Model",
+      "difficulty": "Beginner",
+      "orderIndex": 3,
+      "file": "t-7-3.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "7 primitive types vs reference objects, stack vs heap memory model, copy-by-value vs copy-by-reference, call-by-sharing in functions, null vs undefined, Symbol, BigInt, and primitive autoboxing."
+    },
+    {
+      "id": "t-7-4",
+      "chapterId": "c-7-1",
+      "title": "`typeof`, Type Conversion & Coercion (`==` vs `===`, Truthy/Falsy)",
+      "difficulty": "Beginner",
+      "orderIndex": 4,
+      "file": "t-7-4.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "typeof quirks (null -> object, NaN -> number, undeclared safety), explicit vs implicit coercion, the 8 falsy values, surprising truthy values, and == vs === vs Object.is()."
+    },
+    {
+      "id": "t-7-5",
+      "chapterId": "c-7-2",
+      "title": "Operators, Short-Circuiting, Nullish Coalescing (`??`) & Optional Chaining (`?.`)",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-7-5.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Short-circuit evaluation returning actual operands, || vs ?? (nullish coalescing), optional chaining (?. for properties, dynamic keys, calls), logical assignment (||=, &&=, ??=), and operator precedence."
+    },
+    {
+      "id": "t-7-6",
+      "chapterId": "c-7-2",
+      "title": "Conditional Flow (`if`/`else`, `switch` & Ternary Operator)",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-7-6.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Guard clauses with early returns, switch strict (===) matching, fall-through, single block-scope trap in switch cases, ternary expressions vs statements, and safe lookup tables with Object.hasOwn or Map."
+    },
+    {
+      "id": "t-7-7",
+      "chapterId": "c-7-2",
+      "title": "Loops (`for`, `while`, `do...while`, `for...of`, `for...in`, `break`/`continue`)",
+      "difficulty": "Beginner",
+      "orderIndex": 3,
+      "file": "t-7-7.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Comparison of all 5 JS loops, break/continue flow control, for...of (iterable values) vs for...in (enumerable string keys including inherited), Object.hasOwn guards, and why for...of beats forEach for async/early exit."
+    },
+    {
+      "id": "t-7-8",
+      "chapterId": "c-7-3",
+      "title": "Function Declarations, Expressions, Arrow Functions & IIFE",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-7-8.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "First-class functions, hoisting/this/arguments/constructor differences across declarations, expressions, and arrow functions, implicit object-return syntax, lexical this, and IIFE private scoping."
+    },
+    {
+      "id": "t-7-9",
+      "chapterId": "c-7-3",
+      "title": "Default Parameters, Rest Parameters & Return Semantics",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-7-9.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Default parameters triggering only on undefined, fresh per-call evaluation, parameter TDZ and fn.length quirks, rest (...args) vs legacy arguments, spread vs rest distinction, and ASI trap after return."
+    },
+    {
+      "id": "t-7-10",
+      "chapterId": "c-7-3",
+      "title": "Execution Context, Call Stack, Hoisting & Temporal Dead Zone (TDZ)",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-7-10.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Two-phase Execution Context lifecycle (memory creation vs execution), LIFO Call Stack and stack overflow, hoisting differences for function/var/let/const/class, TDZ mechanics, and function vs var precedence."
+    },
+    {
+      "id": "t-7-11",
+      "chapterId": "c-7-3",
+      "title": "Lexical Scope, Closures, Debounce, Throttle & Memoization",
+      "difficulty": "Intermediate",
+      "orderIndex": 4,
+      "file": "t-7-11.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Lexical scoping, closures capturing live bindings, private state factories, and runnable implementations of debounce, throttle, and memoize preserving this via apply(), plus closure memory considerations."
+    },
+    {
+      "id": "t-7-12",
+      "chapterId": "c-7-4",
+      "title": "Template Literals & String Methods (`slice`, `split`, `replace`, `trim`, `includes`)",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-7-12.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Immutable UTF-16 strings, template literals and tagged templates, slice vs substring vs deprecated substr, split/trim/replace/replaceAll/includes/padStart/at, and emoji surrogate-pair .length quirk."
+    },
+    {
+      "id": "t-7-13",
+      "chapterId": "c-7-4",
+      "title": "Number Precision, `NaN`, `Infinity` & `Math` Helpers",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-7-13.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "IEEE 754 float precision (0.1 + 0.2), Number.EPSILON, MAX_SAFE_INTEGER and BigInt, global isNaN vs Number.isNaN, Infinity, Math rounding helpers (floor vs trunc for negatives), randInt, and toFixed returning a string."
+    },
+    {
+      "id": "t-7-14",
+      "chapterId": "c-7-4",
+      "title": "`Date` & `Intl` Formatting Basics",
+      "difficulty": "Beginner",
+      "orderIndex": 3,
+      "file": "t-7-14.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "UTC epoch timestamps, ISO 8601 best practices, 0-indexed months, getDay vs getDate, date-only parsing & mutation pitfalls, and built-in Intl.DateTimeFormat, Intl.NumberFormat, and Intl.RelativeTimeFormat."
+    },
+    {
+      "id": "t-7-15",
+      "chapterId": "c-7-4",
+      "title": "Regular Expressions Basics (`test`, `match`, `replace`)",
+      "difficulty": "Intermediate",
+      "orderIndex": 4,
+      "file": "t-7-15.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Core regex tokens and flags, test/exec/match/matchAll/replace comparison, named capture groups and lookaheads, stateful lastIndex trap with /g, greedy vs lazy quantifiers, anchors, and ReDoS awareness."
+    },
+    {
+      "id": "t-7-16",
+      "chapterId": "c-7-5",
+      "title": "Mutating vs Non-Mutating Array Methods (`push`, `pop`, `splice`, `slice`)",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-7-16.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Mutating array methods vs ES2023 immutable twins (toSpliced, toSorted, toReversed, with), slice vs splice comparison, O(1) vs O(n) end/front costs, sparse-array delete trap, and fill([]) shared-reference bug."
+    },
+    {
+      "id": "t-7-17",
+      "chapterId": "c-7-5",
+      "title": "Higher-Order Array Methods (`map`, `filter`, `reduce`, `find`, `some`, `every`, `sort`)",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-7-17.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Comparison matrix (returns, short-circuiting, mutation), filter->map->reduce pipelines, grouping with reduce, default sort() lexicographic & mutation trap, map(parseInt) puzzle, and vacuous truth on empty arrays."
+    },
+    {
+      "id": "t-7-18",
+      "chapterId": "c-7-5",
+      "title": "Object Operations, Destructuring & Spread/Rest Operators",
+      "difficulty": "Beginner",
+      "orderIndex": 3,
+      "file": "t-7-18.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Object.keys/values/entries/fromEntries/hasOwn/assign/freeze, nested/renamed/default object & array destructuring, spread vs rest operators, computed keys, and safe optional destructuring parameters."
+    },
+    {
+      "id": "t-7-19",
+      "chapterId": "c-7-5",
+      "title": "Shallow vs Deep Copy (`structuredClone`) & Reference Bugs",
+      "difficulty": "Intermediate",
+      "orderIndex": 4,
+      "file": "t-7-19.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Shallow vs JSON vs structuredClone comparison, shared nested reference bug, immutable nested structural sharing for React, structuredClone limits (functions, DOM, symbols), and recursive deepClone with WeakMap cycle guard."
+    },
+    {
+      "id": "t-7-20",
+      "chapterId": "c-7-5",
+      "title": "`Map`, `Set`, `WeakMap`, `WeakSet` & JSON (`parse`/`stringify`)",
+      "difficulty": "Intermediate",
+      "orderIndex": 5,
+      "file": "t-7-20.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Map & Set vs Object & Array, SameValueZero deduplication, WeakMap & WeakSet GC-friendly weak references and non-iterability, JSON.stringify drop/coercion traps, reviver functions, and BigInt serialization errors."
+    }
+  ]
+}

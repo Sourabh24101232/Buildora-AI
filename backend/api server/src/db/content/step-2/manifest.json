@@ -1,0 +1,137 @@
+{
+  "stepId": "step-2",
+  "title": "Step 2: Terminal, Git & GitHub",
+  "notesPolicy": "Original Buildora Markdown notes aligned strictly to official GeeksforGeeks Linux/CLI, Git, and GitHub collaboration concepts. Related concepts link internally via topic://.",
+  "topics": [
+    {
+      "id": "t-2-2",
+      "chapterId": "c-2-1",
+      "title": "`PATH`, Exit Codes, Environment Variables (`.env` vs `.env.example`)",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-2-2.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "How shells resolve executables via PATH order, inspecting binaries (which/where.exe), standard process exit codes (0, 1, 2, 126, 127, 130), command chaining (&&), and safe runtime configuration separating ignored .env secrets from committed .env.example templates."
+    },
+    {
+      "id": "t-2-3",
+      "chapterId": "c-2-1",
+      "title": "TCP Ports & Diagnosing `EADDRINUSE` Process Conflicts",
+      "difficulty": "Beginner",
+      "orderIndex": 3,
+      "file": "t-2-3.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "TCP port ranges (well-known, registered, ephemeral), loopback (127.0.0.1) vs wildcard (0.0.0.0) binding, why EADDRINUSE occurs, and cross-platform diagnosis/resolution using lsof, ss, netstat, graceful SIGTERM vs SIGKILL, and parameterized PORT config."
+    },
+    {
+      "id": "t-2-4",
+      "chapterId": "c-2-2",
+      "title": "Version Control & Distributed Architecture (Snapshots vs Diffs)",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-2-4.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Local vs centralized (SVN) vs distributed (Git) VCS, snapshot-based storage with deduplicated blob pointers vs delta chains, SHA-1/SHA-256 content-addressable objects (blob, tree, commit, tag), commit DAG, and HEAD pointers."
+    },
+    {
+      "id": "t-2-5",
+      "chapterId": "c-2-2",
+      "title": "Working Directory, Staging Area & Local Repository",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-2-5.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Git's three local areas (Working Directory, Staging Area/Index, Local Repository) plus remote sync, four file lifecycle states (untracked, modified, staged, unmodified), crafting atomic commits with git add -p, diff comparisons across areas, and git rm --cached."
+    },
+    {
+      "id": "t-2-6",
+      "chapterId": "c-2-2",
+      "title": "Daily Workflow: `init`, `status`, `add`, `commit`, `log` & `diff`",
+      "difficulty": "Beginner",
+      "orderIndex": 3,
+      "file": "t-2-6.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Git identity configuration precedence, end-to-end daily workflow with init/status/add/commit/log/diff/show, reading unified diff hunks, git add . vs -u, commit -a/-amend cautions, and filtering history with git log."
+    },
+    {
+      "id": "t-2-7",
+      "chapterId": "c-2-2",
+      "title": "`.gitignore` & Conventional Commit Message Standards",
+      "difficulty": "Beginner",
+      "orderIndex": 4,
+      "file": "t-2-7.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Node.js/full-stack .gitignore patterns, negation and root anchoring rules, untracking already-committed files via git rm --cached, debugging ignores with git check-ignore -v, and Conventional Commits types mapped to SemVer bumps."
+    },
+    {
+      "id": "t-2-8",
+      "chapterId": "c-2-3",
+      "title": "`git branch`, `git switch`/`checkout` & `git merge` (Fast-Forward vs 3-Way)",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-2-8.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Lightweight branch pointers, modern git switch vs legacy git checkout, safe (-d) vs forced (-D) branch deletion, fast-forward vs 3-way merge commits, common-ancestor merge base, and --ff-only/--no-ff/--squash/--abort flags."
+    },
+    {
+      "id": "t-2-9",
+      "chapterId": "c-2-3",
+      "title": "`git rebase` vs `git merge` & Keeping History Clean",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-2-9.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Comparing non-linear git merge vs linear commit-replaying git rebase, SHA rewriting trade-offs, interactive rebase (pick/reword/squash/fixup/drop), Golden Rule of Rebasing, --force-with-lease safety, and reflog recovery."
+    },
+    {
+      "id": "t-2-10",
+      "chapterId": "c-2-3",
+      "title": "Resolving Merge Conflicts Safely",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-2-10.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "When conflicts arise, reading HEAD/ours vs theirs markers (and why they flip during rebase), zdiff3 common-ancestor style, 5-step resolution workflow, handling lockfile and semantic conflicts, git diff --check, and aborting safely."
+    },
+    {
+      "id": "t-2-11",
+      "chapterId": "c-2-3",
+      "title": "`git stash`, `git restore`, `git reset` (`soft`/`mixed`/`hard`) & `git revert`",
+      "difficulty": "Intermediate",
+      "orderIndex": 4,
+      "file": "t-2-11.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Decision guide for undoing Git work across layers: shelving WIP edits with git stash, unstaging/discarding with git restore, git reset --soft/--mixed/--hard on local history, reflog recovery, and safe inverse commits via git revert (-m 1 for merges)."
+    },
+    {
+      "id": "t-2-12",
+      "chapterId": "c-2-4",
+      "title": "Remotes (`origin`, `clone`, `fetch`, `pull` & `push`)",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-2-12.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Local vs remote-tracking (origin/*) vs remote branches, clone/remote/fetch/pull/push semantics, git pull = fetch + merge/rebase, HTTPS PAT vs SSH keys, upstream fork remotes, inspecting incoming commits safely, and pruning stale refs."
+    },
+    {
+      "id": "t-2-13",
+      "chapterId": "c-2-4",
+      "title": "Forks, Pull Requests (PRs), Code Reviews & Branch Protection",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-2-13.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Feature-branch vs Fork & PR workflows, high-signal PR lifecycle and descriptions, merge vs squash-and-merge vs rebase-and-merge strategies, constructive code review practices, and enforcing CI/approvals with GitHub branch protection rules."
+    },
+    {
+      "id": "t-2-14",
+      "chapterId": "c-2-4",
+      "title": "GitHub Issues, Releases & README Documentation",
+      "difficulty": "Beginner",
+      "orderIndex": 3,
+      "file": "t-2-14.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Structuring GitHub Issues with labels, templates, and auto-closing keywords (Closes #42), lightweight vs annotated Git tags (git tag -a), publishing GitHub Releases with SemVer notes, and writing a quick-start portfolio-grade README.md."
+    }
+  ]
+}

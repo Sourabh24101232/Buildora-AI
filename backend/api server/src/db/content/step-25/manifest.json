@@ -1,0 +1,77 @@
+{
+  "stepId": "step-25",
+  "title": "Step 25: Real-Time Communication, Media Uploads & Redis Caching",
+  "notesPolicy": "Original Buildora Markdown notes aligned strictly to official GeeksforGeeks Computer Networks, Real-Time Web, Cloud Media Uploads, Redis Caching/PubSub, and Asynchronous Messaging concepts. Related concepts link internally via topic://.",
+  "topics": [
+    {
+      "id": "t-25-1",
+      "chapterId": "c-25-1",
+      "title": "Polling vs Long Polling vs Server-Sent Events (SSE) vs WebSockets",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-25-1.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Comparison of short polling, long polling, Server-Sent Events (EventSource, Last-Event-ID, HTTP/2 multiplexing), and full-duplex WebSockets with Express SSE implementation and heartbeat comments."
+    },
+    {
+      "id": "t-25-2",
+      "chapterId": "c-25-1",
+      "title": "Building Real-Time Flows with Socket.io (Events, Rooms, Namespaces, Auth & Reconnects)",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-25-2.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Socket.io events, acknowledgements, rooms, namespaces, handshake JWT auth middleware, room-level authorization checks, React useEffect cleanup, and re-joining rooms after reconnect."
+    },
+    {
+      "id": "t-25-3",
+      "chapterId": "c-25-2",
+      "title": "`multipart/form-data` & `Multer` (MIME/Size Limits & Safe Filenames)",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-25-3.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Binary multipart/form-data boundary format, FormData header rule, Multer diskStorage vs memoryStorage trade-offs, strict size/count limits, UUID filenames, path traversal defense, and magic-bytes checks."
+    },
+    {
+      "id": "t-25-4",
+      "chapterId": "c-25-2",
+      "title": "Direct Cloud Uploads & Signed URLs (Cloudinary / AWS S3)",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-25-4.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Offloading binary traffic from Express via short-lived AWS S3 presigned PUT/POST URLs and Cloudinary signatures, server-side confirmation via HeadObject, private presigned GET URLs, and orphan cleanup."
+    },
+    {
+      "id": "t-25-5",
+      "chapterId": "c-25-3",
+      "title": "Cache-Aside Pattern, TTLs, Invalidation & Cache Stampede Basics",
+      "difficulty": "Intermediate",
+      "orderIndex": 1,
+      "file": "t-25-5.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Redis cache-aside vs write-through vs write-behind, DB-write-then-DEL invalidation, TTL jitter, graceful DB fallback, and mitigations for cache stampede, penetration, and avalanche."
+    },
+    {
+      "id": "t-25-6",
+      "chapterId": "c-25-3",
+      "title": "Redis for Rate Limiting, Sessions & Pub/Sub (Scaling Socket.io Across Instances)",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-25-6.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Distributed atomic rate limiting (INCR/EXPIRE, Lua, ZSET), instant-revoke Redis sessions, Redis Pub/Sub adapter scaling Socket.io across replicas, dedicated subscriber clients, and data structure cheatsheet."
+    },
+    {
+      "id": "t-25-7",
+      "chapterId": "c-25-3",
+      "title": "Async Queues & Background Jobs Overview (Emails, Webhooks & Retries)",
+      "difficulty": "Advanced",
+      "orderIndex": 3,
+      "file": "t-25-7.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Producer/broker/worker architecture with BullMQ, exponential backoff retries, Dead-Letter Queues (DLQs), idempotent at-least-once handlers, webhook HMAC signing, and transactional outbox reliability."
+    }
+  ]
+}

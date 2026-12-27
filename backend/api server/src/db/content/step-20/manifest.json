@@ -1,0 +1,147 @@
+{
+  "stepId": "step-20",
+  "title": "Step 20: MongoDB & Mongoose ODM",
+  "notesPolicy": "Original Buildora Markdown notes aligned strictly to official GeeksforGeeks MongoDB, NoSQL, Indexing, Aggregation, and Mongoose ODM concepts. Related concepts link internally via topic://.",
+  "topics": [
+    {
+      "id": "t-20-1",
+      "chapterId": "c-20-1",
+      "title": "SQL vs NoSQL Trade-Offs & Document Database Model",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-20-1.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "SQL vs NoSQL comparison matrix, four NoSQL database families (Document, Key-Value, Wide-Column, Graph), document model benefits, single-document atomicity, schema-on-read caveat, and choosing between MongoDB and PostgreSQL."
+    },
+    {
+      "id": "t-20-2",
+      "chapterId": "c-20-1",
+      "title": "Databases, Collections, Documents & BSON Types (`ObjectId`, `Date`, `Decimal128`)",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-20-2.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "MongoDB hierarchy vs relational mapping, JSON vs BSON binary serialization, key BSON types (ObjectId, String, Int32/Int64, Double, Decimal128, Date, BinData), 12-byte ObjectId anatomy, and the 16 MB document limit."
+    },
+    {
+      "id": "t-20-3",
+      "chapterId": "c-20-1",
+      "title": "MongoDB Atlas Setup, Compass GUI & `mongosh` Essentials",
+      "difficulty": "Beginner",
+      "orderIndex": 3,
+      "file": "t-20-3.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "MongoDB Atlas cluster security (scoped DB users, IP allowlists, mongodb+srv URIs), Compass visual inspection and Explain Plan features, essential mongosh commands, and troubleshooting common connection errors."
+    },
+    {
+      "id": "t-20-4",
+      "chapterId": "c-20-2",
+      "title": "`insertOne`/`insertMany`, `find`/`findOne`, Projections, Sort & Pagination",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-20-4.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "CRUD insert/find operations, ordered vs unordered bulk inserts, inclusion/exclusion projections, deterministic sorting with _id tie-breakers, and offset (skip/limit) vs cursor/keyset pagination trade-offs."
+    },
+    {
+      "id": "t-20-5",
+      "chapterId": "c-20-2",
+      "title": "Comparison, Logical, Element & Array Operators (`$in`, `$and`, `$or`, `$elemMatch`)",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-20-5.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "MongoDB query operator families ($eq/$gt/$in, $and/$or/$not, $exists/$type, $all/$size/$elemMatch), null vs missing field subtlety, dot notation vs $elemMatch array bug, and NoSQL injection cautions."
+    },
+    {
+      "id": "t-20-6",
+      "chapterId": "c-20-2",
+      "title": "Updates & Deletes (`$set`, `$inc`, `$push`, `$pull`, `$addToSet`)",
+      "difficulty": "Beginner",
+      "orderIndex": 3,
+      "file": "t-20-6.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "updateOne/updateMany/findOneAndUpdate/deleteOne, atomic conditional inventory updates ($inc + filter guard), array modifiers ($push/$addToSet/$pull/$slice), arrayFilters positional updates, and safe upsert rules."
+    },
+    {
+      "id": "t-20-7",
+      "chapterId": "c-20-3",
+      "title": "Embedding vs Referencing (1:1, 1:N & N:N Relationships)",
+      "difficulty": "Intermediate",
+      "orderIndex": 1,
+      "file": "t-20-7.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Embedding vs referencing decision matrix, modeling 1:1, 1:Few, 1:Many, 1:Squillions, and N:N relationships, snapshot embedding in orders, join collections, and the Extended Reference hybrid pattern."
+    },
+    {
+      "id": "t-20-8",
+      "chapterId": "c-20-3",
+      "title": "Avoiding Unbounded Arrays & Schema Design Anti-Patterns",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-20-8.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Why unbounded arrays degrade WiredTiger writes and hit 16 MB limits, Bucket and Outlier patterns, classic schema anti-patterns table, and fixing dynamic unindexable keys with the Attribute Pattern."
+    },
+    {
+      "id": "t-20-9",
+      "chapterId": "c-20-3",
+      "title": "Mongoose ODM: Schemas, Models, Validators, Virtuals, Hooks & `.populate()`",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-20-9.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Native driver vs Mongoose ODM, schemas/validators/virtuals/pre-save hooks, unique index E11000 vs ValidationError, runValidators on updates, .lean() performance wins, and how .populate() queries under the hood."
+    },
+    {
+      "id": "t-20-10",
+      "chapterId": "c-20-4",
+      "title": "`COLLSCAN` vs `IXSCAN` & Reading `.explain(\"executionStats\")`",
+      "difficulty": "Intermediate",
+      "orderIndex": 1,
+      "file": "t-20-10.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "COLLSCAN vs IXSCAN+FETCH vs covered queries, interpreting winningPlan, nReturned, totalKeysExamined, totalDocsExamined, and executionTimeMillis from .explain('executionStats'), and index write trade-offs."
+    },
+    {
+      "id": "t-20-11",
+      "chapterId": "c-20-4",
+      "title": "Index Types (Single, Compound, Unique, TTL, Text & Multikey)",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-20-11.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Single, compound, unique, partial unique, multikey, TTL, and weighted text indexes; left-prefix compound rule; TTL 60-second sweep caveat; and parallel array indexing restrictions."
+    },
+    {
+      "id": "t-20-12",
+      "chapterId": "c-20-4",
+      "title": "Compound Index ESR Rule (Equality, Sort, Range)",
+      "difficulty": "Advanced",
+      "orderIndex": 3,
+      "file": "t-20-12.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "ESR rule (Equality -> Sort -> Range) for ordering compound index keys, eliminating blocking in-memory SORT stages, sort direction flipping rules, selective range exceptions, and $in interaction."
+    },
+    {
+      "id": "t-20-13",
+      "chapterId": "c-20-5",
+      "title": "Aggregation Stages (`$match`, `$project`, `$group`, `$sort`, `$limit`, `$unwind`, `$lookup`, `$facet`)",
+      "difficulty": "Intermediate",
+      "orderIndex": 1,
+      "file": "t-20-13.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Aggregation pipeline stages mapped to SQL equivalents, revenue analytics example with $match/$unwind/$group/$sort/$limit/$lookup, single-query $facet pagination, and indexing/100 MB memory optimization rules."
+    },
+    {
+      "id": "t-20-14",
+      "chapterId": "c-20-5",
+      "title": "Multi-Document ACID Transactions, Replica Sets & Sharding Overview",
+      "difficulty": "Advanced",
+      "orderIndex": 2,
+      "file": "t-20-14.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Snapshot-isolated multi-document ACID transactions with session.withTransaction(), replica set architecture (Primary/Secondary, oplog, write/read concerns, failover), and horizontal sharding (ranged vs hashed keys, hotspots)."
+    }
+  ]
+}

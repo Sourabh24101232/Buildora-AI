@@ -2,7 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useAuth } from '@clerk/nextjs';
-import { ArrowLeft, BookOpenText, Edit3, RefreshCw, RotateCcw, Save } from 'lucide-react';
+import { ArrowLeft, Edit3, RefreshCw, RotateCcw, Save } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { AskBuildoraDrawer } from '@/components/workspace/AskBuildoraDrawer';
 import { MarkdownNoteRenderer } from '@/components/workspace/MarkdownNoteRenderer';
@@ -47,15 +47,13 @@ interface TopicNotesPanelProps {
   backTargetTitle?: string | null;
   onGoBack?: () => void;
   onNavigateTopic?: (targetTopicId: string, fromTopicId: string) => void;
-  onOpenReader?: (notes: TopicNotesResponse) => void;
   onNotesUpdated: (topicId: string, notes: TopicNotesResponse) => void;
   renderAiSection?: (notes: TopicNotesResponse) => ReactNode;
 }
 
 /**
  * Single-view lazy-loaded topic notes panel switching cleanly between Platform Notes
- * and Personal Notes with Markdown rendering, internal topic links, Full Reader Drawer,
- * and Edit/Save/Reset persistence.
+ * and Personal Notes with Markdown rendering, internal topic links, and Edit/Save/Reset persistence.
  */
 export function TopicNotesPanel({
   topicId,
@@ -63,7 +61,6 @@ export function TopicNotesPanel({
   backTargetTitle,
   onGoBack,
   onNavigateTopic,
-  onOpenReader,
   onNotesUpdated,
   renderAiSection,
 }: TopicNotesPanelProps) {
@@ -194,21 +191,9 @@ export function TopicNotesPanel({
 
   return (
     <div className="p-3.5 sm:p-5 bg-bg-elevated border-t border-border-gold space-y-4">
-      {/* Top Action Row: Full Reader / Back / Edit/Reset & Top-Right Platform|Personal Switch */}
+      {/* Top Action Row: Back / Edit/Reset & Top-Right Platform|Personal Switch */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          {viewMode === 'platform' && onOpenReader && (
-            <button
-              type="button"
-              onClick={() => onOpenReader(notes)}
-              title="Open Full Reader Drawer with Table of Contents"
-              className="px-2.5 py-1.5 rounded-sm bg-accent-gold-tint border border-border-gold text-accent-gold hover:bg-accent-gold hover:text-[#0A0A0B] transition-all inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-semibold cursor-pointer"
-            >
-              <BookOpenText className="w-3.5 h-3.5" />
-              <span>Full Reader</span>
-            </button>
-          )}
-
           {backTargetTitle && onGoBack && (
             <button
               type="button"

@@ -1,0 +1,137 @@
+{
+  "stepId": "step-16",
+  "title": "Step 16: Node.js Runtime & Core Modules",
+  "notesPolicy": "Original Buildora Markdown notes aligned strictly to official GeeksforGeeks Node.js runtime, core modules, buffers, streams, HTTP, and concurrency concepts. Related concepts link internally via topic://. (Note: t-16-1 lives in content/step-1/t-1-18.md.)",
+  "topics": [
+    {
+      "id": "t-16-2",
+      "chapterId": "c-16-1",
+      "title": "V8 Engine, `libuv`, Single-Threaded Event Loop & Worker Overview",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-16-2.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "V8 JIT and heap, libuv event loop and default 4-thread pool (UV_THREADPOOL_SIZE), OS async network multiplexing (epoll/kqueue/IOCP) vs thread-pool ops (fs, dns.lookup, crypto, zlib), and single-threaded CPU blocking caveats."
+    },
+    {
+      "id": "t-16-3",
+      "chapterId": "c-16-1",
+      "title": "Event Loop Phases (Timers, Poll, Check, `process.nextTick` vs Promises)",
+      "difficulty": "Advanced",
+      "orderIndex": 3,
+      "file": "t-16-3.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "All 6 libuv event loop phases (Timers, Pending Callbacks, Idle/Prepare, Poll, Check, Close), nextTick vs Promise microtask drain priority, setTimeout(0) vs setImmediate ordering inside I/O vs top-level, and I/O starvation pitfalls."
+    },
+    {
+      "id": "t-16-4",
+      "chapterId": "c-16-1",
+      "title": "CommonJS (`require`) vs ES Modules (`import`) & Package Scripts",
+      "difficulty": "Beginner",
+      "orderIndex": 4,
+      "file": "t-16-4.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "CJS vs ESM comparison (sync vs static async loading, copied values vs live bindings, top-level await, file extensions, import.meta.dirname), node: prefix, CJS/ESM interop, and package.json scripts with node --watch."
+    },
+    {
+      "id": "t-16-5",
+      "chapterId": "c-16-2",
+      "title": "Async File I/O (`fs/promises`) vs Blocking Sync Pitfalls",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-16-5.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "node:fs/promises vs callbacks vs sync blocking pitfalls, TOCTOU avoidance (skip existsSync before readFile), atomic temp-file rename writes, common OS error codes (ENOENT, EACCES, EMFILE), and streaming large files."
+    },
+    {
+      "id": "t-16-6",
+      "chapterId": "c-16-2",
+      "title": "Cross-Platform Paths (`path.join`, `path.resolve`), `os` & `url`",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-16-6.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "path.join vs path.resolve (leading slash reset), path traversal defense using path.sep, node:os helpers (availableParallelism, EOL, tmpdir), and WHATWG URL/URLSearchParams with fileURLToPath/pathToFileURL."
+    },
+    {
+      "id": "t-16-7",
+      "chapterId": "c-16-2",
+      "title": "Event-Driven Architecture with `EventEmitter`",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-16-7.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "EventEmitter pub-sub mechanics, synchronous emit execution order, on/once/off/events.once, unhandled error event crashes, MaxListenersExceededWarning memory leaks, and comparison with streams and distributed queues."
+    },
+    {
+      "id": "t-16-8",
+      "chapterId": "c-16-2",
+      "title": "Hashing, Random Bytes & HMAC Verification with `crypto`",
+      "difficulty": "Intermediate",
+      "orderIndex": 4,
+      "file": "t-16-8.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "SHA-256 hashing and streaming file hashes, CSPRNG randomBytes/randomUUID, HMAC-SHA256 webhook signature verification over raw bytes, timingSafeEqual side-channel defense, and salted scrypt password hashing."
+    },
+    {
+      "id": "t-16-9",
+      "chapterId": "c-16-3",
+      "title": "Binary Data Handling with `Buffer` & Encodings",
+      "difficulty": "Intermediate",
+      "orderIndex": 1,
+      "file": "t-16-9.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Raw binary Buffer representation, Buffer.from/alloc/allocUnsafe vs deprecated new Buffer, encodings (utf8, hex, base64, base64url), Buffer.byteLength vs string length, multi-byte UTF-8 chunk splitting, and shared subarray views."
+    },
+    {
+      "id": "t-16-10",
+      "chapterId": "c-16-3",
+      "title": "Readable, Writable, Duplex & Transform Streams",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-16-10.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "The 4 Node stream types (Readable, Writable, Duplex, Transform), paused vs flowing modes, for await...of consumption, custom Transform streams, objectMode, lifecycle events, and highWaterMark defaults."
+    },
+    {
+      "id": "t-16-11",
+      "chapterId": "c-16-3",
+      "title": "`stream.pipeline()`, Backpressure & Memory-Safe Large File Processing",
+      "difficulty": "Advanced",
+      "orderIndex": 3,
+      "file": "t-16-11.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Backpressure flow control (write() returning false and drain events), why stream.pipeline() replaces .pipe() for error propagation and FD cleanup, AbortSignal cancellation, and memory-safe readline log processing."
+    },
+    {
+      "id": "t-16-12",
+      "chapterId": "c-16-4",
+      "title": "`http.createServer`, Headers & Streaming HTTP Responses",
+      "difficulty": "Intermediate",
+      "orderIndex": 1,
+      "file": "t-16-12.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Raw node:http IncomingMessage/ServerResponse streams, bounded JSON body parsing, header APIs and lowercased req.headers, streaming downloads with pipeline(), and keepAliveTimeout alignment behind reverse proxies."
+    },
+    {
+      "id": "t-16-13",
+      "chapterId": "c-16-4",
+      "title": "Graceful Shutdown (`SIGINT`/`SIGTERM`) & Unhandled Rejections",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-16-13.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "SIGINT vs SIGTERM vs SIGKILL, draining active requests with server.close() and closeIdleConnections(), .unref() safety timeout, handling uncaughtException and unhandledRejection safely, and PID 1 signal forwarding."
+    },
+    {
+      "id": "t-16-14",
+      "chapterId": "c-16-4",
+      "title": "`cluster` & `worker_threads` Overview for CPU-Bound Tasks",
+      "difficulty": "Advanced",
+      "orderIndex": 3,
+      "file": "t-16-14.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Comparison of cluster (multi-process HTTP scaling), worker_threads (multi-threaded CPU offloading), and child_process; stateless worker requirements; SharedArrayBuffer vs IPC; and worker pool reuse."
+    }
+  ]
+}

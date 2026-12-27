@@ -1,0 +1,177 @@
+{
+  "stepId": "step-3",
+  "title": "Step 3: HTML5",
+  "notesPolicy": "Original Buildora Markdown notes aligned strictly to official GeeksforGeeks HTML5, Accessibility, and Web Technology concepts. Related concepts link internally via topic://.",
+  "topics": [
+    {
+      "id": "t-3-1",
+      "chapterId": "c-3-1",
+      "title": "`<!DOCTYPE html>`, `html`, `head` & `body` Anatomy",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-3-1.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "HTML5 document skeleton, <!DOCTYPE html> standards mode vs quirks mode (document.compatMode), lang attribute, head metadata ordering, title, and body vs Render Tree visibility."
+    },
+    {
+      "id": "t-3-2",
+      "chapterId": "c-3-1",
+      "title": "Meta Tags (Charset, Viewport, SEO & Open Graph)",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-3-2.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Essential <meta> tags including UTF-8 charset, responsive viewport rules, SEO description/robots/canonical tags, theme-color, Open Graph, and Twitter Card metadata."
+    },
+    {
+      "id": "t-3-3",
+      "chapterId": "c-3-1",
+      "title": "Elements, Attributes, Block vs Inline, Comments & Entities",
+      "difficulty": "Beginner",
+      "orderIndex": 3,
+      "file": "t-3-3.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Tags vs elements, global and boolean attributes, void elements, block vs inline layout differences, HTML comments security note, and HTML character entities for escaping."
+    },
+    {
+      "id": "t-3-4",
+      "chapterId": "c-3-2",
+      "title": "Headings (`h1`–`h6`), Paragraphs, Text Formatting & Quotations",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-3-4.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Document heading hierarchy (h1-h6), semantic vs presentational formatting (strong vs b, em vs i), code/kbd/pre/time/abbr tags, blockquote/q/cite quotations, and whitespace collapsing."
+    },
+    {
+      "id": "t-3-5",
+      "chapterId": "c-3-2",
+      "title": "Ordered, Unordered & Description Lists (`ol`, `ul`, `dl`)",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-3-5.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Unordered (ul), ordered (ol with start/reversed/type), and description lists (dl/dt/dd), valid list nesting inside li, navigation list semantics, and dl vs table."
+    },
+    {
+      "id": "t-3-6",
+      "chapterId": "c-3-2",
+      "title": "Hyperlinks (`a`), Relative vs Absolute Paths, Anchors, `target` & `rel`",
+      "difficulty": "Beginner",
+      "orderIndex": 3,
+      "file": "t-3-6.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Anchor element path types (absolute, root-relative, document-relative, fragments, mailto/tel, download), target=_blank with rel=noopener noreferrer against tabnabbing, and a vs button rules."
+    },
+    {
+      "id": "t-3-7",
+      "chapterId": "c-3-3",
+      "title": "`img`, `alt`, Explicit Dimensions & Lazy Loading",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-3-7.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Accessible img markup with alt text best practices (decorative alt=\"\" vs missing alt), explicit width/height for CLS prevention, figure/figcaption, loading=lazy vs LCP fetchpriority=high, and decoding."
+    },
+    {
+      "id": "t-3-8",
+      "chapterId": "c-3-3",
+      "title": "Responsive Images (`picture`, `srcset` & `sizes`)",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-3-8.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Resolution switching using srcset width (w) descriptors and sizes, pixel density (1x/2x) descriptors, picture + source for art direction and AVIF/WebP format fallbacks, and preload scanner implications."
+    },
+    {
+      "id": "t-3-9",
+      "chapterId": "c-3-3",
+      "title": "`audio`, `video`, `track`, `iframe` & Inline `svg` Basics",
+      "difficulty": "Beginner",
+      "orderIndex": 3,
+      "file": "t-3-9.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Native HTML5 video/audio elements, autoplay muted policies, WebVTT track captions, secure sandboxed iframes, and inline SVG vs img src trade-offs including viewBox and accessibility."
+    },
+    {
+      "id": "t-3-10",
+      "chapterId": "c-3-4",
+      "title": "Accessible Data Tables (`thead`, `tbody`, `tfoot`, `scope`, `rowspan`/`colspan`)",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-3-10.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Semantic data tables using caption, colgroup, thead, tbody, tfoot, th scope (col/row/colgroup), rowspan/colspan merging, headers attribute for complex grids, and responsive scroll wrappers."
+    },
+    {
+      "id": "t-3-11",
+      "chapterId": "c-3-4",
+      "title": "Form Structure (`action`, `method`, `enctype`, `label`, `fieldset`, `legend`)",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-3-11.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "HTML form attributes (action, GET vs POST method, multipart/form-data enctype for uploads), id vs name, explicit label pairings, fieldset/legend grouping, autocomplete tokens, and submit interception."
+    },
+    {
+      "id": "t-3-12",
+      "chapterId": "c-3-4",
+      "title": "Input Types, `select`, `textarea`, `datalist` & `button`",
+      "difficulty": "Beginner",
+      "orderIndex": 3,
+      "file": "t-3-12.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Semantic HTML5 input types and mobile inputmode hints, select/optgroup vs datalist, textarea inner text defaults, disabled vs readonly semantics, and explicit button types."
+    },
+    {
+      "id": "t-3-13",
+      "chapterId": "c-3-4",
+      "title": "Native HTML5 Validation (`required`, `pattern`, `min`/`max`, Constraint API)",
+      "difficulty": "Intermediate",
+      "orderIndex": 4,
+      "file": "t-3-13.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Declarative HTML5 validation attributes, anchored pattern regexes, novalidate with Constraint Validation API (checkValidity, reportValidity, setCustomValidity, ValidityState), :user-invalid styling, and server-side security."
+    },
+    {
+      "id": "t-3-14",
+      "chapterId": "c-3-5",
+      "title": "Semantic Landmarks (`header`, `nav`, `main`, `section`, `article`, `aside`, `footer`)",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-3-14.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "HTML5 landmark roles (banner, navigation, main, article, region, complementary, contentinfo), article vs section vs div decision rules, labeling multiple nav elements, and screen-reader landmark navigation."
+    },
+    {
+      "id": "t-3-15",
+      "chapterId": "c-3-5",
+      "title": "Keyboard Navigation, Tab Order & Skip-to-Content Links",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-3-15.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Skip-to-main-content link implementation with main tabindex=-1, tabindex=0 vs -1 vs positive anti-pattern, visible :focus-visible rings, DOM vs visual order, and keyboard accessibility pitfalls."
+    },
+    {
+      "id": "t-3-16",
+      "chapterId": "c-3-5",
+      "title": "ARIA Roles, States & Properties (Native HTML First)",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-3-16.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "First rule of ARIA (native HTML first), roles vs properties vs states, accessible name precedence (aria-labelledby > aria-label > native), polite vs assertive live regions, and common ARIA mistakes."
+    },
+    {
+      "id": "t-3-17",
+      "chapterId": "c-3-5",
+      "title": "Native Interactive Primitives (`dialog`, `details`/`summary` & `template`)",
+      "difficulty": "Intermediate",
+      "orderIndex": 4,
+      "file": "t-3-17.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Native <dialog> (show vs showModal, ::backdrop, form method=dialog, returnValue), zero-JS <details>/<summary> exclusive accordions via name, and inert <template> cloning with cloneNode."
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "stepId": "step-24",
+  "title": "Step 24: Full-Stack MERN Integration, Authentication & Security",
+  "notesPolicy": "Original Buildora Markdown notes aligned strictly to official GeeksforGeeks Web Security, Authentication, OWASP Top 10, Express/React integration, and HTTP/Cookie concepts. Related concepts link internally via topic://.",
+  "topics": [
+    {
+      "id": "t-24-1",
+      "chapterId": "c-24-1",
+      "title": "Proxy vs CORS (`origin`, `credentials: true`, Preflight & `Vary: Origin`)",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-24-1.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Connecting React and Express across origins via Vite/Nginx proxy vs strict Express CORS allowlists, credentials: true rules, OPTIONS preflight caching with maxAge, and Vary: Origin CDN safety."
+    },
+    {
+      "id": "t-24-2",
+      "chapterId": "c-24-1",
+      "title": "Environment Configs (`VITE_API_URL`, `.env` Separation & Secret Safety)",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-24-2.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Public client config (VITE_*) vs private server secrets, Vite build-time env precedence, fail-fast backend Zod env validation, .gitignore hygiene, and immediate rotation on leaked keys."
+    },
+    {
+      "id": "t-24-3",
+      "chapterId": "c-24-1",
+      "title": "Shared Typed API Client, Error Mapping & Refresh Interceptors",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-24-3.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Centralized TypeScript fetch/axios wrapper, normalized ApiError envelopes, in-memory access tokens, AbortSignal support, and single-flight deduplicated 401 refresh token interceptors."
+    },
+    {
+      "id": "t-24-4",
+      "chapterId": "c-24-2",
+      "title": "Password Hashing with `bcrypt`/`argon2` (Salting & Cost Factor)",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-24-4.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Why SHA-256/MD5 fail for passwords, Argon2id vs bcrypt trade-offs (memory hardness, 72-byte limit), per-user random salting against rainbow tables, cost factors, and non-blocking async hashing."
+    },
+    {
+      "id": "t-24-5",
+      "chapterId": "c-24-2",
+      "title": "Server Sessions vs JWT (Access + Refresh Tokens, Rotation & Revocation)",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-24-5.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Stateful Redis/DB sessions vs stateless JWTs, Base64URL header.payload.signature anatomy, algorithm allowlists, short-lived access + rotating hashed refresh tokens, reuse detection, and revocation."
+    },
+    {
+      "id": "t-24-6",
+      "chapterId": "c-24-2",
+      "title": "`HttpOnly; Secure; SameSite` Cookies vs `Authorization: Bearer` Headers",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-24-6.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "XSS and CSRF trade-offs between HttpOnly/Secure/SameSite cookies and Authorization: Bearer headers, cookie path/maxAge scoping, avoiding localStorage for JWTs, and the hybrid SPA auth pattern."
+    },
+    {
+      "id": "t-24-7",
+      "chapterId": "c-24-2",
+      "title": "RBAC, Resource Ownership Checks & OAuth 2.0 / Social Login Overview",
+      "difficulty": "Intermediate",
+      "orderIndex": 4,
+      "file": "t-24-7.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "AuthN (401) vs AuthZ (403), server-enforced RBAC middleware, IDOR/BOLA ownership checks, OAuth 2.0 Authorization Code + PKCE flow, OIDC id_token, state validation, and safe email linking."
+    },
+    {
+      "id": "t-24-8",
+      "chapterId": "c-24-3",
+      "title": "SQL & NoSQL Injection Prevention + Input Sanitization",
+      "difficulty": "Intermediate",
+      "orderIndex": 1,
+      "file": "t-24-8.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "SQL injection vs MongoDB operator injection ($ne, $where, ReDoS), parameterized queries, dynamic ORDER BY allowlists, strict Zod type validation, mass assignment prevention, and regex escaping."
+    },
+    {
+      "id": "t-24-9",
+      "chapterId": "c-24-3",
+      "title": "XSS (Stored, Reflected, DOM), Content Security Policy (CSP) & Safe Rendering",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-24-9.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Stored, reflected, and DOM-based XSS vectors, React auto-escaping caveats (dangerouslySetInnerHTML, javascript: URLs), DOMPurify allowlist sanitization, and Content Security Policy via helmet."
+    },
+    {
+      "id": "t-24-10",
+      "chapterId": "c-24-3",
+      "title": "CSRF Defenses, Clickjacking & `helmet` Security Headers",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-24-10.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "How cookie-based CSRF attacks work, SameSite/CSRF token/Origin verification defenses, read-only GET semantics, clickjacking protection with frame-ancestors, and helmet security headers."
+    },
+    {
+      "id": "t-24-11",
+      "chapterId": "c-24-3",
+      "title": "Rate Limiting, Brute-Force Protection, SSRF & Secret Hygiene",
+      "difficulty": "Advanced",
+      "orderIndex": 4,
+      "file": "t-24-11.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Endpoint-tiered rate limiting (IP + email), trust proxy accuracy, SSRF protections (HTTPS allowlist, private IP/IMDS blocking, redirect handling), secret scanning/rotation, log redaction, and dependency audits."
+    }
+  ]
+}

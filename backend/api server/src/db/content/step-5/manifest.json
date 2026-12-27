@@ -1,0 +1,227 @@
+{
+  "stepId": "step-5",
+  "title": "Step 5: CSS3 & Responsive Design",
+  "notesPolicy": "Original Buildora Markdown notes aligned strictly to official GeeksforGeeks CSS3, Layout (Flexbox/Grid), Responsive Design, Animations, and Accessibility concepts. Related concepts link internally via topic://.",
+  "topics": [
+    {
+      "id": "t-5-1",
+      "chapterId": "c-5-1",
+      "title": "Inline, Internal & External CSS Architecture",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-5-1.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Comparison of inline, internal (<style>), and external (<link>) CSS attachment methods, caching and specificity trade-offs, modular stylesheet ordering, @layer hint, and why CSS @import waterfalls hurt rendering performance."
+    },
+    {
+      "id": "t-5-2",
+      "chapterId": "c-5-1",
+      "title": "Simple, Combinator, Attribute, Pseudo-Class & Pseudo-Element Selectors",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-5-2.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Right-to-left selector matching, all CSS selector families (simple, grouping, combinators, attribute matching, pseudo-classes including :is()/:where()/:has(), pseudo-elements ::before/::after), and :nth-child vs :nth-of-type."
+    },
+    {
+      "id": "t-5-3",
+      "chapterId": "c-5-1",
+      "title": "Cascade, Inheritance & Specificity Calculation",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-5-3.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Full CSS Cascade conflict resolution order (origin/!important, @layer, specificity tuple, source order), non-carrying specificity scoring, inherited vs non-inherited properties, inherit/initial/unset/revert, and @layer control."
+    },
+    {
+      "id": "t-5-4",
+      "chapterId": "c-5-1",
+      "title": "Colors (`HEX`, `RGB`, `HSL`), Backgrounds, Borders & Gradients",
+      "difficulty": "Beginner",
+      "orderIndex": 4,
+      "file": "t-5-4.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "HEX, RGB, HSL, OKLCH, and currentColor formats, layered backgrounds, linear/radial/conic gradients, background-size cover vs contain, border vs outline vs box-shadow, and border-radius pill/circle patterns."
+    },
+    {
+      "id": "t-5-5",
+      "chapterId": "c-5-2",
+      "title": "Content, Padding, Border, Margin & `box-sizing: border-box`",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-5-5.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Box model concentric layers ASCII diagram, content-box vs border-box math comparison, universal reset including pseudo-elements, padding vs margin differences, shorthand clock order, and logical spacing properties."
+    },
+    {
+      "id": "t-5-6",
+      "chapterId": "c-5-2",
+      "title": "Margin Collapsing & `overflow` Control",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-5-6.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Vertical margin collapsing scenarios (siblings, parent-child, empty blocks, negative margins), preventing collapse with BFC/flow-root/gap, and overflow comparison (visible, hidden, clip, scroll, auto) including sticky preservation."
+    },
+    {
+      "id": "t-5-7",
+      "chapterId": "c-5-2",
+      "title": "CSS Units (`px`, `%`, `em`, `rem`, `vw`, `vh`, `ch`, `clamp()`)",
+      "difficulty": "Beginner",
+      "orderIndex": 3,
+      "file": "t-5-7.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Absolute vs relative CSS units reference table, em compounding trap vs rem, mobile dynamic viewport units (dvh/svh), ch prose readability, fluid clamp()/min()/max() sizing, and why width: 100vw causes scrollbars."
+    },
+    {
+      "id": "t-5-8",
+      "chapterId": "c-5-2",
+      "title": "Web Fonts, `font-weight`, `line-height`, Text Styling & Truncation",
+      "difficulty": "Beginner",
+      "orderIndex": 4,
+      "file": "t-5-8.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "@font-face WOFF2 variable fonts, font-display strategies (swap vs block vs optional, FOIT vs FOUT), unitless line-height inheritance, tabular-nums, single-line ellipsis truncation, multi-line line-clamp, and overflow-wrap."
+    },
+    {
+      "id": "t-5-9",
+      "chapterId": "c-5-3",
+      "title": "Display Modes (`block`, `inline`, `inline-block`, `none`)",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-5-9.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Block vs inline vs inline-block vs none comparison matrix, modern outer/inner display modes (flex, grid, flow-root, contents), inline-block whitespace quirk, and fixing baseline descender gaps under images."
+    },
+    {
+      "id": "t-5-10",
+      "chapterId": "c-5-3",
+      "title": "Positioning (`static`, `relative`, `absolute`, `fixed`, `sticky`)",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-5-10.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "All five position values compared by normal flow and containing block, relative parent + absolute child anchor pattern, transform/filter hijacking fixed position, inset shorthand, and debugging common sticky failures."
+    },
+    {
+      "id": "t-5-11",
+      "chapterId": "c-5-3",
+      "title": "Stacking Contexts & `z-index` Debugging",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-5-11.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Why z-index 9999 loses across stacking contexts, 6-layer paint order, implicit stacking context triggers (opacity < 1, transform, filter, sticky), isolation: isolate, semantic z-index token scale, and native <dialog> top layer."
+    },
+    {
+      "id": "t-5-12",
+      "chapterId": "c-5-4",
+      "title": "Main Axis vs Cross Axis & Container Properties",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-5-12.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "1D Flexbox axes diagram (row vs column), container properties (flex-direction, flex-wrap, flex-flow, justify-content, align-items, align-content, gap), and visual comparison of space-between/around/evenly."
+    },
+    {
+      "id": "t-5-13",
+      "chapterId": "c-5-4",
+      "title": "Flex Item Properties (`flex-grow`, `flex-shrink`, `flex-basis`, `align-self`, `order`)",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-5-13.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Flex item sizing properties, decoding flex shorthand (initial, 1, auto, none), worked free-space distribution math example, align-self overrides, and accessibility warning on visual order reordering."
+    },
+    {
+      "id": "t-5-14",
+      "chapterId": "c-5-4",
+      "title": "Production Flexbox Patterns (Navbars, Centering, Card Rows & `min-width: 0`)",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-5-14.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Practical Flexbox recipes: auto-margin navbar split, true centering, sticky-footer app shell, equal-height card rows with pinned footers, and fixing the min-width: 0 overflow/truncation bug."
+    },
+    {
+      "id": "t-5-15",
+      "chapterId": "c-5-5",
+      "title": "Explicit vs Implicit Grid, `fr`, `minmax()`, `repeat()` & `auto-fit`/`auto-fill`",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-5-15.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "2D CSS Grid explicit vs implicit tracks ASCII diagram, fr unit vs %, repeat(), minmax(min(), 1fr) overflow guard, minmax(0, 1fr) equality fix, and auto-fit vs auto-fill behavior on underfilled rows."
+    },
+    {
+      "id": "t-5-16",
+      "chapterId": "c-5-5",
+      "title": "Grid Placement (`grid-column`, `grid-row`, `grid-template-areas`)",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-5-16.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Line-based placement with positive/negative indices (1 / -1), span keyword, intentional overlapping cells, mobile-to-desktop grid-template-areas Holy Grail layout, and rectangular area syntax rules."
+    },
+    {
+      "id": "t-5-17",
+      "chapterId": "c-5-5",
+      "title": "Grid Alignment, Grid vs Flexbox & `subgrid` Overview",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-5-17.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "All 6 Grid alignment properties and place-* shorthands, Grid vs Flexbox decision matrix (1D content-first vs 2D layout-first), and CSS subgrid for aligning nested card titles, bodies, and footers across rows."
+    },
+    {
+      "id": "t-5-18",
+      "chapterId": "c-5-6",
+      "title": "Mobile-First Design & Breakpoint Strategy",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-5-18.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Progressive enhancement mobile-first CSS (min-width) vs desktop-first (max-width), required viewport meta tag, semantic content-driven breakpoint tiers (sm/md/lg/xl), and combining breakpoints with fluid sizing."
+    },
+    {
+      "id": "t-5-19",
+      "chapterId": "c-5-6",
+      "title": "Media Queries (`@media`) & Container Queries (`@container`)",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-5-19.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "@media range syntax, preference/pointer/print queries, reusable component layouts via @container (container-type: inline-size), named containers, and container query units (cqi/cqb)."
+    },
+    {
+      "id": "t-5-20",
+      "chapterId": "c-5-6",
+      "title": "CSS Custom Properties (Variables) & Dark/Light Theming",
+      "difficulty": "Beginner",
+      "orderIndex": 3,
+      "file": "t-5-20.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Runtime CSS custom properties vs compile-time Sass variables, primitive-to-semantic token architecture, light/dark theming with color-scheme + prefers-color-scheme + [data-theme], var() fallbacks, and JS updates."
+    },
+    {
+      "id": "t-5-21",
+      "chapterId": "c-5-6",
+      "title": "Transforms, Transitions, Keyframe Animations & `prefers-reduced-motion`",
+      "difficulty": "Intermediate",
+      "orderIndex": 4,
+      "file": "t-5-21.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "60fps compositor budget (transform/opacity vs reflow properties), transitions vs @keyframes animations, animation-fill-mode: forwards, cautious will-change usage, and mandatory prefers-reduced-motion accessibility guard."
+    },
+    {
+      "id": "t-5-22",
+      "chapterId": "c-5-6",
+      "title": "Contrast, `:focus-visible` Rings & Responsive Media (`aspect-ratio`, `object-fit`)",
+      "difficulty": "Beginner",
+      "orderIndex": 5,
+      "file": "t-5-22.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "WCAG 2.1 AA/AAA color contrast ratios, keyboard-friendly :focus-visible outlines with outline-offset, accessible .sr-only utility, CLS prevention via aspect-ratio, and object-fit/object-position comparison table."
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "stepId": "step-13",
+  "title": "Step 13: Tailwind CSS",
+  "notesPolicy": "Original Buildora Markdown notes aligned strictly to official GeeksforGeeks Web Technology, CSS, and Tailwind CSS concepts. Related concepts link internally via topic://.",
+  "topics": [
+    {
+      "id": "t-13-1",
+      "chapterId": "c-13-1",
+      "title": "Installing & Configuring Tailwind CSS in a React + Vite Project",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-13-1.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Utility-first CSS model, installing Tailwind CSS v4 with @tailwindcss/vite, v4 vs v3 config comparison, static class scanning rules (avoiding dynamic interpolation), Preflight reset, and CSS @layer isolation."
+    },
+    {
+      "id": "t-13-2",
+      "chapterId": "c-13-1",
+      "title": "Spacing, Sizing, Typography, Colors & Border/Shadow Utilities",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-13-2.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Tailwind 0.25rem spacing scale, logical spacing utilities, sizing with min-h-dvh and size-*, typography with tabular-nums and line-clamp, opacity modifiers, and border vs ring vs outline trade-offs."
+    },
+    {
+      "id": "t-13-3",
+      "chapterId": "c-13-1",
+      "title": "Responsive Prefixes (`sm:`, `md:`, `lg:`, `xl:`) & State Variants (`hover:`, `focus-visible:`, `group-hover:`)",
+      "difficulty": "Beginner",
+      "orderIndex": 3,
+      "file": "t-13-3.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Mobile-first min-width breakpoints, interactive and accessibility variants (hover, active, focus-visible, disabled, group-hover, peer-*, aria-*, motion-safe), and Tailwind v4 @container queries."
+    },
+    {
+      "id": "t-13-4",
+      "chapterId": "c-13-2",
+      "title": "Flexbox & Grid Layouts with Tailwind Utilities",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-13-4.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Choosing Flexbox vs CSS Grid, responsive navbar and bento dashboard grid patterns, auto-fit responsive tracks, gap over child margins, and preventing overflow bugs with min-w-0 and shrink-0."
+    },
+    {
+      "id": "t-13-5",
+      "chapterId": "c-13-2",
+      "title": "Dark/Light Theming via CSS Variables & `@theme` Tokens",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-13-5.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Semantic CSS variable tokens mapped via Tailwind v4 @theme inline, @custom-variant dark attribute switching, media vs manual toggle trade-offs, flash-free theme hydration, and React ThemeToggle component."
+    },
+    {
+      "id": "t-13-6",
+      "chapterId": "c-13-2",
+      "title": "Arbitrary Values, Conditional Helpers (`clsx`/`cn`) & Reusable UI Primitives",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-13-6.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Bracket arbitrary value syntax and promotion guidelines, resolving conflicting utility overrides with clsx + tailwind-merge (cn helper), building variant-typed Button primitives with ComponentPropsWithoutRef, and avoiding @apply overuse."
+    }
+  ]
+}

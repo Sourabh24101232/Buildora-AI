@@ -1,0 +1,97 @@
+{
+  "stepId": "step-22",
+  "title": "Step 22: SQL & PostgreSQL Essentials",
+  "notesPolicy": "Original Buildora Markdown notes aligned strictly to official GeeksforGeeks SQL, DBMS Normalization, ACID Transactions, Indexing, and PostgreSQL concepts. Related concepts link internally via topic://.",
+  "topics": [
+    {
+      "id": "t-22-1",
+      "chapterId": "c-22-1",
+      "title": "Tables, Primary Keys, Foreign Keys & Constraints (`UNIQUE`, `CHECK`, `NOT NULL`)",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-22-1.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "PostgreSQL constraint matrix (PRIMARY KEY, FOREIGN KEY, UNIQUE, NOT NULL, CHECK, DEFAULT) with SQLSTATE error codes, BIGINT identity vs UUID vs natural PKs, NUMERIC/TIMESTAMPTZ/TEXT type choices, and NULLS NOT DISTINCT quirk."
+    },
+    {
+      "id": "t-22-2",
+      "chapterId": "c-22-1",
+      "title": "Normalization (`1NF`, `2NF`, `3NF`) & When to Denormalize",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-22-2.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Insert/update/delete anomalies, 1NF/2NF/3NF definitions and schema refactor example, BCNF overview, normalized vs denormalized trade-offs, and intentional denormalization cases (snapshots, counters, materialized views)."
+    },
+    {
+      "id": "t-22-3",
+      "chapterId": "c-22-1",
+      "title": "Modeling 1:1, 1:N & N:N Relationships (Join Tables & Cascade Rules)",
+      "difficulty": "Beginner",
+      "orderIndex": 3,
+      "file": "t-22-3.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Modeling 1:1, 1:N, N:N join tables, and self-referencing hierarchies in PostgreSQL; ON DELETE rules (RESTRICT, CASCADE, SET NULL, SET DEFAULT); composite vs surrogate join PKs; and indexing reverse foreign keys."
+    },
+    {
+      "id": "t-22-4",
+      "chapterId": "c-22-2",
+      "title": "`SELECT`, `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY` & Pagination",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-22-4.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Logical SQL execution order, WHERE vs HAVING comparison, strict GROUP BY rules, COUNT(*)/COUNT(col)/COUNT(DISTINCT), and OFFSET vs PostgreSQL row-value keyset/cursor pagination."
+    },
+    {
+      "id": "t-22-5",
+      "chapterId": "c-22-2",
+      "title": "Joins (`INNER`, `LEFT`, `RIGHT`, `FULL` & Self Joins)",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-22-5.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "INNER, LEFT, RIGHT, FULL, CROSS, and self joins comparison matrix; anti-joins (LEFT JOIN + IS NULL); the LEFT JOIN ON vs WHERE trap; COUNT(o.id) vs COUNT(*); and Nested Loop, Hash, and Merge join algorithms."
+    },
+    {
+      "id": "t-22-6",
+      "chapterId": "c-22-2",
+      "title": "Subqueries, CTEs (`WITH`) & Window Functions (`ROW_NUMBER`, `RANK`, `DENSE_RANK`, `LAG`/`LEAD`)",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-22-6.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Subqueries vs CTEs vs Window Functions, ROW_NUMBER vs RANK vs DENSE_RANK tie handling, Top-N per group query, LAG/LEAD and running totals, PostgreSQL v12+ CTE inlining, and EXISTS vs NOT IN null safety."
+    },
+    {
+      "id": "t-22-7",
+      "chapterId": "c-22-3",
+      "title": "ACID Properties & Transaction Isolation Levels",
+      "difficulty": "Intermediate",
+      "orderIndex": 1,
+      "file": "t-22-7.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "ACID backed by WAL and MVCC, read phenomena (dirty, non-repeatable, phantom, write skew), PostgreSQL isolation levels matrix, ordered SELECT FOR UPDATE deadlock prevention, 40001 retries, and VACUUM bloat."
+    },
+    {
+      "id": "t-22-8",
+      "chapterId": "c-22-3",
+      "title": "B-Tree, Composite & Partial Indexes + `EXPLAIN ANALYZE`",
+      "difficulty": "Advanced",
+      "orderIndex": 2,
+      "file": "t-22-8.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "B-Tree, composite, partial, covering (INCLUDE), GIN, and Hash indexes; reading EXPLAIN (ANALYZE, BUFFERS) scan types; CREATE INDEX CONCURRENTLY; expression indexes; and why planners skip indexes."
+    },
+    {
+      "id": "t-22-9",
+      "chapterId": "c-22-3",
+      "title": "Parameterized Queries (`pg` / Prisma), SQL Injection Prevention & Migrations",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-22-9.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "pg Pool vs Prisma ORM, parameterized queries ($1 / Prisma.sql) preventing SQL injection, client.release() safety, SQLSTATE HTTP error mapping, allowlisting dynamic sort columns, N+1 avoidance, and expand-and-contract migrations."
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "stepId": "step-30",
+  "title": "Step 30: System Design Basics for MERN Freshers",
+  "notesPolicy": "Original Buildora Markdown notes aligned strictly to GeeksforGeeks System Design fundamentals and SDE-1 MERN interview patterns. Related concepts link internally via topic://.",
+  "topics": [
+    {
+      "id": "t-30-1",
+      "chapterId": "c-30-1",
+      "title": "Vertical vs Horizontal Scaling, Load Balancing & Stateless Servers",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-30-1.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Vertical vs horizontal scaling trade-offs, eliminating single points of failure, stateless Express architecture (externalizing sessions, uploads, rate limits, and Socket.io state), load balancing placement, capacity framing, and graceful shutdowns."
+    },
+    {
+      "id": "t-30-2",
+      "chapterId": "c-30-1",
+      "title": "Database Read Replicas, Partitioning, Sharding & Replication Lag",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-30-2.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Scaling database reads with primary-replica topologies, mitigating replication lag (read-your-own-writes, monotonic reads), vertical vs horizontal partitioning vs sharding, shard key hotspots, consistent hashing, and delaying sharding pragmatically."
+    },
+    {
+      "id": "t-30-3",
+      "chapterId": "c-30-1",
+      "title": "Multi-Layer Caching (Browser, CDN, Redis, DB Buffer) & Invalidation Strategies",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-30-3.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Four caching layers (Browser, CDN, Redis, DB Buffer Pool), cache-aside vs read-through vs write-through vs write-back, why deleting beats overwriting on write, LRU/LFU/TTL eviction, and preventing stampede, penetration, and avalanche."
+    },
+    {
+      "id": "t-30-4",
+      "chapterId": "c-30-2",
+      "title": "Rate Limiting Algorithms (Token Bucket & Sliding Window)",
+      "difficulty": "Intermediate",
+      "orderIndex": 1,
+      "file": "t-30-4.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Fixed window, leaky bucket, token bucket, sliding window log, and sliding window counter trade-offs; atomic Redis Lua scripts for distributed MERN rate limiting; key selection, fail-open vs fail-closed behavior, and HTTP 429 + Retry-After semantics."
+    },
+    {
+      "id": "t-30-5",
+      "chapterId": "c-30-2",
+      "title": "Pagination at Scale (Offset vs Cursor) & Idempotency Keys",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-30-5.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Offset vs cursor/keyset pagination performance and stability, composite unique tie-breakers, opaque Base64 cursors, limit+1 hasMore checks, and safe POST retries using unique DB-enforced Idempotency-Key records with payload hashing and TTL cleanup."
+    },
+    {
+      "id": "t-30-6",
+      "chapterId": "c-30-2",
+      "title": "Async Message Queues, Retries with Exponential Backoff & Webhooks",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-30-6.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Decoupling slow work with queues and workers, at-least-once delivery requiring idempotent consumers, Dead-Letter Queues (DLQs), queue vs pub/sub, retries with exponential backoff and jitter, and secure HMAC-verified inbound/outbound webhooks."
+    },
+    {
+      "id": "t-30-7",
+      "chapterId": "c-30-3",
+      "title": "Case Study: URL Shortener (Hashing, Redirects, Caching & Analytics)",
+      "difficulty": "Intermediate",
+      "orderIndex": 1,
+      "file": "t-30-7.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "End-to-end URL shortener design covering Base62 math, capacity estimates, collision handling (hash truncation vs range allocator vs KGS), 301 vs 302 redirect semantics, Redis cache-aside reads, async click analytics queues, and abuse prevention."
+    },
+    {
+      "id": "t-30-8",
+      "chapterId": "c-30-3",
+      "title": "Case Study: Real-Time Chat App (WebSockets, Redis Pub/Sub & Storage)",
+      "difficulty": "Advanced",
+      "orderIndex": 2,
+      "file": "t-30-8.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Real-time chat architecture combining WebSocket gateways scaled with Redis Pub/Sub, REST + cursor pagination for history, Snowflake/ULID message ordering, delivery/read watermarks, TTL-based presence heartbeats, and offline push notifications."
+    },
+    {
+      "id": "t-30-9",
+      "chapterId": "c-30-3",
+      "title": "Case Study: E-Commerce Checkout / Flash Sale (Locking, ACID & Queues)",
+      "difficulty": "Advanced",
+      "orderIndex": 3,
+      "file": "t-30-9.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Flash-sale checkout design preventing overselling via atomic conditional updates, pessimistic/optimistic locking, CHECK constraints, Redis Lua pre-reservation, two-phase reservation expiry, idempotent webhook state transitions, and virtual waiting queues."
+    },
+    {
+      "id": "t-30-10",
+      "chapterId": "c-30-3",
+      "title": "Case Study: Social Feed (Fan-Out on Write vs Read & Cursor Pagination)",
+      "difficulty": "Advanced",
+      "orderIndex": 4,
+      "file": "t-30-10.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Social timeline design comparing fan-out on write vs read and converging on hybrid push-pull for celebrity accounts, storing lightweight postId pointers in Redis sorted sets, batch hydration, cursor pagination, and TTL pruning for inactive users."
+    }
+  ]
+}

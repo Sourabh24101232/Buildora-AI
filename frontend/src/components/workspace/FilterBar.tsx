@@ -7,10 +7,10 @@ export type StatusFilter = 'all' | 'lectures' | 'projects' | 'starred' | 'comple
 
 const PHASE_FILTERS: ReadonlyArray<{ id: PhaseFilter; label: string }> = [
   { id: 'all', label: 'All Phases' },
-  { id: 1, label: 'Phase 1: Web & Layout' },
-  { id: 2, label: 'Phase 2: JS & React' },
-  { id: 3, label: 'Phase 3: Backend & Auth' },
-  { id: 4, label: 'Phase 4: DBs & Enterprise' },
+  { id: 1, label: 'Phase 1: Web Foundations' },
+  { id: 2, label: 'Phase 2: JS, TS, React & Tailwind' },
+  { id: 3, label: 'Phase 3: Backend, DBs & Security' },
+  { id: 4, label: 'Phase 4: Next.js, DevOps & Design' },
 ];
 
 interface FilterBarProps {

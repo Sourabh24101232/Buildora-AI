@@ -12,7 +12,6 @@ import {
 import { HallOfCraftsmanshipTab } from '@/components/workspace/HallOfCraftsmanshipTab';
 import { ProjectAuditPanel } from '@/components/workspace/ProjectAuditPanel';
 import { ProjectSpecsChecklist } from '@/components/workspace/ProjectSpecsChecklist';
-import { NoteReaderDrawer } from '@/components/workspace/NoteReaderDrawer';
 import {
   ProjectStepCard,
   type ProjectSubTab,
@@ -26,7 +25,6 @@ import { useTelemetryHeartbeat } from '@/hooks/useTelemetryHeartbeat';
 import {
   ApiClientError,
   curriculumApi,
-  notesApi,
   progressApi,
   projectsApi,
   telemetryApi,
@@ -148,9 +146,6 @@ export default function WorkspacePage() {
   const [hallRefreshKeys, setHallRefreshKeys] = useState<Record<string, number>>({});
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [jumpHistory, setJumpHistory] = useState<Record<string, { topicId: string; title: string }>>({});
-  const [readerTopicId, setReaderTopicId] = useState<string | null>(null);
-  const [readerHistory, setReaderHistory] = useState<Array<{ topicId: string; title: string }>>([]);
-  const [readerLoading, setReaderLoading] = useState<boolean>(false);
 
   const handleNotesUpdated = useCallback((topicId: string, loadedNotes: TopicNotesResponse) => {
     setNotesByTopic((prev) => ({
@@ -337,58 +332,6 @@ export default function WorkspacePage() {
     },
     [findTopicLocation]
   );
-
-  const ensureNotesLoaded = useCallback(
-    async (topicId: string): Promise<TopicNotesResponse | null> => {
-      const cached = notesByTopic[topicId];
-      if (cached) return cached;
-      setReaderLoading(true);
-      try {
-        const fetched = await notesApi.getTopicNotes(topicId, { getToken });
-        setNotesByTopic((prev) => ({ ...prev, [topicId]: fetched }));
-        return fetched;
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Unable to load topic notes.');
-        return null;
-      } finally {
-        setReaderLoading(false);
-      }
-    },
-    [getToken, notesByTopic]
-  );
-
-  const handleOpenReader = useCallback((loadedNotes: TopicNotesResponse) => {
-    setNotesByTopic((prev) => ({ ...prev, [loadedNotes.topicId]: loadedNotes }));
-    setReaderHistory([]);
-    setReaderTopicId(loadedNotes.topicId);
-  }, []);
-
-  const handleReaderNavigateTopic = useCallback(
-    async (targetTopicId: string) => {
-      const location = findTopicLocation(targetTopicId);
-      if (!location) {
-        toast.error('Linked topic was not found in the current syllabus.');
-        return;
-      }
-      if (readerTopicId && readerTopicId !== targetTopicId) {
-        const prevTitle =
-          notesByTopic[readerTopicId]?.title ?? findTopicLocation(readerTopicId)?.topic.title ?? 'Previous Topic';
-        setReaderHistory((prev) => [...prev, { topicId: readerTopicId, title: prevTitle }]);
-      }
-      setReaderTopicId(targetTopicId);
-      await ensureNotesLoaded(targetTopicId);
-    },
-    [ensureNotesLoaded, findTopicLocation, notesByTopic, readerTopicId]
-  );
-
-  const handleReaderGoBack = useCallback(() => {
-    setReaderHistory((prev) => {
-      if (prev.length === 0) return prev;
-      const last = prev[prev.length - 1];
-      setReaderTopicId(last.topicId);
-      return prev.slice(0, -1);
-    });
-  }, []);
 
   const applyTopicMutation = (
     current: CurriculumResponse,
@@ -865,7 +808,6 @@ export default function WorkspacePage() {
                         : undefined
                     }
                     onNavigateTopic={handleNavigateToTopic}
-                    onOpenReader={handleOpenReader}
                     onNotesUpdated={handleNotesUpdated}
                   />
                 );
@@ -942,22 +884,6 @@ export default function WorkspacePage() {
           <ArrowUp className="w-4 h-4" />
         </button>
       )}
-
-      {/* Optional Full Reader Drawer with Table of Contents */}
-      <NoteReaderDrawer
-        isOpen={readerTopicId !== null}
-        notes={readerTopicId ? (notesByTopic[readerTopicId] ?? null) : null}
-        loading={readerLoading}
-        difficulty={readerTopicId ? findTopicLocation(readerTopicId)?.topic.difficulty : undefined}
-        canGoBack={readerHistory.length > 0}
-        backTitle={readerHistory[readerHistory.length - 1]?.title}
-        onGoBack={handleReaderGoBack}
-        onClose={() => {
-          setReaderTopicId(null);
-          setReaderHistory([]);
-        }}
-        onNavigateTopic={(targetId) => void handleReaderNavigateTopic(targetId)}
-      />
     </div>
   );
 }

@@ -1,0 +1,77 @@
+{
+  "stepId": "step-27",
+  "title": "Step 27: Next.js (App Router & Full-Stack React)",
+  "notesPolicy": "Original Buildora Markdown notes aligned strictly to official GeeksforGeeks Next.js App Router, React Server Components, Rendering, Route Handlers, Server Actions, and Web Performance concepts. Related concepts link internally via topic://.",
+  "topics": [
+    {
+      "id": "t-27-1",
+      "chapterId": "c-27-1",
+      "title": "File-Based Routing, Nested `layout.tsx`, `loading.tsx`, `error.tsx` & Dynamic Segments",
+      "difficulty": "Beginner",
+      "orderIndex": 1,
+      "file": "t-27-1.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "App Router directory conventions, nesting hierarchy of layout/template/error/loading/page/not-found files, dynamic and catch-all segments, route groups, private folders, async params, and why error.tsx must be a Client Component."
+    },
+    {
+      "id": "t-27-2",
+      "chapterId": "c-27-1",
+      "title": "`Link`, `useRouter`, Metadata & SEO (`generateMetadata`, `sitemap`, Open Graph)",
+      "difficulty": "Beginner",
+      "orderIndex": 2,
+      "file": "t-27-2.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Declarative prefetching with Link vs imperative navigation with useRouter/redirect, static metadata and async generateMetadata, title templates, Open Graph previews, and app/sitemap.ts and app/robots.ts conventions."
+    },
+    {
+      "id": "t-27-3",
+      "chapterId": "c-27-2",
+      "title": "React Server Components (RSC) vs `use client` Boundaries",
+      "difficulty": "Intermediate",
+      "orderIndex": 1,
+      "file": "t-27-3.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Server vs Client Component execution and bundle matrix, placing 'use client' boundaries at interactive leaves, composing Server Components inside Client Components via children, serialization rules, DTO hygiene, and server-only guards."
+    },
+    {
+      "id": "t-27-4",
+      "chapterId": "c-27-2",
+      "title": "SSR, SSG, ISR, Streaming with `Suspense` & Cache Revalidation",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-27-4.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Per-route SSG, ISR, SSR, and streaming RSC with Suspense boundaries, generateStaticParams, time-based stale-while-revalidate caching, on-demand revalidateTag/revalidatePath invalidation, and dynamic opt-in via request APIs."
+    },
+    {
+      "id": "t-27-5",
+      "chapterId": "c-27-3",
+      "title": "API `route.ts` Handlers & Runtime Validation with Zod",
+      "difficulty": "Intermediate",
+      "orderIndex": 1,
+      "file": "t-27-5.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Web-standard Request/Response HTTP method handlers in app/api/**/route.ts, Zod validation and malformed JSON handling, ownership checks on dynamic segments, raw-body webhook HMAC verification, and Route Handlers vs Server Actions."
+    },
+    {
+      "id": "t-27-6",
+      "chapterId": "c-27-3",
+      "title": "Server Actions, Optimistic Updates & Keeping Secrets Strictly Server-Only",
+      "difficulty": "Intermediate",
+      "orderIndex": 2,
+      "file": "t-27-6.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Authoring 'use server' actions with mandatory auth/RBAC/Zod validation, optimistic UI using useOptimistic and useTransition, preventing NEXT_PUBLIC_ secret leaks, CSRF/origin checks, and avoiding Server Actions for read waterfalls."
+    },
+    {
+      "id": "t-27-7",
+      "chapterId": "c-27-3",
+      "title": "Middleware/Proxy Guards & Media/Font Optimization (`next/image`, `next/font`)",
+      "difficulty": "Intermediate",
+      "orderIndex": 3,
+      "file": "t-27-7.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "Lightweight optimistic routing guards and security headers in middleware.ts/proxy.ts, defense-in-depth verification on the server, responsive next/image optimization with remotePatterns allowlisting, and zero-CLS self-hosted next/font setup."
+    }
+  ]
+}

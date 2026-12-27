@@ -1,7 +1,7 @@
 {
   "stepId": "step-1",
-  "title": "Step 1: Web & Browser Basics",
-  "notesPolicy": "Original Buildora Markdown notes aligned strictly to official GeeksforGeeks Web Technology, Computer Networks, Browser Rendering, Security, Node.js/npm, and DevTools concepts. No external GFG hyperlinks in UI; related concepts link internally via topic://.",
+  "title": "Step 1: Web Fundamentals & How the Internet Works",
+  "notesPolicy": "Original Buildora Markdown notes aligned strictly to official GeeksforGeeks Web Technology, Computer Networks, Browser Rendering, Security, and DevTools concepts. Related concepts link internally via topic://.",
   "topics": [
     {
       "id": "t-1-1",
@@ -34,21 +34,11 @@
       "aiSummary": "TCP vs UDP trade-offs, 3-way handshake (SYN, SYN-ACK, ACK), sequence/acknowledgment numbers, 4-way teardown (FIN/ACK), flow control vs congestion control, retransmission, and real-world use cases."
     },
     {
-      "id": "t-1-3",
-      "chapterId": "c-1-1",
-      "title": "HTTPS, TLS 1.3 Encryption & Digital Certificates",
-      "difficulty": "Intermediate",
-      "orderIndex": 4,
-      "file": "t-1-3.md",
-      "sourceStatus": "gfg_aligned",
-      "aiSummary": "How HTTPS wraps HTTP inside TLS for confidentiality, integrity, and authentication; symmetric vs asymmetric encryption; X.509 certificates and CA chain of trust; TLS 1.2 (2-RTT) vs TLS 1.3 (1-RTT/0-RTT); HSTS and mixed content."
-    },
-    {
       "id": "t-1-4",
       "chapterId": "c-1-1",
       "title": "URL Anatomy, Query Strings, Fragments & Percent-Encoding",
       "difficulty": "Beginner",
-      "orderIndex": 5,
+      "orderIndex": 4,
       "file": "t-1-4.md",
       "sourceStatus": "gfg_aligned",
       "aiSummary": "URI vs URL vs URN, full URL anatomy (scheme, authority, host, port, path, query, fragment), common ports (80, 443, 22, 5432), client-only fragments, percent-encoding, and encodeURI vs encodeURIComponent."
@@ -92,6 +82,16 @@
       "file": "t-1-8.md",
       "sourceStatus": "gfg_aligned",
       "aiSummary": "Request, response, and representation headers, Content-Type/Accept negotiation, gzip/brotli compression, Cache-Control directives (public, private, no-cache, no-store, max-age, s-maxage, immutable), ETag/If-None-Match 304 validation, and Vary."
+    },
+    {
+      "id": "t-1-3",
+      "chapterId": "c-1-2",
+      "title": "HTTPS, TLS 1.3 Encryption & Digital Certificates",
+      "difficulty": "Intermediate",
+      "orderIndex": 5,
+      "file": "t-1-3.md",
+      "sourceStatus": "gfg_aligned",
+      "aiSummary": "How HTTPS wraps HTTP inside TLS for confidentiality, integrity, and authentication; symmetric vs asymmetric encryption; X.509 certificates and CA chain of trust; TLS 1.2 (2-RTT) vs TLS 1.3 (1-RTT/0-RTT); HSTS and mixed content."
     },
     {
       "id": "t-1-9",
@@ -194,28 +194,8 @@
       "aiSummary": "Complete SDE-1 interview walkthrough tracing every stage from typing a URL to pixels on screen: URL parsing, HSTS/cache check, DNS lookup, TCP 3-way handshake, TLS handshake, HTTP request, load balancer/server processing, HTTP response, DOM/CSSOM/Render Tree/Layout/Paint/Composite, and JS execution."
     },
     {
-      "id": "t-1-17",
-      "chapterId": "c-1-5",
-      "title": "Command Line Interface (CLI), Shells & Process Ports Mastery",
-      "difficulty": "Beginner",
-      "orderIndex": 1,
-      "file": "t-1-17.md",
-      "sourceStatus": "gfg_aligned",
-      "aiSummary": "Terminal vs shell, PATH resolution, everyday file/search/process commands (bash/zsh & PowerShell), pipes and redirection, environment variables, TCP ports, and diagnosing EADDRINUSE."
-    },
-    {
-      "id": "t-1-18",
-      "chapterId": "c-1-5",
-      "title": "Node.js Runtime, npm / pnpm Workspaces, SemVer & Lockfiles",
-      "difficulty": "Beginner",
-      "orderIndex": 2,
-      "file": "t-1-18.md",
-      "sourceStatus": "gfg_aligned",
-      "aiSummary": "Node.js V8/libuv runtime overview, package.json anatomy, dependencies vs devDependencies vs peerDependencies, package-lock.json integrity, SemVer MAJOR.MINOR.PATCH with caret (^) and tilde (~), npm install vs npm ci, and npx."
-    },
-    {
       "id": "t-1-19",
-      "chapterId": "c-1-6",
+      "chapterId": "c-1-5",
       "title": "Chrome DevTools Deep Debugging (Elements, Console, Network, Lighthouse)",
       "difficulty": "Beginner",
       "orderIndex": 1,
@@ -225,7 +205,7 @@
     },
     {
       "id": "t-1-20",
-      "chapterId": "c-1-6",
+      "chapterId": "c-1-5",
       "title": "Bundlers (Vite/Turbopack), Transpilers, ESLint & Prettier Workflow",
       "difficulty": "Beginner",
       "orderIndex": 2,

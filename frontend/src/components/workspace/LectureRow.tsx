@@ -1,7 +1,7 @@
 'use client';
 
 import type { KeyboardEvent, MouseEvent, ReactNode } from 'react';
-import { BookOpen, CheckCircle2, Circle, Star } from 'lucide-react';
+import { CheckCircle2, Circle, Star } from 'lucide-react';
 import type { CurriculumTopicMeta, Difficulty } from '@/types/buildora';
 
 interface LectureRowProps {
@@ -90,11 +90,6 @@ export function LectureRow({
         </div>
 
         <div className="flex items-center flex-wrap gap-2.5 sm:gap-3 self-end sm:self-center shrink-0">
-          <span className="text-[10px] text-accent-gold uppercase tracking-wider flex items-center gap-1 opacity-85">
-            <BookOpen className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">{isNotesExpanded ? 'Hide Notes' : 'Notes'}</span>
-          </span>
-
           <span
             className={`text-[10px] uppercase tracking-wider px-2.5 py-1 rounded border font-semibold ${
               DIFFICULTY_STYLES[topic.difficulty]

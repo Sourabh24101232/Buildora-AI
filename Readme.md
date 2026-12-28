@@ -1,139 +1,309 @@
-# ✨ BUILDORA AI — Architecting Code Mastery
+<div align="center">
 
-**Buildora AI** is a full-stack, milestone-driven web engineering learning platform and AI-powered repository evaluation workspace. Built with a signature **Obsidian (`#0A0A0B`) & Soft Gold (`#D4AF37`)** light/dark design system and responsive mobile-first UI, it takes builders through a **4-phase, 35-step curriculum** (**124 modules**, **422 topics**, and **11 multi-track project milestones**) backed by contextual AI mentorship, automated GitHub repository audits, and a Live-Mirror Admin CMS.
+<img src="./frontend/src/app/icon.svg" alt="Buildora AI Logo" width="68" height="68" />
 
----
+# BUILDORA AI
 
-## 🎯 What Is Buildora AI?
+### *Move from Passive Reading to Verified Code.*
 
-Passive video tutorials leave architectural gaps when shipping real production software. **Buildora AI** replaces passive watching with a structured engineering pathway stored in PostgreSQL—pairing dual-layer reference/personal notes and a topic-grounded AI mentor with **4-category GitHub repository audits** and a score-gated peer craftsmanship showcase.
+A full-stack, milestone-driven **MERN & Full-Stack Engineering** platform that pairs a **31-step PostgreSQL-backed curriculum** and **651 interlinked Markdown deep-dives** with a **topic-grounded AI mentor**, **automated 4-category GitHub repository audits**, and a **Live-Mirror Admin CMS**.
 
----
+[![Live Demo](https://img.shields.io/badge/Live_App-buildora--ai--puce.vercel.app-D4AF37?style=for-the-badge&labelColor=0A0A0B)](https://buildora-ai-puce.vercel.app)
+[![CI](https://img.shields.io/github/actions/workflow/status/Sourabh24101232/Buildora-AI/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=0A0A0B)](https://github.com/Sourabh24101232/Buildora-AI/actions/workflows/ci.yml)
+[![API Status](https://img.shields.io/badge/API-Express_v5_on_Render-10B981?style=for-the-badge&labelColor=0A0A0B)](https://buildora-api-server.onrender.com/api/health)
+[![License: MIT](https://img.shields.io/badge/License-MIT-F4F4F5?style=for-the-badge&labelColor=0A0A0B)](./LICENSE)
 
-## 🚀 Implemented Features
+![Next.js 16](https://img.shields.io/badge/Next.js_16-0A0A0B?style=flat-square&logo=nextdotjs&logoColor=F4F4F5)
+![React 19](https://img.shields.io/badge/React_19-0A0A0B?style=flat-square&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-0A0A0B?style=flat-square&logo=typescript&logoColor=3178C6)
+![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_v4-0A0A0B?style=flat-square&logo=tailwindcss&logoColor=06B6D4)
+![Node.js 22](https://img.shields.io/badge/Node.js_22-0A0A0B?style=flat-square&logo=nodedotjs&logoColor=339933)
+![FastAPI](https://img.shields.io/badge/FastAPI-0A0A0B?style=flat-square&logo=fastapi&logoColor=009688)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL_16-0A0A0B?style=flat-square&logo=postgresql&logoColor=4169E1)
+![Google Gemini](https://img.shields.io/badge/Gemini_2.5-0A0A0B?style=flat-square&logo=googlegemini&logoColor=D4AF37)
+![Clerk Auth](https://img.shields.io/badge/Clerk_RBAC-0A0A0B?style=flat-square&logo=clerk&logoColor=F4F4F5)
 
-### 🔐 Authentication & Role-Based Access (Clerk + PostgreSQL)
-- **Username/Password & OAuth:** Complete Sign Up (`/sign-up`), Sign In (`/sign-in`), Forgot Password / Password Reset, plus **Google** and **GitHub** OAuth via Clerk (`@clerk/nextjs` & `@clerk/express`).
-- **Automatic PostgreSQL User Sync:** Express `requireAuth` / `optionalAuth` middleware verifies Clerk JWTs and upserts `clerk_user_id`, `username`, `email`, `avatar_url`, `github_handle`, and `role` into PostgreSQL `users`.
-- **Role-Gated Navigation & Defense-in-Depth RBAC:**
-  - The **Admin Console** navbar button is hidden from signed-out visitors and student accounts—shown only when `publicMetadata.role === "admin"`.
-  - Next.js `src/proxy.ts` protects `/workspace`, `/profile`, `/feedback`, and `/admin`, while Express `requireAdmin` enforces `role === "admin"` on all `/api/admin/*` routes (`401`/`403`).
-
-### 🏠 Public Landing, Telemetry, About Us & Feedback
-- **Home Page (`/`):** CMS-editable Hero, 4-part metrics bar, interactive **Architecture Preview** (*AI Repository Audit* vs. *Toggleable Topic Notes* tabs), and live footer telemetry (**Total Builders**, **Active Now**, **Visitors Today**) powered by session heartbeats (`POST /api/telemetry/heartbeat`).
-- **About Us (`/about`):** CMS-managed architectural philosophy, *"Our Purpose"* banner, 3 core pillars, clickable **Platform & Community Channels** (Instagram, LinkedIn, YouTube, or custom channels with uploaded/URL images), and **Platform Maintainers** cards.
-- **Verified Builder Feedback (`/feedback`):** Live 5-star rating summary & distribution bars, reviews feed, and authenticated review submission form (`General`, `Curriculum`, `Feature Request`, `Bug`).
-
-### 🧑‍💻 Student Curriculum Workspace (`/workspace`)
-- **35-Step Structured Pathway:**
-  - **24 Lecture Steps** organized as `Step → Lecture/Chapter → Topic` accordions (`124` modules, `422` topics) across **Phase 1–4**.
-  - **11 Project Milestones**, each offering **3 Implementation Variants** (`Beginner`, `Intermediate`, `Advanced` tracks) and interactive spec checklists (`X/Y Specs Checked`).
-- **Smart Navigation & Filtering:** *"Continue Where You Left Off"* resume banner, Phase quick-jump strip, live keyword search, status filters (*All*, *Lectures*, *Projects*, *Bookmarked ★*, *Completed*), Expand/Collapse All toggle, and floating Back-to-Top button.
-- **Single-View Dual Notes System:** Lazy-loaded per topic (`GET /api/topics/:topicId/notes`) with a **Platform | Personal** switch, inline personal-note editing (`PUT`), and 1-click reset to official defaults (`DELETE`).
-- **Contextual "Ask Buildora AI" Mentor:** Embedded inside every expanded topic notes panel—pre-loaded with the topic’s title and `platform_notes` context, quick prompts (*Real-world production bug*, *Quiz me with 2 interview questions*), SHA-256 PostgreSQL response caching (`ai_qa_cache`), and per-user rate limiting (`20 req/min`).
-- **4-Category AI GitHub Repository Audit:** Submit a public GitHub repo URL (`POST /api/projects/:stepId/audit`, `10 req/min` limit) for automated `0–100` scoring, score deltas, and improvement tips across:
-  1. **Code Architecture & Syntax**
-  2. **Requirements & Spec Alignment**
-  3. **Best Practices & Security**
-  4. **UI Precision & Accessibility**
-- **Hall of Craftsmanship:** Projects scoring **≥ 90** unlock an opt-in **Showcase Repository** toggle (`PATCH /api/projects/:stepId/showcase`), publishing their architecture and learnings to that step’s peer showcase tab.
-
-### 📊 Builder Profile & Activity Heatmap (`/profile`)
-- **Verified Builder Dossier:** Displays avatar, GitHub handle, track progress percentage, `Completed` / `Avg Score` / `Custom Notes` tiles, and Clerk account/password management modal.
-- **52-Week (365-Day) Visiting Streak Heatmap:** Calendar-aligned activity grid backed by PostgreSQL `daily_visits` with **Current Streak**, **Longest Streak**, and **Active Visits**.
-- **Project Scorecard Grid:** Lists all 11 project milestones with AI scores (or `Pending`), selected tracks, repository URLs, key architectural learnings, and deep links back into `/workspace?step=...`.
-
-### 🛠️ Live-Mirror Admin Console (`/admin`)
-- **Exact Live-Mirror CMS:** Mirrors Home, Workspace, About Us, and Feedback views with Light/Dark theme toggle, `Ctrl/Cmd + S` quick-save, `Esc` modal close, dirty-step tracking (`N Unsaved`), and **Preview as Student** modal.
-- **Curriculum Tree Management:** Drag-and-drop reordering (`⋮⋮`) for steps and lectures, `+ Lecture Step` / `+ Project Step` insertion popovers, `+ Topic` creation, **Auto-Renumber Steps** (`Step 1..N:` & `Lec 1..N:`), inline `EditableText` editing, difficulty dropdowns, inline Official Platform Notes editing, variant/spec CRUD, and rose-bordered delete confirmation modals.
-- **About Us & Cloudinary Media Pipeline:** Box-level editing for Hero/Purpose/Pillars, quick-add buttons for **Instagram**, **LinkedIn**, **YouTube**, and **Other Channel**, **+ Add Contributor**, and signed direct-to-Cloudinary image uploads (`POST /api/admin/media/signature` & `DELETE /api/admin/media`) for both contributor photos and community channel images.
+</div>
 
 ---
 
-## ⚙️ Tech Stack & Service-Oriented Architecture
+## Why Buildora AI Exists
 
-Buildora AI uses a **3-service polyglot monorepo** with **PostgreSQL** as the single source of truth (no Redis, no LangGraph, and no hardcoded curriculum arrays in the frontend):
+Most developer roadmaps fail for one simple reason: **watching tutorials and checking boxes proves nothing.**
 
-| Layer | Technologies | Purpose |
-| :--- | :--- | :--- |
-| **Frontend** | **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS v4**, **Lucide React**, **React Hot Toast** | Public pages, Student Workspace, Profile Heatmap, Clerk Auth, and Admin Console |
-| **Auth & Identity** | **Clerk** (`@clerk/nextjs` & `@clerk/express`) | Sign Up/In, Password Reset, Google & GitHub OAuth, `publicMetadata.role` RBAC |
-| **Core REST API** | **Node.js (≥22 LTS)**, **Express v5**, **`pg` (`node-postgres`)**, **Helmet**, **CORS**, **Express Rate Limit** | Auth verification/user sync, curriculum CRUD, notes, progress, telemetry, AI proxy, Cloudinary signatures |
-| **AI Microservice** | **Python 3.11+**, **FastAPI**, **Pydantic v2**, **LangChain** (`langchain`, `langchain-core`, `langchain-google-genai`), **httpx** | Internal `/internal/ask` mentor chain & `/internal/audit-project` GitHub repo inspection + structured scoring |
-| **LLM Engine** | **Google Gemini API** (`gemini-2.5-flash-lite` & `gemini-2.5-flash`) | Fast contextual Q&A mentorship and structured 4-category code repository analysis |
-| **Media Storage** | **Cloudinary** (`cloudinary`) | Signed direct browser image uploads & cleanup for Admin contributor and channel assets |
-| **Database** | **PostgreSQL 16+** (16 tables) | Curriculum, personal notes, progress, spec checks, AI Q&A cache, project audits, streaks, telemetry & feedback |
+Buildora AI closes the gap between *studying* and *shipping* by requiring builders to turn concepts into real public GitHub repositories, check off concrete engineering specs, and pass an **automated AI code audit (`0–100`)** before unlocking the peer **Hall of Craftsmanship**.
 
-### 📂 Monorepo Structure
-```text
-Buildora/
-├── backend/
-│   ├── ai service/               # Python 3.11+ + FastAPI + LangChain + Gemini
-│   │   ├── app/
-│   │   │   ├── chains/           # Linear LCEL mentor & structured audit chains
-│   │   │   ├── routers/          # /internal/ask & /internal/audit-project
-│   │   │   ├── services/         # GitHub repository tree/file fetcher
-│   │   │   ├── config.py         # Pydantic settings
-│   │   │   ├── main.py           # FastAPI app, X-Internal-Secret middleware, /health
-│   │   │   ├── schemas.py        # Request/response schemas
-│   │   │   └── security.py       # Internal secret verification
-│   │   └── requirements.txt
-│   └── api server/               # Node.js 22+ + Express v5 + PostgreSQL
-│       ├── src/
-│       │   ├── config/env.js     # Validated environment configuration
-│       │   ├── controllers/      # Route handlers (admin, ai, curriculum, feedback, notes, profile, progress, projects, telemetry)
-│       │   ├── db/
-│       │   │   ├── migrate.js    # Idempotent schema + seed runner (db:init / db:schema)
-│       │   │   ├── pool.js       # SSL-aware pg.Pool & transaction helper
-│       │   │   ├── schema.sql    # 16 PostgreSQL tables & indexes
-│       │   │   └── seed.sql      # 35-step, 124-module, 422-topic curriculum seed
-│       │   ├── middleware/       # Clerk auth/RBAC & centralized error handler
-│       │   ├── routes/           # Express REST routers (/api/*)
-│       │   ├── services/         # aiClient.js, userSync.js, cloudinary.js
-│       │   ├── app.js            # Helmet, multi-origin CORS, Clerk, /api/health
-│       │   └── server.js         # Graceful SIGINT/SIGTERM HTTP server
-│       └── package.json
-├── frontend/                     # Next.js 16 + Tailwind v4 + Clerk UI
-│   ├── src/
-│   │   ├── app/                  # App Router pages (/, /workspace, /profile, /about, /feedback, /admin, /sign-in, /sign-up)
-│   │   ├── components/           # Modular admin, home, layout, profile, providers, and workspace components
-│   │   ├── hooks/                # useTelemetryHeartbeat
-│   │   ├── lib/                  # apiClient.ts, clerkAppearance.ts
-│   │   ├── types/                # Shared TypeScript contracts (buildora.ts)
-│   │   └── proxy.ts              # Clerk route protection middleware
-│   ├── next.config.ts
-│   └── package.json
-└── Readme.md
+| 31 Steps | 77 Lectures | 262 Notes | 651 Internal Links | 11 Project Builds | 33 Tracks / 198 Specs |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| 4-Phase Progressive Path | Organized Core Modules | GFG-Aligned Markdown | Zero-Broken `topic://` Graph | AI-Audited Milestones | Beginner / Intermediate / Advanced |
+
+> Designed with an **Obsidian & Soft Gold** dark/light editorial aesthetic, keyboard accessibility, and mobile-first responsive layouts.
+
+---
+
+## Product Preview
+
+<p align="center">
+  <img src="./docs/assets/home.png" alt="Buildora AI Landing Page showing 31 Steps, 77 Lectures, 262 Topics, and 11 Builds" width="100%" />
+</p>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <strong>Student Workspace (<code>/workspace</code>)</strong><br/>
+      <sub>Progress ring, resume banner, phase filters & 31-step accordions</sub><br/><br/>
+      <img src="./docs/assets/workspace.png" alt="Student Curriculum Workspace" width="100%" />
+    </td>
+    <td width="50%" align="center">
+      <strong>Builder Profile & 365-Day Heatmap (<code>/profile</code>)</strong><br/>
+      <sub>Streak telemetry, verified dossier & 11-project scorecard</sub><br/><br/>
+      <img src="./docs/assets/profile-heatmap.png" alt="Builder Profile and 365-day Activity Heatmap" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <strong>Live-Mirror Admin CMS (<code>/admin</code>)</strong><br/>
+      <sub>Drag-and-drop steps/lectures, Auto-Renumber & inline Markdown editor</sub><br/><br/>
+      <img src="./docs/assets/admin-cms.png" alt="Live-Mirror Admin CMS Editor" width="100%" />
+    </td>
+    <td width="50%" align="center">
+      <strong>About & Engineering Philosophy (<code>/about</code>)</strong><br/>
+      <sub>CMS-managed editorial brand pillars & Obsidian accent contrast</sub><br/><br/>
+      <img src="./docs/assets/about.png" alt="Buildora AI About Page" width="100%" />
+    </td>
+  </tr>
+</table>
+
+---
+
+## System Architecture
+
+Buildora AI runs as a **3-service polyglot monorepo** with **PostgreSQL** as the single source of truth — zero Redis, zero unnecessary orchestration overhead, and strict service-to-service boundaries.
+
+```mermaid
+flowchart LR
+    U["Builder / Admin Browser"] -->|"HTTPS + Clerk Session"| FE["Next.js 16 Frontend<br/>(Vercel · App Router)"]
+    FE -->|"REST + Clerk JWT"| API["Express v5 Core API<br/>(Render · Node.js 22+)"]
+    FE -.->|"Signed Direct Upload"| CLD["Cloudinary Media CDN"]
+
+    API -->|"Parameterized SQL (pg.Pool)"| DB[("PostgreSQL 16<br/>(Neon · 16 Tables)")]
+    API -->|"Verify JWT & Role Sync"| CLK["Clerk Identity"]
+    API -->|"HMAC-Style X-Internal-Secret"| AI["FastAPI AI Microservice<br/>(Render · Python 3.11+)"]
+
+    AI -->|"LangChain LCEL"| GEM["Google Gemini 2.5<br/>(Flash-Lite & Flash)"]
+    AI -->|"Fetch Tree & Source Files"| GH["GitHub REST API"]
+```
+
+### How the AI Repository Audit Works
+
+```mermaid
+sequenceDiagram
+    actor Dev as Builder
+    participant FE as Next.js Workspace
+    participant API as Express v5 API
+    participant DB as PostgreSQL
+    participant AI as FastAPI + LangChain
+    participant GH as GitHub API
+    participant LLM as Gemini 2.5 Flash
+
+    Dev->>FE: Submit public GitHub repo URL + selected track
+    FE->>API: POST /api/projects/:stepId/audit (JWT)
+    API->>API: requireAuth + rate limit (10 req/min)
+    API->>DB: Load selected variant & spec checklist
+    API->>AI: POST /internal/audit-project (X-Internal-Secret)
+    AI->>GH: Fetch repository tree & key source files
+    AI->>LLM: Structured 4-category rubric evaluation
+    LLM-->>AI: Scores (0-100), category feedback & tips
+    AI-->>API: Validated Pydantic response
+    API->>DB: Persist project_audits & compute score_delta
+    API-->>FE: Audit report (unlocks Hall of Craftsmanship if score >= 90)
 ```
 
 ---
 
-## 🔌 API Overview
+## Engineering Decisions That Matter
 
-### Express Core API (`backend/api server/` — `/api/*`)
-- **Health & Public Settings:** `GET /api/health` (supports `?warmup=1` to wake the AI service), `GET /api/site-settings`, `GET /api/telemetry`, `POST /api/telemetry/heartbeat`
-- **Curriculum & Notes:** `GET /api/curriculum`, `GET /api/topics/:topicId/notes`, `PUT /api/topics/:topicId/notes`, `DELETE /api/topics/:topicId/notes`
-- **Progress, Projects & AI:** `PATCH /api/progress/topics/:topicId`, `PATCH /api/progress/specs/:specId`, `PATCH /api/projects/:stepId/state`, `POST /api/ai/ask`, `POST /api/projects/:stepId/audit`, `PATCH /api/projects/:stepId/showcase`, `GET /api/projects/:stepId/hall-of-craftsmanship`
-- **Profile & Feedback:** `GET /api/profile/summary`, `GET /api/feedback`, `POST /api/feedback`
-- **Admin CMS (`requireAuth` + `requireAdmin`):**
-  - `GET /api/admin/curriculum`, `PATCH /api/admin/reorder`
-  - `POST /api/admin/steps`, `POST /api/admin/steps/renumber`, `PATCH /api/admin/steps/:stepId`, `DELETE /api/admin/steps/:stepId`
-  - `POST /api/admin/steps/:stepId/chapters`, `PATCH /api/admin/chapters/:chapterId`, `DELETE /api/admin/chapters/:chapterId`
-  - `POST /api/admin/chapters/:chapterId/topics`, `PATCH /api/admin/topics/:topicId`, `DELETE /api/admin/topics/:topicId`
-  - `PATCH /api/admin/variants/:variantId`, `POST /api/admin/variants/:variantId/specs`, `PATCH /api/admin/specs/:specId`, `DELETE /api/admin/specs/:specId`
-  - `PUT /api/admin/site-settings`, `POST /api/admin/media/signature`, `DELETE /api/admin/media`, `GET /api/admin/feedback`
+These aren't just features — each solves a real cost, latency, security, or maintainability problem:
 
-### FastAPI AI Microservice (`backend/ai service/`)
-- `GET /health` — Service liveness and active Gemini model names
-- `POST /internal/ask` — Topic-grounded Q&A mentor (`X-Internal-Secret` required)
-- `POST /internal/audit-project` — GitHub repo fetch + 4-category structured audit (`X-Internal-Secret` required)
+| Problem | Buildora Solution | Why It Matters |
+| :--- | :--- | :--- |
+| **Long-form notes bloating initial load & LLM cost** | `GET /api/curriculum` omits note bodies for lazy loading, while a separate `ai_summary` column feeds Gemini instead of full 3,000+ char articles. | Keeps workspace load snappy and cuts mentor token usage & latency dramatically. |
+| **Repeated AI mentor questions burning API quota** | Deterministic **SHA-256 `(prompt + ai_context)` cache** stored directly in PostgreSQL (`ai_qa_cache`), automatically invalidated when an admin edits a topic's notes or summary. | Sub-millisecond cached answers with zero Redis infrastructure cost. |
+| **External links bouncing learners off-platform** | Custom `react-markdown` + `remark-gfm` + `rehype-sanitize` pipeline with a strict `urlTransform` supporting **`topic://` internal jumps** (`651` validated links, `0` broken) and a **Back** history stack. | XSS-safe rich tables/code blocks (preserving HTML tags accurately) with Wikipedia-style topic exploration inside the app. |
+| **Serverless cold starts hurting UX** | `GET /api/health?warmup=1` fires an async wake-up ping to the FastAPI AI microservice as soon as a visitor lands on `/`. | Hides Render free-tier cold start before the user ever clicks *Ask Buildora AI*. |
+| **Database security & multi-layer RBAC** | Defense-in-depth: Next.js route proxy + Express Clerk JWT verification + PostgreSQL `role` checks + timing-safe `X-Internal-Secret` middleware blocking direct access to FastAPI `/internal/*`. | Zero single-point-of-failure auth bypasses; parameterized SQL everywhere. |
+| **Monolithic SQL dumps bloating Git diffs** | Curriculum lives in modular JS (`syllabus/roadmapPart*.js`) + `262` standalone `.md` files with automated link auditing (`npm run db:sync-all-notes`). The generated `seed.sql` is backed up in a separate private `Buildora-Syllabus` repo and `.gitignore`d here. | Clean Git history, accurate language metrics, and zero broken internal links before any DB sync. |
 
 ---
 
-## 🛠️ Local Setup & Run Commands
+## Core Product Walkthrough
 
-### 1. Core REST API & PostgreSQL (`backend/api server/`)
-Create `backend/api server/.env`:
+### 1. Student Workspace (`/workspace`)
+- **4-Phase, 31-Step Progressive Pathway:** Every project milestone strictly uses *only* concepts learned up to that step — moving cleanly from Web Fundamentals → Git → HTML5 → CSS3 → JavaScript → TypeScript → React → **Tailwind CSS** → Node.js → Express → MongoDB → **SQL/PostgreSQL** → Auth/Security → Real-Time/Redis → **Next.js** → Docker/CI-CD → **System Design** → Capstone.
+- **Dual-Layer Notes System:** Toggle smoothly between **Platform** (rich GFM Markdown with comparison tables, diagrams, code blocks & `topic://` jump links) and **Personal** (editable notes saved via `PUT`, 1-click reset via `DELETE`).
+- **Ask Buildora AI Mentor:** Embedded inside every topic panel with one-click interview prompts (*Real-world production bug*, *Quiz me with 2 interview questions*), PostgreSQL SHA-256 caching, and `20 req/min` rate limiting.
+- **4-Category AI Repository Auditor:** Scores any public GitHub repo (`0–100` with delta tracking) across:
+  1. **Code Architecture & Syntax**
+  2. **Requirements & Spec Alignment**
+  3. **Best Practices & Security**
+  4. **UI Precision & Accessibility**
+- **Hall of Craftsmanship:** Opt-in peer showcase unlocked strictly by PostgreSQL constraint (`CHECK (NOT is_showcased OR overall_score >= 90)`).
+- **Smart Navigation:** *Continue Where You Left Off* banner, Phase quick-jump strip, live keyword search, bookmark/completion filters, and Expand/Collapse All.
+
+### 2. Builder Profile & Activity Heatmap (`/profile`)
+- Verified builder dossier (`Completed`, `Avg Score`, `Custom Notes`, GitHub handle, Clerk account management).
+- **365-Day Visiting Streak Heatmap** powered by `daily_visits` with Current Streak, Longest Streak, and Active Visits.
+- Complete **11-Project Scorecard Grid** with deep links straight back into `/workspace?step=...`.
+
+### 3. Live-Mirror Admin Console (`/admin`)
+- Exact visual mirror of Home, Workspace, About Us, and Feedback with **Write / Preview** Markdown topic editing, `Format` (`plain`/`markdown`), `Source Status`, and `AI Summary` fields.
+- Drag-and-drop (`⋮⋮`) reordering, `+ Lecture Step` / `+ Project Step` insertion, **Auto-Renumber Steps**, `Ctrl/Cmd + S` quick save, **Preview as Student** modal, and dirty-state tracking.
+- **Signed Direct-to-Cloudinary Media Pipeline** (`POST /api/admin/media/signature` & `DELETE /api/admin/media`) for team maintainer portraits and community channel assets.
+
+### 4. Landing, About & Verified Feedback (`/`, `/about`, `/feedback`)
+- CMS-editable Hero, live metrics bar, interactive Architecture Preview tabs, session-heartbeat footer telemetry (**Total Builders**, **Active Now**, **Visitors Today**), and authenticated 5-star review feed with distribution bars.
+
+---
+
+<details>
+<summary><strong>Explore the Complete 31-Step Curriculum Map (20 Lecture Steps · 11 Project Milestones)</strong></summary>
+
+#### Phase 1 — Web Foundations & Version Control
+1. **Web Fundamentals & How the Internet Works** (5 lectures · 21 topics)
+2. **Terminal, Git & GitHub** (4 lectures · 14 topics)
+3. **HTML5** (5 lectures · 17 topics)
+4. **Mini Project 1 — Semantic Web** *(3 tracks: Portfolio · Blog Archive · Static Docs Hub)*
+5. **CSS3 & Responsive Design** (6 lectures · 22 topics)
+6. **Mini Project 2 — Responsive UI** *(3 tracks: E-Commerce Grid · Media Reader · SaaS Layout Matrix)*
+
+#### Phase 2 — JavaScript, TypeScript, React & Tailwind
+7. **JavaScript Fundamentals** (5 lectures · 20 topics)
+8. **Advanced JavaScript, DOM & Async Programming** (5 lectures · 22 topics)
+9. **Major Project 1 — Interactive JS App** *(3 tracks: Weather/Currency · Kanban Board · Quiz/Flashcard Engine)*
+10. **TypeScript Fundamentals** (3 lectures · 10 topics)
+11. **React.js Core** (5 lectures · 16 topics)
+12. **React Routing, Forms, Data Fetching & State Management** (4 lectures · 12 topics)
+13. **Tailwind CSS** (2 lectures · 6 topics)
+14. **React Performance, Patterns & Frontend Testing** (3 lectures · 9 topics)
+15. **Major Project 2 — React & Tailwind App** *(3 tracks: Habit Tracker · Storefront UI · SaaS Analytics UI)*
+
+#### Phase 3 — Backend, Databases, Auth, Security & Real-Time
+16. **Node.js Runtime & Core Modules** (4 lectures · 14 topics)
+17. **Mini Project 3 — Node.js CLI & Streams Tool** *(3 tracks: Markdown CLI · Streaming Log Parser · CSV/Hash Pipeline)*
+18. **Express.js & RESTful API Design** (3 lectures · 11 topics)
+19. **Mini Project 4 — Express REST API** *(3 tracks: Notes API · Event Booking · Rate-Limited Gateway)*
+20. **MongoDB & Mongoose ODM** (5 lectures · 14 topics)
+21. **Mini Project 5 — MongoDB & Mongoose Backend** *(3 tracks: Expense Store · Catalog Analytics · Faceted Search)*
+22. **SQL & PostgreSQL Essentials** (3 lectures · 9 topics)
+23. **Mini Project 6 — SQL & PostgreSQL Relational API** *(3 tracks: Library/Enrollment · Ledger · Job Board Analytics)*
+24. **Full-Stack MERN Integration, Authentication & Security** (3 lectures · 11 topics)
+25. **Real-Time Communication, Media Uploads & Redis Caching** (3 lectures · 7 topics)
+26. **Major Project 3 — Full-Stack MERN App** *(3 tracks: Live Task Board · PM/Blog Platform · Real-Time Marketplace)*
+
+#### Phase 4 — Next.js, DevOps, Testing & System Design
+27. **Next.js (App Router & Full-Stack React)** (3 lectures · 7 topics)
+28. **Mini Project 7 — Next.js Full-Stack App** *(3 tracks: MDX Blog · Feedback Portal · Multi-Tenant SaaS Starter)*
+29. **Backend Testing, Docker, CI/CD & Cloud Deployment** (3 lectures · 10 topics)
+30. **System Design Basics for MERN Freshers** (3 lectures · 10 topics)
+31. **Major Project 4 — Production Full-Stack Capstone** *(3 tracks: Knowledge Hub · SaaS Collaboration · High-Scale Marketplace)*
+
+</details>
+
+---
+
+<details>
+<summary><strong>Monorepo Structure & Tech Stack Details</strong></summary>
+
+```text
+Buildora/
+├── backend/
+│   ├── ai service/                  # Python 3.11+ · FastAPI · LangChain · Gemini 2.5
+│   │   ├── app/
+│   │   │   ├── chains/              # Linear LCEL mentor & structured audit chains
+│   │   │   ├── routers/             # /internal/ask & /internal/audit-project
+│   │   │   ├── services/            # GitHub repository tree & file fetcher
+│   │   │   ├── config.py            # Pydantic Settings
+│   │   │   ├── main.py              # X-Internal-Secret middleware & /health
+│   │   │   ├── schemas.py           # Strict Pydantic v2 contracts
+│   │   │   └── security.py          # Constant-time secret verification
+│   │   └── requirements.txt
+│   └── api server/                  # Node.js 22+ · Express v5 · PostgreSQL (pg)
+│       ├── src/
+│       │   ├── config/env.js        # Validated environment loader
+│       │   ├── controllers/         # admin, ai, curriculum, feedback, notes, profile, progress, projects, telemetry
+│       │   ├── db/
+│       │   │   ├── content/step-*/  # 262 standalone GFG-aligned Markdown notes + manifests
+│       │   │   ├── syllabus/        # Structured 31-step roadmap source modules
+│       │   │   ├── applySyllabus.js # Transactional curriculum builder & validator
+│       │   │   ├── syncAllNotes.js  # Link/format auditor & full DB note sync
+│       │   │   ├── syncStepNotes.js # Single-step isolated note sync
+│       │   │   ├── migrate.js       # Idempotent schema.sql runner
+│       │   │   ├── pool.js          # SSL-aware pg.Pool & transaction helper
+│       │   │   └── schema.sql       # 16 PostgreSQL tables, constraints & indexes
+│       │   ├── middleware/          # Clerk auth/RBAC & centralized error handler
+│       │   ├── routes/              # Modular Express v5 REST routers
+│       │   ├── services/            # aiClient.js, userSync.js, cloudinary.js
+│       │   ├── app.js               # Helmet, multi-origin CORS, Clerk, /api/health
+│       │   └── server.js            # Graceful SIGINT/SIGTERM startup
+│       └── package.json
+├── frontend/                        # Next.js 16 · React 19 · TypeScript · Tailwind v4
+│   ├── src/
+│   │   ├── app/                     # /, /workspace, /profile, /about, /feedback, /admin, /sign-in, /sign-up
+│   │   ├── components/              # admin, home, layout, profile, providers, workspace (incl. MarkdownNoteRenderer)
+│   │   ├── hooks/                   # useTelemetryHeartbeat
+│   │   ├── lib/                     # apiClient.ts, clerkAppearance.ts, markdownUtils.ts
+│   │   ├── types/                   # Shared TypeScript contracts (buildora.ts)
+│   │   └── proxy.ts                 # Clerk route protection
+│   └── package.json
+└── Readme.md
+```
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, `react-markdown`, `remark-gfm`, `rehype-sanitize`, Lucide React, React Hot Toast |
+| **Identity & RBAC** | Clerk (`@clerk/nextjs` & `@clerk/express`) — Email/Password, Reset, Google & GitHub OAuth, `publicMetadata.role` |
+| **Core REST API** | Node.js 22+, Express v5, `pg`, Helmet, CORS, Express Rate Limit |
+| **AI Microservice** | Python 3.11+, FastAPI, Pydantic v2, LangChain (`langchain-google-genai`), `httpx` |
+| **Models** | Google Gemini `gemini-2.5-flash-lite` (mentor Q&A) & `gemini-2.5-flash` (4-category code audit) |
+| **Database & Media** | PostgreSQL 16+ (Neon · 16 tables) & Cloudinary (signed direct uploads) |
+| **Hosting** | Vercel (frontend) · Render (Express API + FastAPI AI service) · Neon (Postgres) |
+
+</details>
+
+---
+
+<details>
+<summary><strong>API Reference (Express v5 Core API + FastAPI AI Service)</strong></summary>
+
+#### Public & Student Endpoints (`/api/*`)
+| Domain | Endpoints |
+| :--- | :--- |
+| **Health & Telemetry** | `GET /api/health` (`?warmup=1`), `GET /api/site-settings`, `GET /api/telemetry`, `POST /api/telemetry/heartbeat` |
+| **Curriculum & Notes** | `GET /api/curriculum`, `GET /api/topics/:topicId/notes`, `PUT /api/topics/:topicId/notes`, `DELETE /api/topics/:topicId/notes` |
+| **Progress & Projects** | `PATCH /api/progress/topics/:topicId`, `PATCH /api/progress/specs/:specId`, `PATCH /api/projects/:stepId/state` |
+| **AI & Showcase** | `POST /api/ai/ask` (`20/min`), `POST /api/projects/:stepId/audit` (`10/min`), `PATCH /api/projects/:stepId/showcase`, `GET /api/projects/:stepId/hall-of-craftsmanship` |
+| **Profile & Feedback** | `GET /api/profile/summary`, `GET /api/feedback`, `POST /api/feedback` |
+
+#### Admin Endpoints (`requireAuth` + `requireAdmin` — `/api/admin/*`)
+- `GET /curriculum` · `PATCH /reorder` · `PUT /site-settings` · `GET /feedback`
+- `POST /steps` · `POST /steps/renumber` · `PATCH /steps/:stepId` · `DELETE /steps/:stepId`
+- `POST /steps/:stepId/chapters` · `PATCH /chapters/:chapterId` · `DELETE /chapters/:chapterId`
+- `POST /chapters/:chapterId/topics` · `PATCH /topics/:topicId` · `DELETE /topics/:topicId`
+- `PATCH /variants/:variantId` · `POST /variants/:variantId/specs` · `PATCH /specs/:specId` · `DELETE /specs/:specId`
+- `POST /media/signature` · `DELETE /media`
+
+#### Internal FastAPI AI Service (`X-Internal-Secret` required for `/internal/*`)
+- `GET /health` · `POST /internal/ask` · `POST /internal/audit-project`
+
+</details>
+
+---
+
+## Local Setup
+
+> **Note:** The generated `seed.sql` dump is intentionally excluded from Git via `.gitignore` (backed up in a separate private `Buildora-Syllabus` repository) so this repo stays lightweight. Generate and sync everything directly from the structured source modules below.
+
+### 1. Core API & PostgreSQL (`backend/api server/`)
 ```env
 PORT=5000
 NODE_ENV=development
@@ -144,68 +314,89 @@ FRONTEND_URL=http://localhost:3000
 AI_SERVICE_URL=http://localhost:8000
 INTERNAL_AI_SECRET=your_shared_internal_secret
 
-# Optional (required for Admin Cloudinary image uploads)
+# Optional (Admin Cloudinary uploads)
 CLOUDINARY_CLOUD_NAME=...
 CLOUDINARY_API_KEY=...
 CLOUDINARY_API_SECRET=...
 CLOUDINARY_FOLDER=buildora/contributors
 ```
-
-Install, initialize PostgreSQL schema + seed, and start:
 ```bash
 cd "backend/api server"
 npm install
-npm run db:init       # Applies schema.sql & idempotent seed.sql (35 steps, 124 modules, 422 topics)
-npm run dev           # Starts Express v5 API on http://localhost:5000
+npm run db:schema          # Apply idempotent schema.sql (16 tables & indexes)
+npm run db:apply-syllabus  # Build 31 steps, 77 lectures, 33 variants & 198 specs
+npm run db:sync-all-notes  # Validate & sync all 262 Markdown notes (651 internal links)
+npm run dev                # Start Express v5 API on http://localhost:5000
 ```
 
 ### 2. FastAPI AI Microservice (`backend/ai service/`)
-Create `backend/ai service/.env`:
 ```env
 PORT=8000
 GEMINI_API_KEY=your_gemini_api_key
 INTERNAL_AI_SECRET=your_shared_internal_secret
-GITHUB_TOKEN=optional_github_pat_for_higher_rate_limits
+GITHUB_TOKEN=optional_github_pat
 GEMINI_MENTOR_MODEL=gemini-2.5-flash-lite
 GEMINI_AUDIT_MODEL=gemini-2.5-flash
 ```
-
-Create a virtual environment, install dependencies, and start:
 ```bash
 cd "backend/ai service"
 python -m venv .venv
-# Windows PowerShell: .\.venv\Scripts\Activate.ps1
-# macOS/Linux: source .venv/bin/activate
+# PowerShell: .\.venv\Scripts\Activate.ps1 | macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
 
 ### 3. Next.js 16 Frontend (`frontend/`)
-Create `frontend/.env`:
 ```env
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
 CLERK_SECRET_KEY=sk_test_...
 NEXT_PUBLIC_API_URL=http://localhost:5000
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
-
-Install and start:
 ```bash
 cd frontend
 npm install
-npm run dev           # Starts Next.js 16 on http://localhost:3000
+npm run dev                # Start Next.js 16 on http://localhost:3000
 ```
 
-### Verification Scripts
-- **Frontend:** `npm --prefix frontend run typecheck` (`tsc --noEmit`), `npm --prefix frontend run build` (`next build`)
-- **API Server:** `npm --prefix "backend/api server" run db:schema` (`--schema-only`), `npm --prefix "backend/api server" start`
-- **AI Service:** `python -m compileall app` (from `backend/ai service/`)
+### Quality & Validation Checks
+```bash
+npm --prefix frontend run typecheck                         # Strict TypeScript check
+npm --prefix frontend run build                             # Next.js 16 production build
+node "backend/api server/src/db/syncAllNotes.js" --audit-only  # Validate 262 notes & 651 links
+python -m compileall "backend/ai service/app"               # FastAPI syntax check
+```
 
 ---
 
-## ☁️ Production Deployment Architecture
+## Challenges, Lessons & What's Next
 
-- **Frontend (`frontend/`):** Deployed on **Vercel** (`NEXT_PUBLIC_API_URL`, Clerk keys, `NEXT_PUBLIC_SITE_URL`).
-- **Core API (`backend/api server/`) & AI Service (`backend/ai service/`):** Deployed on **Render** as two Web Services with multi-origin `FRONTEND_URL` CORS support, `GET /api/health?warmup=1` cold-start cascade, and bounded SSR fetches on `/`.
-- **Database:** **PostgreSQL 16+** on **Neon** (or Supabase Session Pooler / Render PostgreSQL) using `ssl: { rejectUnauthorized: false }` for non-local hosts in `pool.js`.
-- **Admin Access Setup:** In **Clerk Dashboard → Users → Metadata → Public**, assign `{"role": "admin"}` to grant `/admin` Console and `/api/admin/*` access.
+**Key Engineering Lessons**
+- **Local vs Production Schema Drift:** Pushing new columns (`content_format`, `ai_summary`, `source_status`) triggered a `42703` mismatch on Render against Neon before production SQL ran — led to idempotent `ALTER TABLE ... IF NOT EXISTS` migrations and clean CI checks validating the schema/note contract.
+- **Controlling LLM Cost on Long-Form Content:** Replacing 1-paragraph notes with 262 full Markdown deep-dives risked bloated Gemini prompts; separating a concise `ai_summary` column keeps mentor responses fast, focused, and predictable in token usage.
+- **Keeping a Polyglot Repo Clean:** Offloading the 932 KB auto-generated `seed.sql` dump into a separate private **`Buildora-Syllabus`** backup repo (and `.gitignore`ing it here) restored clean diffs and accurate GitHub language stats while keeping all 262 source `.md` notes audited in CI.
+
+**Roadmap**
+- Streaming Server-Sent Events (SSE) token delivery for *Ask Buildora AI*
+- `pgvector` semantic search across all 262 curriculum Markdown notes
+- `ETag` / conditional `304 Not Modified` caching on `GET /api/curriculum`
+- Playwright end-to-end smoke tests running inside GitHub Actions
+
+---
+
+## Admin Access & Deployment Notes
+
+- **Frontend:** Vercel (`frontend/`) with Clerk keys and `NEXT_PUBLIC_API_URL`.
+- **Core API & AI Service:** Two Render Web Services with multi-origin `FRONTEND_URL` CORS and `GET /api/health?warmup=1` cold-start warmup.
+- **Database:** Neon PostgreSQL 16+ with SSL enabled automatically for non-local hosts in `pool.js`.
+- **Granting Admin Access:** Set `{"role": "admin"}` under **Clerk Dashboard → Users → Metadata → Public** to unlock `/admin` and `/api/admin/*`.
+
+---
+
+<div align="center">
+
+Built by **Sourabh Kumar** ([@Sourabh24101232](https://github.com/Sourabh24101232))
+
+**[Try Buildora AI Live →](https://buildora-ai-puce.vercel.app)**
+
+</div>

@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  frontend:
+    name: Frontend Typecheck
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+
+  curriculum-and-api:
+    name: Curriculum Audit & API Syntax
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/api server
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+      CLERK_PUBLISHABLE_KEY: pk_test_ci
+      CLERK_SECRET_KEY: sk_test_ci
+      FRONTEND_URL: http://localhost:3000
+      AI_SERVICE_URL: http://localhost:8000
+      INTERNAL_AI_SECRET: ci-dummy-secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/api server/package-lock.json
+      - run: npm ci
+      - name: Validate 262 notes & 651 internal topic:// links
+        run: node src/db/syncAllNotes.js --audit-only
+      - name: Syntax check API server modules
+        run: find src -name "*.js" -print0 | xargs -0 -n1 node --check
+
+  ai-service:
+    name: FastAPI Syntax Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compile FastAPI app modules
+        run: python -m compileall "backend/ai service/app"

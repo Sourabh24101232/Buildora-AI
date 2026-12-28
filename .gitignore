@@ -32,3 +32,6 @@ __pycache__/
 *.log
 .DS_Store
 Thumbs.db
+
+# Auto-generated database seed dump (backed up in Buildora-Syllabus repo)
+backend/api server/src/db/seed.sql

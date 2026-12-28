@@ -191,7 +191,7 @@ async function syncAllNotes() {
 
   // Regenerate seed.sql so fresh deployments also have every single complete Markdown note!
   const lines = [];
-  lines.push('-- Website Buildora Database Seed (Auto-generated with full GFG-aligned Markdown notes)');
+  lines.push('-- Website Buildora Database Seed (Auto-generated with full structured Markdown notes)');
   lines.push('BEGIN;');
   lines.push('');
 
@@ -251,9 +251,9 @@ async function syncAllNotes() {
 
   const hero = {
     badge: 'PRODUCTION MERN & FULL-STACK CURRICULUM',
-    headlineMain: 'Move from Passive Reading to',
+    headlineMain: 'Move from Watching Tutorials to',
     headlineAccent: 'Verified Code.',
-    subheadline: `Follow a ${totalSteps}-step MERN & full-stack engineering sequence with complete GFG-aligned reference notes, interactive project checklists, and automated repository audits.`,
+    subheadline: `Follow a ${totalSteps}-step MERN & full-stack engineering sequence with structured reference notes, interactive project checklists, and automated repository audits.`,
   };
   const metrics = [
     { value: `${totalSteps} Steps`, label: 'Structured Path' },
@@ -270,7 +270,7 @@ async function syncAllNotes() {
     kicker: 'STRUCTURED CURRICULUM PATHWAY',
     title: 'Workspace',
     quote: '"Someone will smile because of something you built from scratch..."',
-    description: `A ${totalSteps}-step GFG-aligned MERN & full-stack pathway across web fundamentals, Git, HTML5, CSS3, JavaScript, TypeScript, React, Tailwind CSS, Node.js, Express, MongoDB, PostgreSQL, Auth/Security, Real-Time/Redis, Next.js, Docker, CI/CD, and System Design.`,
+    description: `A ${totalSteps}-step MERN & full-stack pathway across web fundamentals, Git, HTML5, CSS3, JavaScript, TypeScript, React, Tailwind CSS, Node.js, Express, MongoDB, PostgreSQL, Auth/Security, Real-Time/Redis, Next.js, Docker, CI/CD, and System Design.`,
   };
 
   lines.push('INSERT INTO site_settings (key, value) VALUES');

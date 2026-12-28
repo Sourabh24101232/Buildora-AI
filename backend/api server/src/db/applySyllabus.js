@@ -21,7 +21,7 @@ function sqlEscape(value) {
 function buildStarterNote(stepTitle, chapterTitle, topicTitle) {
   const cleanStep = stepTitle.replace(/^Step\s*\d+\s*:\s*/i, '');
   const cleanChapter = chapterTitle.replace(/^Lec\s*\d+\s*:\s*/i, '');
-  return `Reference notes for **${topicTitle}** (${cleanStep} — ${cleanChapter}) will be populated in the upcoming GFG-aligned notes rollout.`;
+  return `Reference notes for **${topicTitle}** (${cleanStep} — ${cleanChapter}) will be populated in the upcoming structured notes rollout.`;
 }
 
 function buildStarterAiSummary(stepTitle, chapterTitle, topicTitle) {
@@ -211,7 +211,7 @@ function generateSeedSql(flat) {
   const { stats } = flat;
   const hero = {
     badge: 'PRODUCTION MERN & FULL-STACK CURRICULUM',
-    headlineMain: 'Move from Passive Reading to',
+    headlineMain: 'Move from Watching Tutorials to',
     headlineAccent: 'Verified Code.',
     subheadline: `Follow a ${stats.totalSteps}-step MERN & full-stack engineering sequence with structured reference notes, interactive project checklists, and automated repository audits.`,
   };
@@ -230,7 +230,7 @@ function generateSeedSql(flat) {
     kicker: 'STRUCTURED CURRICULUM PATHWAY',
     title: 'Workspace',
     quote: '"Someone will smile because of something you built from scratch..."',
-    description: `A ${stats.totalSteps}-step GFG-aligned MERN & full-stack pathway across web fundamentals, Git, HTML5, CSS3, JavaScript, TypeScript, React, Tailwind CSS, Node.js, Express, MongoDB, PostgreSQL, Auth/Security, Real-Time/Redis, Next.js, Docker, CI/CD, and System Design.`,
+    description: `A ${stats.totalSteps}-step MERN & full-stack pathway across web fundamentals, Git, HTML5, CSS3, JavaScript, TypeScript, React, Tailwind CSS, Node.js, Express, MongoDB, PostgreSQL, Auth/Security, Real-Time/Redis, Next.js, Docker, CI/CD, and System Design.`,
   };
 
   const lines = [];
@@ -325,7 +325,7 @@ async function applySyllabus() {
     stepId: 'step-1',
     title: 'Step 1: Web Fundamentals & How the Internet Works',
     notesPolicy:
-      'Original Buildora Markdown notes aligned strictly to official GeeksforGeeks Web Technology, Computer Networks, Browser Rendering, Security, and DevTools concepts. Related concepts link internally via topic://.',
+      'Original Buildora Markdown notes covering Web Technology, Computer Networks, Browser Rendering, Security, and DevTools concepts. Related concepts link internally via topic://.',
     topics: step1Topics,
   };
 

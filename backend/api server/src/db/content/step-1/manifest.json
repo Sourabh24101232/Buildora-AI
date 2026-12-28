@@ -1,7 +1,7 @@
 {
   "stepId": "step-1",
   "title": "Step 1: Web Fundamentals & How the Internet Works",
-  "notesPolicy": "Original Buildora Markdown notes aligned strictly to official GeeksforGeeks Web Technology, Computer Networks, Browser Rendering, Security, and DevTools concepts. Related concepts link internally via topic://.",
+  "notesPolicy": "Original Buildora Markdown notes covering Web Technology, Computer Networks, Browser Rendering, Security, and DevTools concepts. Related concepts link internally via topic://.",
   "topics": [
     {
       "id": "t-1-1",

@@ -14,17 +14,17 @@ import type {
 export const dynamic = 'force-dynamic';
 
 const DEFAULT_HERO: HomeHeroSetting = {
-  badge: 'PRODUCTION FULL-STACK CURRICULUM',
-  headlineMain: 'Move from Passive Reading to',
+  badge: 'PRODUCTION MERN & FULL-STACK CURRICULUM',
+  headlineMain: 'Move from Watching Tutorials to',
   headlineAccent: 'Verified Code.',
   subheadline:
-    'Follow a 35-step engineering sequence with official reference notes, interactive project checklists, and automated repository audits.',
+    'Follow a 31-step MERN & full-stack engineering sequence with structured reference notes, interactive project checklists, and automated repository audits.',
 };
 
 const DEFAULT_METRICS: HomeMetricItem[] = [
-  { value: '35 Steps', label: 'Structured Path' },
-  { value: '124 Lectures', label: 'Core Modules' },
-  { value: '422 Topics', label: 'Official Notes' },
+  { value: '31 Steps', label: 'Structured Path' },
+  { value: '77 Lectures', label: 'Core Modules' },
+  { value: '262 Topics', label: 'Official Notes' },
   { value: '11 Builds', label: 'Project Audits' },
 ];
 

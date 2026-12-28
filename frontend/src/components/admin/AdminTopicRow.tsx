@@ -198,9 +198,9 @@ export function AdminTopicRow({
                 className="w-full bg-bg-surface border border-border-subtle rounded-sm px-2.5 py-1.5 text-xs text-text-primary focus:border-border-gold focus:outline-none"
               >
                 <option value="draft">Draft</option>
-                <option value="gfg_aligned">GFG-Aligned</option>
+                <option value="gfg_aligned">Published</option>
                 <option value="verified">Verified</option>
-                <option value="no_gfg">No GFG Equivalent</option>
+                <option value="no_gfg">Custom</option>
               </select>
             </label>
           </div>

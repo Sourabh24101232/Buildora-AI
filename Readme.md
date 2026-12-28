@@ -4,7 +4,7 @@
 
 # BUILDORA AI
 
-### *Move from Passive Reading to Verified Code.*
+### *Move from Watching Tutorials to Verified Code.*
 
 A full-stack, milestone-driven **MERN & Full-Stack Engineering** platform that pairs a **31-step PostgreSQL-backed curriculum** and **651 interlinked Markdown deep-dives** with a **topic-grounded AI mentor**, **automated 4-category GitHub repository audits**, and a **Live-Mirror Admin CMS**.
 
@@ -35,7 +35,7 @@ Buildora AI closes the gap between *studying* and *shipping* by requiring builde
 
 | 31 Steps | 77 Lectures | 262 Notes | 651 Internal Links | 11 Project Builds | 33 Tracks / 198 Specs |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| 4-Phase Progressive Path | Organized Core Modules | GFG-Aligned Markdown | Zero-Broken `topic://` Graph | AI-Audited Milestones | Beginner / Intermediate / Advanced |
+| 4-Phase Progressive Path | Organized Core Modules | Structured Markdown | Zero-Broken `topic://` Graph | AI-Audited Milestones | Beginner / Intermediate / Advanced |
 
 > Designed with an **Obsidian & Soft Gold** dark/light editorial aesthetic, keyboard accessibility, and mobile-first responsive layouts.
 
@@ -232,7 +232,7 @@ Buildora/
 │       │   ├── config/env.js        # Validated environment loader
 │       │   ├── controllers/         # admin, ai, curriculum, feedback, notes, profile, progress, projects, telemetry
 │       │   ├── db/
-│       │   │   ├── content/step-*/  # 262 standalone GFG-aligned Markdown notes + manifests
+│       │   │   ├── content/step-*/  # 262 standalone structured Markdown notes + manifests
 │       │   │   ├── syllabus/        # Structured 31-step roadmap source modules
 │       │   │   ├── applySyllabus.js # Transactional curriculum builder & validator
 │       │   │   ├── syncAllNotes.js  # Link/format auditor & full DB note sync

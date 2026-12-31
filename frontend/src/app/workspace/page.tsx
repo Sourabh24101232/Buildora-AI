@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@clerk/nextjs';
-import { ArrowUp, RefreshCw, SearchX } from 'lucide-react';
+import { ArrowUp, RefreshCw, SearchX, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import {
   FilterBar,
@@ -772,6 +772,8 @@ export default function WorkspacePage() {
   }
 
   const summary = curriculum?.summary ?? { total: 0, completed: 0, progressPercentage: 0 };
+  const hasActiveFilters =
+    activePhase !== 'all' || activeFilter !== 'all' || searchQuery.trim().length > 0;
 
   return (
     <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 sm:py-12">
@@ -793,6 +795,61 @@ export default function WorkspacePage() {
         areAllVisibleExpanded={areAllVisibleExpanded}
         onToggleExpandCollapseAll={handleToggleExpandCollapseAll}
       />
+
+      {steps.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4 px-1 text-[11px]">
+          <span className="font-mono text-text-muted">
+            Showing {filteredSteps.length} of {steps.length}{' '}
+            {steps.length === 1 ? 'step' : 'steps'}
+          </span>
+
+          {hasActiveFilters && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {activePhase !== 'all' && (
+                <button
+                  type="button"
+                  onClick={() => setActivePhase('all')}
+                  aria-label={`Remove Phase ${activePhase} filter`}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-accent-gold-tint border border-border-gold/60 text-[10px] text-accent-gold cursor-pointer"
+                >
+                  <span>Phase {activePhase}</span>
+                  <X className="w-3 h-3" />
+                </button>
+              )}
+              {activeFilter !== 'all' && (
+                <button
+                  type="button"
+                  onClick={() => setActiveFilter('all')}
+                  aria-label={`Remove ${activeFilter} filter`}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-accent-gold-tint border border-border-gold/60 text-[10px] uppercase tracking-wider text-accent-gold cursor-pointer"
+                >
+                  <span>{activeFilter}</span>
+                  <X className="w-3 h-3" />
+                </button>
+              )}
+              {searchQuery.trim() && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear search query filter"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-accent-gold-tint border border-border-gold/60 text-[10px] text-accent-gold cursor-pointer max-w-[200px]"
+                >
+                  <span className="truncate">&ldquo;{searchQuery.trim()}&rdquo;</span>
+                  <X className="w-3 h-3 shrink-0" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm border border-border-subtle hover:border-border-gold bg-bg-surface text-[10px] uppercase tracking-wider text-text-muted hover:text-accent-gold transition-colors cursor-pointer"
+              >
+                <X className="w-3 h-3" />
+                <span>Reset Filters</span>
+              </button>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Ordered Curriculum Pathway Steps */}
       {filteredSteps.length === 0 ? (

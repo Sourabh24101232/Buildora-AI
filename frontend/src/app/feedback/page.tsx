@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useAuth, useUser } from '@clerk/nextjs';
 import { Heart, LogIn, MessageSquareReply, Pencil, RefreshCw, Star, Trash2, X } from 'lucide-react';
@@ -60,7 +60,8 @@ export default function FeedbackPage() {
   const [comment, setComment] = useState<string>('');
   const [submitting, setSubmitting] = useState<boolean>(false);
 
-  const [likingId, setLikingId] = useState<string | null>(null);
+  const [pendingLikeIds, setPendingLikeIds] = useState<Set<string>>(() => new Set());
+  const pendingLikeIdsRef = useRef<Set<string>>(new Set());
   const [replyingToId, setReplyingToId] = useState<string | null>(null);
   const [replyDraft, setReplyDraft] = useState<string>('');
   const [replySubmittingId, setReplySubmittingId] = useState<string | null>(null);
@@ -188,9 +189,38 @@ export default function FeedbackPage() {
   }, [deleteTarget, isDeleting, editingReviewId, editSubmitting, replyingToId, replySubmittingId]);
 
   const handleToggleLike = async (review: FeedbackReview) => {
-    if (!isSignedIn || likingId === review.id) return;
-    const nextLiked = !review.likedByMe;
-    setLikingId(review.id);
+    if (!isSignedIn || pendingLikeIdsRef.current.has(review.id)) return;
+
+    const prevSnapshot = {
+      likeCount: review.likeCount ?? (review.adminLiked ? 1 : 0),
+      likedByMe: Boolean(review.likedByMe),
+      adminLiked: Boolean(review.adminLiked),
+    };
+    const nextLiked = !prevSnapshot.likedByMe;
+    const optimisticCount = Math.max(0, prevSnapshot.likeCount + (nextLiked ? 1 : -1));
+    const optimisticAdminLiked = isAdmin && nextLiked ? true : prevSnapshot.adminLiked;
+
+    pendingLikeIdsRef.current.add(review.id);
+    setPendingLikeIds((prev) => new Set(prev).add(review.id));
+
+    setData((prev) =>
+      prev
+        ? {
+            ...prev,
+            reviews: prev.reviews.map((item) =>
+              item.id === review.id
+                ? {
+                    ...item,
+                    likeCount: optimisticCount,
+                    likedByMe: nextLiked,
+                    adminLiked: optimisticAdminLiked,
+                  }
+                : item
+            ),
+          }
+        : prev
+    );
+
     try {
       const res = await feedbackApi.toggleLike(review.id, nextLiked, { getToken });
       setData((prev) =>
@@ -211,9 +241,31 @@ export default function FeedbackPage() {
           : prev
       );
     } catch (err) {
+      setData((prev) =>
+        prev
+          ? {
+              ...prev,
+              reviews: prev.reviews.map((item) =>
+                item.id === review.id
+                  ? {
+                      ...item,
+                      likeCount: prevSnapshot.likeCount,
+                      likedByMe: prevSnapshot.likedByMe,
+                      adminLiked: prevSnapshot.adminLiked,
+                    }
+                  : item
+              ),
+            }
+          : prev
+      );
       toast.error(err instanceof Error ? err.message : 'Unable to update review like.');
     } finally {
-      setLikingId(null);
+      pendingLikeIdsRef.current.delete(review.id);
+      setPendingLikeIds((prev) => {
+        const next = new Set(prev);
+        next.delete(review.id);
+        return next;
+      });
     }
   };
 
@@ -404,21 +456,48 @@ export default function FeedbackPage() {
   if (loading && !data) {
     return (
       <div
-        className="max-w-[1200px] mx-auto px-6 py-16 space-y-12"
+        className="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 sm:py-16 space-y-8 sm:space-y-12"
         role="status"
         aria-label="Loading feedback reviews"
       >
-        <div className="h-52 bg-bg-surface border border-border-subtle rounded-sm animate-pulse" />
+        <div className="bg-bg-surface border border-border-subtle p-5 sm:p-8 rounded-sm animate-pulse motion-reduce:animate-none grid md:grid-cols-12 gap-8 items-center">
+          <div className="md:col-span-5 space-y-3">
+            <div className="h-3 w-36 bg-bg-elevated rounded-sm mx-auto md:mx-0" />
+            <div className="h-12 w-32 bg-bg-elevated rounded-sm mx-auto md:mx-0" />
+            <div className="h-4 w-48 bg-bg-elevated rounded-sm mx-auto md:mx-0" />
+          </div>
+          <div className="md:col-span-7 space-y-3">
+            {[1, 2, 3, 4, 5].map((row) => (
+              <div key={row} className="h-3 w-full bg-bg-elevated rounded-sm" />
+            ))}
+          </div>
+        </div>
+
         <div className="grid lg:grid-cols-12 gap-8">
           <div className="lg:col-span-7 space-y-4">
+            <div className="h-12 bg-bg-surface border border-border-subtle rounded-sm animate-pulse motion-reduce:animate-none" />
             {[1, 2, 3].map((item) => (
               <div
                 key={item}
-                className="h-32 bg-bg-surface border border-border-subtle rounded-sm animate-pulse"
-              />
+                className="bg-bg-surface border border-border-subtle p-4 sm:p-6 rounded-sm animate-pulse motion-reduce:animate-none space-y-3"
+              >
+                <div className="flex justify-between items-center gap-2">
+                  <div className="flex items-center gap-2">
+                    <div className="h-4 w-28 bg-bg-elevated rounded-sm" />
+                    <div className="h-4 w-16 bg-bg-elevated rounded-sm" />
+                  </div>
+                  <div className="h-3.5 w-20 bg-bg-elevated rounded-sm" />
+                </div>
+                <div className="h-3 w-full bg-bg-elevated rounded-sm" />
+                <div className="h-3 w-4/5 bg-bg-elevated rounded-sm" />
+                <div className="flex justify-between items-center pt-1">
+                  <div className="h-3 w-24 bg-bg-elevated rounded-sm" />
+                  <div className="h-3 w-16 bg-bg-elevated rounded-sm" />
+                </div>
+              </div>
             ))}
           </div>
-          <div className="lg:col-span-5 h-80 bg-bg-surface border border-border-subtle rounded-sm animate-pulse" />
+          <div className="lg:col-span-5 h-80 bg-bg-surface border border-border-subtle rounded-sm animate-pulse motion-reduce:animate-none" />
         </div>
       </div>
     );
@@ -568,7 +647,7 @@ export default function FeedbackPage() {
                   className="inline-flex items-center gap-1 px-2 py-1 rounded-sm border border-border-subtle text-[10px] uppercase tracking-wider text-text-muted hover:border-border-gold hover:text-accent-gold transition-colors cursor-pointer"
                 >
                   <X className="w-3 h-3" />
-                  <span>Clear</span>
+                  <span>Reset Filters</span>
                 </button>
               )}
               <label htmlFor="feedback-sort" className="sr-only">
@@ -589,7 +668,44 @@ export default function FeedbackPage() {
             </div>
           </div>
 
-          <div className={`space-y-4 transition-opacity ${loading ? 'opacity-60' : 'opacity-100'}`}>
+          {/* Subtle Count & Active Filter Chips */}
+          {(reviews.length > 0 || hasActiveFilters) && (
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px]">
+              <span className="font-mono text-text-muted">
+                Showing {reviews.length} of {data?.pagination?.total ?? reviews.length}{' '}
+                {(data?.pagination?.total ?? reviews.length) === 1 ? 'review' : 'reviews'}
+              </span>
+
+              {hasActiveFilters && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {ratingFilter !== null && (
+                    <button
+                      type="button"
+                      onClick={() => setRatingFilter(null)}
+                      aria-label={`Remove ${ratingFilter} star filter`}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-accent-gold-tint border border-border-gold/60 text-[10px] text-accent-gold cursor-pointer"
+                    >
+                      <span>{ratingFilter} {ratingFilter === 1 ? 'Star' : 'Stars'}</span>
+                      <X className="w-3 h-3" />
+                    </button>
+                  )}
+                  {categoryFilter !== 'All' && (
+                    <button
+                      type="button"
+                      onClick={() => setCategoryFilter('All')}
+                      aria-label={`Remove ${categoryFilter} category filter`}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-accent-gold-tint border border-border-gold/60 text-[10px] text-accent-gold cursor-pointer"
+                    >
+                      <span>{categoryFilter}</span>
+                      <X className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className={`space-y-4 transition-opacity motion-reduce:transition-none ${loading ? 'opacity-60' : 'opacity-100'}`}>
           {reviews.length === 0 ? (
             <div className="bg-bg-surface border border-border-subtle p-8 rounded-sm text-center space-y-2">
               <p className="text-sm font-serif text-text-primary">
@@ -607,7 +723,7 @@ export default function FeedbackPage() {
                   className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm border border-border-subtle hover:border-border-gold bg-bg-elevated text-[10px] uppercase tracking-wider text-text-secondary hover:text-accent-gold transition-colors cursor-pointer"
                 >
                   <X className="w-3 h-3" />
-                  <span>Clear Filters</span>
+                  <span>Reset Filters</span>
                 </button>
               )}
             </div>
@@ -752,11 +868,11 @@ export default function FeedbackPage() {
                   <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border-subtle">
                     <button
                       type="button"
-                      disabled={likingId === rev.id}
+                      disabled={pendingLikeIds.has(rev.id)}
                       aria-pressed={Boolean(rev.likedByMe)}
                       aria-label={rev.likedByMe ? 'Unlike review' : 'Like review'}
                       onClick={() => void handleToggleLike(rev)}
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border text-[10px] uppercase tracking-wider transition-colors disabled:opacity-50 cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border text-[10px] uppercase tracking-wider transition-all active:scale-95 motion-reduce:transform-none motion-reduce:transition-none disabled:opacity-75 cursor-pointer ${
                         rev.likedByMe
                           ? 'border-border-gold bg-accent-gold-tint text-accent-gold'
                           : 'border-border-subtle bg-bg-elevated text-text-muted hover:border-border-gold hover:text-accent-gold'

@@ -12,7 +12,7 @@ export function WorkspaceSkeleton() {
       aria-label="Loading Buildora curriculum workspace"
     >
       {/* Header Card Skeleton */}
-      <div className="bg-bg-surface border border-border-subtle rounded-sm p-5 sm:p-8 animate-pulse flex flex-col md:flex-row justify-between items-center gap-6 sm:gap-8">
+      <div className="bg-bg-surface border border-border-subtle rounded-sm p-5 sm:p-8 animate-pulse motion-reduce:animate-none flex flex-col md:flex-row justify-between items-center gap-6 sm:gap-8">
         <div className="flex-1 w-full space-y-3">
           <div className="h-3 w-40 sm:w-44 bg-bg-elevated rounded-sm" />
           <div className="h-8 w-44 sm:w-56 bg-bg-elevated rounded-sm" />
@@ -23,7 +23,7 @@ export function WorkspaceSkeleton() {
       </div>
 
       {/* Continue Where You Left Off Banner Skeleton */}
-      <div className="bg-bg-surface border border-border-gold rounded-sm px-4 sm:px-6 py-4 animate-pulse flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-bg-surface border border-border-gold rounded-sm px-4 sm:px-6 py-4 animate-pulse motion-reduce:animate-none flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5 min-w-0">
           <div className="w-9 h-9 rounded-sm bg-bg-elevated shrink-0" />
           <div className="space-y-2 min-w-0">
@@ -35,7 +35,7 @@ export function WorkspaceSkeleton() {
       </div>
 
       {/* Phase Quick-Jump Strip Skeleton */}
-      <div className="flex flex-wrap items-center gap-2 animate-pulse">
+      <div className="flex flex-wrap items-center gap-2 animate-pulse motion-reduce:animate-none">
         {[1, 2, 3, 4, 5].map((idx) => (
           <div
             key={idx}
@@ -45,7 +45,7 @@ export function WorkspaceSkeleton() {
       </div>
 
       {/* Search & Filter Bar Skeleton */}
-      <div className="bg-bg-surface border border-border-subtle p-4 rounded-sm animate-pulse flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-bg-surface border border-border-subtle p-4 rounded-sm animate-pulse motion-reduce:animate-none flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="h-9 w-full max-w-md bg-bg-elevated rounded-sm" />
         <div className="flex flex-wrap items-center gap-2">
           {[1, 2, 3, 4, 5, 6].map((idx) => (
@@ -55,7 +55,7 @@ export function WorkspaceSkeleton() {
       </div>
 
       {/* Curriculum Step Accordion Skeletons */}
-      <div className="space-y-4 animate-pulse">
+      <div className="space-y-4 animate-pulse motion-reduce:animate-none">
         {[
           { isProject: false },
           { isProject: false },

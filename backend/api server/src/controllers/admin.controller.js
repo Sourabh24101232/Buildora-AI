@@ -5,7 +5,22 @@ import {
   createContributorUploadSignature,
   deleteCloudinaryAsset,
 } from '../services/cloudinary.js';
-import { getFeedback } from './feedback.controller.js';
+import {
+  FEEDBACK_REVIEW_COLUMNS,
+  getFeedback,
+  mapReviewRow,
+  MAX_COMMENT_LENGTH,
+} from './feedback.controller.js';
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function requireFeedbackUuid(rawId) {
+  const feedbackId = typeof rawId === 'string' ? rawId.trim() : '';
+  if (!UUID_REGEX.test(feedbackId)) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'feedbackId must be a valid UUID.');
+  }
+  return feedbackId;
+}
 
 const ALLOWED_DIFFICULTIES = new Set(['Beginner', 'Intermediate', 'Advanced']);
 const ALLOWED_CONTENT_FORMATS = new Set(['plain', 'markdown']);
@@ -929,4 +944,99 @@ export async function deleteMediaAsset(req, res) {
  */
 export function getAdminFeedback(req, res) {
   return getFeedback(req, res);
+}
+
+/**
+ * PATCH /api/admin/feedback/:feedbackId/like
+ * Idempotently sets or clears the Buildora Team heart endorsement on a review.
+ */
+export async function setFeedbackLike(req, res) {
+  const feedbackId = requireFeedbackUuid(req.params.feedbackId);
+  if (typeof req.body?.liked !== 'boolean') {
+    throw new AppError(400, 'VALIDATION_ERROR', 'liked must be a boolean.');
+  }
+
+  const { rows } = await query(
+    `UPDATE feedback_submissions
+     SET admin_liked = $1::boolean,
+         admin_liked_by = CASE WHEN $1::boolean THEN $2::uuid ELSE NULL END,
+         admin_liked_at = CASE WHEN $1::boolean THEN NOW() ELSE NULL END
+     WHERE id = $3::uuid
+     RETURNING ${FEEDBACK_REVIEW_COLUMNS}`,
+    [req.body.liked, req.user.id, feedbackId]
+  );
+
+  if (rows.length === 0) {
+    throw new AppError(404, 'FEEDBACK_NOT_FOUND', `Feedback review "${feedbackId}" not found.`);
+  }
+
+  return res.status(200).json({ review: mapReviewRow(rows[0]) });
+}
+
+/**
+ * PUT /api/admin/feedback/:feedbackId/reply
+ * Creates or updates the official Buildora Team reply on a review.
+ */
+export async function upsertFeedbackReply(req, res) {
+  const feedbackId = requireFeedbackUuid(req.params.feedbackId);
+  const reply = requireNonEmptyString(req.body?.reply, 'reply', MAX_COMMENT_LENGTH);
+
+  const { rows } = await query(
+    `UPDATE feedback_submissions
+     SET admin_reply = $1,
+         admin_reply_by = $2::uuid,
+         admin_replied_at = NOW()
+     WHERE id = $3::uuid
+     RETURNING ${FEEDBACK_REVIEW_COLUMNS}`,
+    [reply, req.user.id, feedbackId]
+  );
+
+  if (rows.length === 0) {
+    throw new AppError(404, 'FEEDBACK_NOT_FOUND', `Feedback review "${feedbackId}" not found.`);
+  }
+
+  return res.status(200).json({ review: mapReviewRow(rows[0]) });
+}
+
+/**
+ * DELETE /api/admin/feedback/:feedbackId/reply
+ * Clears the Buildora Team reply without deleting the user's review.
+ */
+export async function deleteFeedbackReply(req, res) {
+  const feedbackId = requireFeedbackUuid(req.params.feedbackId);
+
+  const { rows } = await query(
+    `UPDATE feedback_submissions
+     SET admin_reply = NULL,
+         admin_reply_by = NULL,
+         admin_replied_at = NULL
+     WHERE id = $1::uuid
+     RETURNING ${FEEDBACK_REVIEW_COLUMNS}`,
+    [feedbackId]
+  );
+
+  if (rows.length === 0) {
+    throw new AppError(404, 'FEEDBACK_NOT_FOUND', `Feedback review "${feedbackId}" not found.`);
+  }
+
+  return res.status(200).json({ review: mapReviewRow(rows[0]) });
+}
+
+/**
+ * DELETE /api/admin/feedback/:feedbackId
+ * Permanently deletes a user review from feedback_submissions.
+ */
+export async function deleteFeedback(req, res) {
+  const feedbackId = requireFeedbackUuid(req.params.feedbackId);
+
+  const { rows } = await query(
+    `DELETE FROM feedback_submissions WHERE id = $1::uuid RETURNING id`,
+    [feedbackId]
+  );
+
+  if (rows.length === 0) {
+    throw new AppError(404, 'FEEDBACK_NOT_FOUND', `Feedback review "${feedbackId}" not found.`);
+  }
+
+  return res.status(200).json({ deleted: true, feedbackId });
 }

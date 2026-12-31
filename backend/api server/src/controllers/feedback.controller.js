@@ -4,7 +4,28 @@ import { AppError } from '../middleware/errorHandler.js';
 const ALLOWED_CATEGORIES = new Set(['General', 'Bug', 'Curriculum', 'Feature Request']);
 const MAX_NAME_LENGTH = 100;
 const MAX_ROLE_LENGTH = 100;
-const MAX_COMMENT_LENGTH = 2000;
+export const MAX_COMMENT_LENGTH = 2000;
+
+export const FEEDBACK_REVIEW_COLUMNS = `
+  id, author_name, author_role, category, rating, comment,
+  admin_liked, admin_liked_at, admin_reply, admin_replied_at, created_at
+`;
+
+export function mapReviewRow(r) {
+  return {
+    id: r.id,
+    name: r.author_name,
+    role: r.author_role,
+    category: r.category,
+    rating: r.rating,
+    comment: r.comment,
+    adminLiked: Boolean(r.admin_liked),
+    adminLikedAt: r.admin_liked_at || null,
+    adminReply: r.admin_reply || null,
+    adminRepliedAt: r.admin_replied_at || null,
+    createdAt: r.created_at,
+  };
+}
 
 /**
  * GET /api/feedback
@@ -24,7 +45,7 @@ export async function getFeedback(_req, res) {
        GROUP BY rating`
     ),
     query(
-      `SELECT id, author_name, author_role, category, rating, comment, created_at
+      `SELECT ${FEEDBACK_REVIEW_COLUMNS}
        FROM feedback_submissions
        ORDER BY created_at DESC
        LIMIT 50`
@@ -41,15 +62,7 @@ export async function getFeedback(_req, res) {
     return { stars, count, percentage };
   });
 
-  const reviews = reviewsRes.rows.map((r) => ({
-    id: r.id,
-    name: r.author_name,
-    role: r.author_role,
-    category: r.category,
-    rating: r.rating,
-    comment: r.comment,
-    createdAt: r.created_at,
-  }));
+  const reviews = reviewsRes.rows.map(mapReviewRow);
 
   return res.status(200).json({
     summary: {
@@ -106,20 +119,11 @@ export async function submitFeedback(req, res) {
   const { rows } = await query(
     `INSERT INTO feedback_submissions (user_id, author_name, author_role, category, rating, comment)
      VALUES ($1, $2, $3, $4, $5, $6)
-     RETURNING id, author_name, author_role, category, rating, comment, created_at`,
+     RETURNING ${FEEDBACK_REVIEW_COLUMNS}`,
     [req.user.id, authorName, authorRole, category, rating, comment]
   );
 
-  const saved = rows[0];
   return res.status(201).json({
-    review: {
-      id: saved.id,
-      name: saved.author_name,
-      role: saved.author_role,
-      category: saved.category,
-      rating: saved.rating,
-      comment: saved.comment,
-      createdAt: saved.created_at,
-    },
+    review: mapReviewRow(rows[0]),
   });
 }

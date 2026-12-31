@@ -401,6 +401,10 @@ export interface FeedbackReview {
   category: FeedbackCategory;
   rating: number;
   comment: string;
+  adminLiked?: boolean;
+  adminLikedAt?: string | null;
+  adminReply?: string | null;
+  adminRepliedAt?: string | null;
   createdAt: string;
 }
 

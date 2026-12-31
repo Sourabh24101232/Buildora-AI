@@ -6,6 +6,8 @@ import {
   createStep,
   createTopic,
   deleteChapter,
+  deleteFeedback,
+  deleteFeedbackReply,
   deleteMediaAsset,
   deleteSpec,
   deleteStep,
@@ -15,12 +17,14 @@ import {
   getMediaUploadSignature,
   renumberSteps,
   reorderCurriculum,
+  setFeedbackLike,
   updateChapter,
   updateSiteSettings,
   updateSpec,
   updateStep,
   updateTopic,
   updateVariant,
+  upsertFeedbackReply,
 } from '../controllers/admin.controller.js';
 
 const router = Router();
@@ -52,5 +56,9 @@ router.put('/site-settings', updateSiteSettings);
 router.post('/media/signature', getMediaUploadSignature);
 router.delete('/media', deleteMediaAsset);
 router.get('/feedback', getAdminFeedback);
+router.patch('/feedback/:feedbackId/like', setFeedbackLike);
+router.put('/feedback/:feedbackId/reply', upsertFeedbackReply);
+router.delete('/feedback/:feedbackId/reply', deleteFeedbackReply);
+router.delete('/feedback/:feedbackId', deleteFeedback);
 
 export default router;

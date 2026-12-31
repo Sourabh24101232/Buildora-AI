@@ -566,4 +566,60 @@ export const adminApi = {
   getFeedback(options: { getToken?: TokenGetter; token?: string | null; signal?: AbortSignal }) {
     return apiRequest<FeedbackResponse>('/api/admin/feedback', options);
   },
+
+  setFeedbackLike(
+    feedbackId: string,
+    liked: boolean,
+    options: { getToken?: TokenGetter; token?: string | null; signal?: AbortSignal }
+  ) {
+    return apiRequest<{ review: FeedbackReview }>(
+      `/api/admin/feedback/${encodeURIComponent(feedbackId)}/like`,
+      {
+        method: 'PATCH',
+        body: { liked },
+        ...options,
+      }
+    );
+  },
+
+  replyToFeedback(
+    feedbackId: string,
+    reply: string,
+    options: { getToken?: TokenGetter; token?: string | null; signal?: AbortSignal }
+  ) {
+    return apiRequest<{ review: FeedbackReview }>(
+      `/api/admin/feedback/${encodeURIComponent(feedbackId)}/reply`,
+      {
+        method: 'PUT',
+        body: { reply },
+        ...options,
+      }
+    );
+  },
+
+  deleteFeedbackReply(
+    feedbackId: string,
+    options: { getToken?: TokenGetter; token?: string | null; signal?: AbortSignal }
+  ) {
+    return apiRequest<{ review: FeedbackReview }>(
+      `/api/admin/feedback/${encodeURIComponent(feedbackId)}/reply`,
+      {
+        method: 'DELETE',
+        ...options,
+      }
+    );
+  },
+
+  deleteFeedback(
+    feedbackId: string,
+    options: { getToken?: TokenGetter; token?: string | null; signal?: AbortSignal }
+  ) {
+    return apiRequest<{ deleted: boolean; feedbackId: string }>(
+      `/api/admin/feedback/${encodeURIComponent(feedbackId)}`,
+      {
+        method: 'DELETE',
+        ...options,
+      }
+    );
+  },
 };

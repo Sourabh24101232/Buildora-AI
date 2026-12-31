@@ -210,8 +210,28 @@ CREATE TABLE IF NOT EXISTS feedback_submissions (
   category TEXT NOT NULL DEFAULT 'General' CHECK (category IN ('General', 'Bug', 'Curriculum', 'Feature Request')),
   rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
   comment TEXT NOT NULL,
+  admin_liked BOOLEAN NOT NULL DEFAULT FALSE,
+  admin_liked_by UUID REFERENCES users(id) ON DELETE SET NULL,
+  admin_liked_at TIMESTAMPTZ,
+  admin_reply TEXT,
+  admin_reply_by UUID REFERENCES users(id) ON DELETE SET NULL,
+  admin_replied_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Idempotent column migrations for existing databases
+ALTER TABLE feedback_submissions
+  ADD COLUMN IF NOT EXISTS admin_liked BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE feedback_submissions
+  ADD COLUMN IF NOT EXISTS admin_liked_by UUID REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE feedback_submissions
+  ADD COLUMN IF NOT EXISTS admin_liked_at TIMESTAMPTZ;
+ALTER TABLE feedback_submissions
+  ADD COLUMN IF NOT EXISTS admin_reply TEXT;
+ALTER TABLE feedback_submissions
+  ADD COLUMN IF NOT EXISTS admin_reply_by UUID REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE feedback_submissions
+  ADD COLUMN IF NOT EXISTS admin_replied_at TIMESTAMPTZ;
 
 CREATE INDEX IF NOT EXISTS idx_feedback_submissions_created
   ON feedback_submissions (created_at DESC);

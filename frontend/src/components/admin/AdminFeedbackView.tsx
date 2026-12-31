@@ -1,6 +1,6 @@
 'use client';
 
-import { RefreshCw, Star } from 'lucide-react';
+import { Heart, RefreshCw, Star } from 'lucide-react';
 import type { FeedbackResponse } from '@/types/buildora';
 
 interface AdminFeedbackViewProps {
@@ -157,14 +157,40 @@ export function AdminFeedbackView({
                   &ldquo;{rev.comment}&rdquo;
                 </p>
 
-                <div className="flex items-center justify-between gap-2 pt-1">
-                  <span className="text-[10px] uppercase tracking-wider text-accent-gold">
-                    {rev.role}
-                  </span>
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span className="text-[10px] uppercase tracking-wider text-accent-gold">
+                      {rev.role}
+                    </span>
+                    {rev.adminLiked && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-accent-gold-tint border border-border-gold/60 text-[10px] text-accent-gold font-medium">
+                        <Heart className="w-3 h-3 fill-accent-gold text-accent-gold" />
+                        <span>Liked by Buildora Team</span>
+                      </span>
+                    )}
+                  </div>
                   <span className="text-[10px] font-mono text-text-muted">
                     {formatDate(rev.createdAt)}
                   </span>
                 </div>
+
+                {rev.adminReply && (
+                  <div className="mt-3 pl-3.5 pr-3 py-2.5 border-l-2 border-accent-gold bg-bg-elevated rounded-r-sm space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[10px] uppercase tracking-widest text-accent-gold font-semibold">
+                        Buildora Team
+                      </span>
+                      {rev.adminRepliedAt && (
+                        <span className="text-[10px] font-mono text-text-muted">
+                          {formatDate(rev.adminRepliedAt)}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-text-secondary font-light leading-relaxed whitespace-pre-wrap break-words">
+                      {rev.adminReply}
+                    </p>
+                  </div>
+                )}
               </article>
             ))}
           </div>

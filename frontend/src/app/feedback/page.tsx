@@ -35,6 +35,7 @@ const SORT_OPTIONS: ReadonlyArray<{ value: FeedbackSortOption; label: string }> 
 ];
 
 const MAX_REPLY_LENGTH = 2000;
+const PAGE_SIZE = 12;
 
 /**
  * Public Feedback Page (/feedback) displaying Verified Builder Feedback rating distribution,
@@ -68,6 +69,7 @@ export default function FeedbackPage() {
   const [ratingFilter, setRatingFilter] = useState<number | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<FeedbackCategory | 'All'>('All');
   const [sortBy, setSortBy] = useState<FeedbackSortOption>('newest');
+  const [loadingMore, setLoadingMore] = useState<boolean>(false);
 
   useEffect(() => {
     if (!user) return;
@@ -91,6 +93,8 @@ export default function FeedbackPage() {
             rating: ratingFilter,
             category: categoryFilter,
             sort: sortBy,
+            limit: PAGE_SIZE,
+            offset: 0,
           },
           signal
         );
@@ -111,6 +115,35 @@ export default function FeedbackPage() {
     },
     [ratingFilter, categoryFilter, sortBy]
   );
+
+  const handleLoadMore = async () => {
+    if (loadingMore || loading || !data?.pagination?.hasMore) return;
+    setLoadingMore(true);
+    try {
+      const nextOffset = data.reviews.length;
+      const res = await feedbackApi.getFeedback({
+        rating: ratingFilter,
+        category: categoryFilter,
+        sort: sortBy,
+        limit: PAGE_SIZE,
+        offset: nextOffset,
+      });
+      setData((prev) => {
+        if (!prev) return res;
+        const existingIds = new Set(prev.reviews.map((item) => item.id));
+        const fresh = res.reviews.filter((item) => !existingIds.has(item.id));
+        return {
+          summary: res.summary,
+          reviews: [...prev.reviews, ...fresh],
+          pagination: res.pagination,
+        };
+      });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Unable to load more reviews.');
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   const hasActiveFilters = ratingFilter !== null || categoryFilter !== 'All';
 
@@ -587,6 +620,25 @@ export default function FeedbackPage() {
             ))
           )}
           </div>
+
+          {reviews.length > 0 && (
+            <div className="flex flex-col items-center gap-3 pt-2">
+              <p className="text-[11px] font-mono text-text-muted">
+                Showing {reviews.length} of {data?.pagination?.total ?? reviews.length}{' '}
+                {(data?.pagination?.total ?? reviews.length) === 1 ? 'review' : 'reviews'}
+              </p>
+              {data?.pagination?.hasMore && (
+                <button
+                  type="button"
+                  disabled={loadingMore || loading}
+                  onClick={() => void handleLoadMore()}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm border border-border-subtle hover:border-border-gold bg-bg-surface text-xs uppercase tracking-widest text-text-primary hover:text-accent-gold transition-colors disabled:opacity-50 cursor-pointer"
+                >
+                  <span>{loadingMore ? 'Loading More...' : 'Load More Reviews'}</span>
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Share Your Experience Form / Guest Sign-In CTA */}

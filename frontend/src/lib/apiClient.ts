@@ -315,6 +315,12 @@ export const feedbackApi = {
     if (params?.sort) {
       search.set('sort', params.sort);
     }
+    if (params?.limit !== undefined) {
+      search.set('limit', String(params.limit));
+    }
+    if (params?.offset !== undefined) {
+      search.set('offset', String(params.offset));
+    }
     const qs = search.toString();
     return apiRequest<FeedbackResponse>(qs ? `/api/feedback?${qs}` : '/api/feedback', { signal });
   },

@@ -10,6 +10,8 @@ const SORT_ORDER_MAP = {
 const MAX_NAME_LENGTH = 100;
 const MAX_ROLE_LENGTH = 100;
 export const MAX_COMMENT_LENGTH = 2000;
+const DEFAULT_PAGE_LIMIT = 12;
+const MAX_PAGE_LIMIT = 50;
 
 export const FEEDBACK_REVIEW_COLUMNS = `
   id, author_name, author_role, category, rating, comment,
@@ -37,7 +39,8 @@ export function mapReviewRow(r) {
  * Returns aggregate star rating summary (unfiltered), 5-star breakdown distribution,
  * and filtered/sorted reviews.
  */
-export async function getFeedback(req, res) {
+export async function getFeedback(req, res, options = {}) {
+  const defaultLimit = options.defaultLimit ?? DEFAULT_PAGE_LIMIT;
   const conditions = [];
   const params = [];
 
@@ -76,9 +79,33 @@ export async function getFeedback(req, res) {
     );
   }
 
-  const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+  let limit = defaultLimit;
+  if (req.query?.limit !== undefined && req.query.limit !== '') {
+    const parsedLimit = Number(req.query.limit);
+    if (!Number.isInteger(parsedLimit) || parsedLimit < 1 || parsedLimit > MAX_PAGE_LIMIT) {
+      throw new AppError(
+        400,
+        'VALIDATION_ERROR',
+        `limit must be an integer between 1 and ${MAX_PAGE_LIMIT}.`
+      );
+    }
+    limit = parsedLimit;
+  }
 
-  const [statsRes, distRes, reviewsRes] = await Promise.all([
+  let offset = 0;
+  if (req.query?.offset !== undefined && req.query.offset !== '') {
+    const parsedOffset = Number(req.query.offset);
+    if (!Number.isInteger(parsedOffset) || parsedOffset < 0) {
+      throw new AppError(400, 'VALIDATION_ERROR', 'offset must be a non-negative integer.');
+    }
+    offset = parsedOffset;
+  }
+
+  const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+  const limitParamIndex = params.length + 1;
+  const offsetParamIndex = params.length + 2;
+
+  const [statsRes, distRes, filteredCountRes, reviewsRes] = await Promise.all([
     query(
       `SELECT
          COUNT(*)::int AS total_reviews,
@@ -91,17 +118,24 @@ export async function getFeedback(req, res) {
        GROUP BY rating`
     ),
     query(
+      `SELECT COUNT(*)::int AS total
+       FROM feedback_submissions
+       ${whereClause}`,
+      params
+    ),
+    query(
       `SELECT ${FEEDBACK_REVIEW_COLUMNS}
        FROM feedback_submissions
        ${whereClause}
        ORDER BY ${orderBy}
-       LIMIT 50`,
-      params
+       LIMIT $${limitParamIndex} OFFSET $${offsetParamIndex}`,
+      [...params, limit, offset]
     ),
   ]);
 
   const totalReviews = statsRes.rows[0]?.total_reviews || 0;
   const averageRating = statsRes.rows[0]?.average_rating || 0;
+  const filteredTotal = filteredCountRes.rows[0]?.total || 0;
   const countsMap = new Map(distRes.rows.map((r) => [r.rating, r.count]));
 
   const distribution = [5, 4, 3, 2, 1].map((stars) => {
@@ -119,6 +153,12 @@ export async function getFeedback(req, res) {
       distribution,
     },
     reviews,
+    pagination: {
+      total: filteredTotal,
+      limit,
+      offset,
+      hasMore: offset + reviews.length < filteredTotal,
+    },
   });
 }
 

@@ -943,7 +943,7 @@ export async function deleteMediaAsset(req, res) {
  * Returns read-only Verified Builder Feedback summary & submissions for Admin review.
  */
 export function getAdminFeedback(req, res) {
-  return getFeedback(req, res);
+  return getFeedback(req, res, { defaultLimit: 50 });
 }
 
 /**

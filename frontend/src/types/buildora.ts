@@ -12,6 +12,8 @@ export interface FeedbackQueryParams {
   rating?: number | null;
   category?: FeedbackCategory | 'All' | null;
   sort?: FeedbackSortOption;
+  limit?: number;
+  offset?: number;
 }
 
 export type AuditCategoryName =
@@ -422,9 +424,17 @@ export interface FeedbackSummary {
   distribution: RatingDistributionItem[];
 }
 
+export interface FeedbackPagination {
+  total: number;
+  limit: number;
+  offset: number;
+  hasMore: boolean;
+}
+
 export interface FeedbackResponse {
   summary: FeedbackSummary;
   reviews: FeedbackReview[];
+  pagination?: FeedbackPagination;
 }
 
 export interface SubmitFeedbackInput {

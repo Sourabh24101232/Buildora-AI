@@ -331,3 +331,55 @@ export async function getHallOfCraftsmanship(req, res) {
     entries,
   });
 }
+
+/**
+ * GET /api/projects/:stepId/audits
+ * Returns the authenticated builder's audit attempt history for a project milestone (newest first).
+ */
+export async function getProjectAuditHistory(req, res) {
+  const step = await findProjectStepOrThrow(req.params.stepId);
+
+  const { rows } = await query(
+    `SELECT
+       pa.id,
+       pa.step_id,
+       pa.variant_id,
+       pv.title AS variant_title,
+       pv.difficulty AS variant_difficulty,
+       pa.repo_url,
+       pa.overall_score,
+       pa.score_delta,
+       pa.category_scores,
+       pa.tips,
+       pa.summary,
+       pa.is_showcased,
+       pa.created_at
+     FROM project_audits pa
+     LEFT JOIN project_variants pv ON pv.id = pa.variant_id
+     WHERE pa.user_id = $1 AND pa.step_id = $2
+     ORDER BY pa.created_at DESC
+     LIMIT 50`,
+    [req.user.id, step.id]
+  );
+
+  const audits = rows.map((r) => ({
+    id: r.id,
+    stepId: r.step_id,
+    variantId: r.variant_id,
+    variantTitle: r.variant_title || undefined,
+    variantDifficulty: r.variant_difficulty || undefined,
+    repoUrl: r.repo_url,
+    overallScore: r.overall_score,
+    scoreDelta: r.score_delta,
+    categoryScores: Array.isArray(r.category_scores) ? r.category_scores : [],
+    tips: Array.isArray(r.tips) ? r.tips : [],
+    summary: r.summary || '',
+    isShowcased: Boolean(r.is_showcased),
+    createdAt: r.created_at,
+  }));
+
+  return res.status(200).json({
+    stepId: step.id,
+    audits,
+  });
+}

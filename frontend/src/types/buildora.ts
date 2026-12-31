@@ -190,6 +190,16 @@ export interface ProjectAuditResult {
   createdAt: string;
 }
 
+export interface ProjectAuditHistoryEntry extends ProjectAuditResult {
+  variantTitle?: string;
+  variantDifficulty?: Difficulty;
+}
+
+export interface ProjectAuditHistoryResponse {
+  stepId: string;
+  audits: ProjectAuditHistoryEntry[];
+}
+
 export interface LectureStep {
   id: string;
   title: string;
@@ -214,6 +224,8 @@ export interface ProjectStep {
   repoUrl: string;
   projectLearnings: string;
   latestAudit: ProjectAuditResult | null;
+  auditCount?: number;
+  scoreTrail?: number[];
   choices: ProjectVariantChoice[];
 }
 

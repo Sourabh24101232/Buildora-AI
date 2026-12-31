@@ -35,6 +35,7 @@ import type {
   CurriculumTopicMeta,
   HallOfCraftsmanshipEntry,
   NextIncompleteTarget,
+  ProjectAuditHistoryEntry,
   TopicNotesResponse,
   WorkspaceHeaderSetting,
 } from '@/types/buildora';
@@ -144,6 +145,10 @@ export default function WorkspacePage() {
     Record<string, HallOfCraftsmanshipEntry[]>
   >({});
   const [hallRefreshKeys, setHallRefreshKeys] = useState<Record<string, number>>({});
+  const [auditHistoryByStep, setAuditHistoryByStep] = useState<
+    Record<string, ProjectAuditHistoryEntry[]>
+  >({});
+  const [auditHistoryRefreshKeys, setAuditHistoryRefreshKeys] = useState<Record<string, number>>({});
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [jumpHistory, setJumpHistory] = useState<Record<string, { topicId: string; title: string }>>({});
 
@@ -159,6 +164,16 @@ export default function WorkspacePage() {
       setHallEntriesByStep((prev) => ({
         ...prev,
         [stepId]: entries,
+      }));
+    },
+    []
+  );
+
+  const handleAuditHistoryLoaded = useCallback(
+    (stepId: string, audits: ProjectAuditHistoryEntry[]) => {
+      setAuditHistoryByStep((prev) => ({
+        ...prev,
+        [stepId]: audits,
       }));
     },
     []
@@ -541,11 +556,21 @@ export default function WorkspacePage() {
                 ...step,
                 repoUrl: audit.repoUrl,
                 latestAudit: audit,
+                auditCount: (step.auditCount ?? (step.latestAudit ? 1 : 0)) + 1,
+                scoreTrail: [
+                  ...(step.scoreTrail ?? (step.latestAudit ? [step.latestAudit.overallScore] : [])),
+                  audit.overallScore,
+                ],
               }
             : step
         );
         return recomputeCurriculumResponse(nextSteps);
       });
+
+      setAuditHistoryRefreshKeys((prev) => ({
+        ...prev,
+        [stepId]: (prev[stepId] ?? 0) + 1,
+      }));
 
       setHallRefreshKeys((prev) => ({
         ...prev,
@@ -592,6 +617,17 @@ export default function WorkspacePage() {
         ...prev,
         [stepId]: (prev[stepId] ?? 0) + 1,
       }));
+
+      setAuditHistoryByStep((prev) => {
+        const existing = prev[stepId];
+        if (!existing || existing.length === 0) return prev;
+        return {
+          ...prev,
+          [stepId]: existing.map((entry, idx) =>
+            idx === 0 ? { ...entry, isShowcased: res.isShowcased } : entry
+          ),
+        };
+      });
 
       toast.success(
         res.isShowcased
@@ -843,6 +879,9 @@ export default function WorkspacePage() {
                       isAuditing={auditingStepId === projStep.id}
                       isSavingLearnings={savingLearningsStepId === projStep.id}
                       isTogglingShowcase={togglingShowcaseStepId === projStep.id}
+                      cachedAuditHistory={auditHistoryByStep[projStep.id]}
+                      auditHistoryRefreshKey={auditHistoryRefreshKeys[projStep.id] ?? 0}
+                      onAuditHistoryLoaded={handleAuditHistoryLoaded}
                       onRunAudit={(repoUrl, variantId) =>
                         handleRunProjectAudit(projStep.id, repoUrl, variantId)
                       }

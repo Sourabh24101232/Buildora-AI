@@ -4,6 +4,7 @@ import { optionalAuth, requireAuth } from '../middleware/auth.js';
 import {
   auditProjectRepo,
   getHallOfCraftsmanship,
+  getProjectAuditHistory,
   toggleShowcaseProject,
 } from '../controllers/projects.controller.js';
 
@@ -25,6 +26,7 @@ const projectAuditLimiter = rateLimit({
   },
 });
 
+router.get('/projects/:stepId/audits', requireAuth, getProjectAuditHistory);
 router.post('/projects/:stepId/audit', requireAuth, projectAuditLimiter, auditProjectRepo);
 router.patch('/projects/:stepId/showcase', requireAuth, toggleShowcaseProject);
 router.get('/projects/:stepId/hall-of-craftsmanship', optionalAuth, getHallOfCraftsmanship);

@@ -18,6 +18,7 @@ import type {
   NoteContentFormat,
   NoteSourceStatus,
   ProfileSummaryResponse,
+  ProjectAuditHistoryResponse,
   ProjectAuditResult,
   ProjectStateResponse,
   ProjectStateUpdate,
@@ -260,6 +261,16 @@ export const aiApi = {
 };
 
 export const projectsApi = {
+  getAuditHistory(
+    stepId: string,
+    options: { getToken?: TokenGetter; token?: string | null; signal?: AbortSignal }
+  ) {
+    return apiRequest<ProjectAuditHistoryResponse>(
+      `/api/projects/${encodeURIComponent(stepId)}/audits`,
+      options
+    );
+  },
+
   auditProjectRepo(
     stepId: string,
     payload: AuditProjectInput,

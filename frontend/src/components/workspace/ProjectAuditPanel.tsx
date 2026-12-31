@@ -3,7 +3,12 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Cpu, Github, Lightbulb, RefreshCw, Save, Trophy } from 'lucide-react';
 import toast from 'react-hot-toast';
-import type { ProjectStep, ProjectVariantChoice } from '@/types/buildora';
+import { AuditHistoryTimeline } from '@/components/workspace/AuditHistoryTimeline';
+import type {
+  ProjectAuditHistoryEntry,
+  ProjectStep,
+  ProjectVariantChoice,
+} from '@/types/buildora';
 
 interface ProjectAuditPanelProps {
   step: ProjectStep;
@@ -11,6 +16,9 @@ interface ProjectAuditPanelProps {
   isAuditing: boolean;
   isSavingLearnings: boolean;
   isTogglingShowcase?: boolean;
+  cachedAuditHistory?: ProjectAuditHistoryEntry[];
+  auditHistoryRefreshKey?: number;
+  onAuditHistoryLoaded?: (stepId: string, audits: ProjectAuditHistoryEntry[]) => void;
   onRunAudit: (repoUrl: string, variantId?: string) => Promise<void>;
   onSaveProjectState: (payload: { repoUrl?: string; learnings?: string }) => Promise<void>;
   onToggleShowcase?: () => void;
@@ -35,6 +43,9 @@ export function ProjectAuditPanel({
   isAuditing,
   isSavingLearnings,
   isTogglingShowcase = false,
+  cachedAuditHistory,
+  auditHistoryRefreshKey = 0,
+  onAuditHistoryLoaded,
   onRunAudit,
   onSaveProjectState,
   onToggleShowcase,
@@ -228,6 +239,17 @@ export function ProjectAuditPanel({
                 ))}
               </ul>
             </div>
+          )}
+
+          {onAuditHistoryLoaded && (
+            <AuditHistoryTimeline
+              stepId={step.id}
+              auditCount={step.auditCount ?? 1}
+              scoreTrail={step.scoreTrail ?? [audit.overallScore]}
+              cachedAudits={cachedAuditHistory}
+              refreshKey={auditHistoryRefreshKey}
+              onHistoryLoaded={onAuditHistoryLoaded}
+            />
           )}
         </div>
       )}

@@ -7,6 +7,7 @@ async function fetchUserCurriculumState(userId) {
       projectStateMap: new Map(),
       specCheckMap: new Map(),
       latestAuditMap: new Map(),
+      auditMetaMap: new Map(),
     };
   }
 
@@ -30,12 +31,23 @@ async function fetchUserCurriculumState(userId) {
       [userId]
     ),
     query(
-      `SELECT DISTINCT ON (step_id)
-         step_id, id, variant_id, repo_url, overall_score, score_delta,
-         category_scores, tips, summary, is_showcased, created_at
-       FROM project_audits
-       WHERE user_id = $1
-       ORDER BY step_id, created_at DESC`,
+      `WITH step_stats AS (
+         SELECT
+           step_id,
+           COUNT(*)::int AS audit_count,
+           ARRAY_AGG(overall_score ORDER BY created_at ASC) AS score_trail
+         FROM project_audits
+         WHERE user_id = $1
+         GROUP BY step_id
+       )
+       SELECT DISTINCT ON (pa.step_id)
+         pa.step_id, pa.id, pa.variant_id, pa.repo_url, pa.overall_score, pa.score_delta,
+         pa.category_scores, pa.tips, pa.summary, pa.is_showcased, pa.created_at,
+         ss.audit_count, ss.score_trail
+       FROM project_audits pa
+       JOIN step_stats ss ON ss.step_id = pa.step_id
+       WHERE pa.user_id = $1
+       ORDER BY pa.step_id, pa.created_at DESC`,
       [userId]
     ),
   ]);
@@ -80,7 +92,17 @@ async function fetchUserCurriculumState(userId) {
     ])
   );
 
-  return { topicProgressMap, projectStateMap, specCheckMap, latestAuditMap };
+  const auditMetaMap = new Map(
+    auditsRes.rows.map((r) => [
+      r.step_id,
+      {
+        auditCount: r.audit_count || 0,
+        scoreTrail: Array.isArray(r.score_trail) ? r.score_trail : [],
+      },
+    ])
+  );
+
+  return { topicProgressMap, projectStateMap, specCheckMap, latestAuditMap, auditMetaMap };
 }
 
 function groupBy(rows, keyName) {
@@ -136,7 +158,7 @@ export async function getCurriculum(req, res) {
   const variantsByStep = groupBy(variantsRes.rows, 'step_id');
   const specsByVariant = groupBy(specsRes.rows, 'variant_id');
 
-  const { topicProgressMap, projectStateMap, specCheckMap, latestAuditMap } = userState;
+  const { topicProgressMap, projectStateMap, specCheckMap, latestAuditMap, auditMetaMap } = userState;
 
   let totalItems = 0;
   let completedItems = 0;
@@ -166,6 +188,7 @@ export async function getCurriculum(req, res) {
 
       const projectState = projectStateMap.get(stepRow.id);
       const latestAudit = latestAuditMap.get(stepRow.id) || null;
+      const auditMeta = auditMetaMap.get(stepRow.id) || { auditCount: 0, scoreTrail: [] };
       const selectedVariantId =
         projectState?.selectedVariantId && choices.some((c) => c.id === projectState.selectedVariantId)
           ? projectState.selectedVariantId
@@ -198,6 +221,8 @@ export async function getCurriculum(req, res) {
         repoUrl: projectState?.repoUrl || latestAudit?.repoUrl || '',
         projectLearnings: projectState?.learnings || '',
         latestAudit,
+        auditCount: auditMeta.auditCount,
+        scoreTrail: auditMeta.scoreTrail,
         choices,
       };
     }

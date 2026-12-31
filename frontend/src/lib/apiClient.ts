@@ -9,6 +9,7 @@ import type {
   AuditProjectInput,
   CurriculumResponse,
   Difficulty,
+  FeedbackQueryParams,
   FeedbackResponse,
   FeedbackReview,
   HallOfCraftsmanshipResponse,
@@ -303,8 +304,19 @@ export const profileApi = {
 };
 
 export const feedbackApi = {
-  getFeedback(signal?: AbortSignal) {
-    return apiRequest<FeedbackResponse>('/api/feedback', { signal });
+  getFeedback(params?: FeedbackQueryParams, signal?: AbortSignal) {
+    const search = new URLSearchParams();
+    if (params?.rating && params.rating >= 1 && params.rating <= 5) {
+      search.set('rating', String(params.rating));
+    }
+    if (params?.category && params.category !== 'All') {
+      search.set('category', params.category);
+    }
+    if (params?.sort) {
+      search.set('sort', params.sort);
+    }
+    const qs = search.toString();
+    return apiRequest<FeedbackResponse>(qs ? `/api/feedback?${qs}` : '/api/feedback', { signal });
   },
 
   submitFeedback(

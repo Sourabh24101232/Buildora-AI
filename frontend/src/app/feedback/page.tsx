@@ -9,13 +9,29 @@ import { ConfirmDeleteModal, type DeleteConfirmTarget } from '@/components/admin
 import { FeedbackReviewCard } from '@/components/feedback/FeedbackReviewCard';
 import { useTelemetryHeartbeat } from '@/hooks/useTelemetryHeartbeat';
 import { adminApi, ApiClientError, feedbackApi } from '@/lib/apiClient';
-import type { FeedbackCategory, FeedbackResponse, FeedbackReview } from '@/types/buildora';
+import type {
+  FeedbackCategory,
+  FeedbackResponse,
+  FeedbackReview,
+  FeedbackSortOption,
+} from '@/types/buildora';
 
 const FEEDBACK_CATEGORIES: readonly FeedbackCategory[] = [
   'General',
   'Curriculum',
   'Feature Request',
   'Bug',
+];
+
+const CATEGORY_FILTER_OPTIONS: readonly (FeedbackCategory | 'All')[] = [
+  'All',
+  ...FEEDBACK_CATEGORIES,
+];
+
+const SORT_OPTIONS: ReadonlyArray<{ value: FeedbackSortOption; label: string }> = [
+  { value: 'newest', label: 'Newest' },
+  { value: 'highest', label: 'Highest Rated' },
+  { value: 'liked', label: 'Buildora Liked' },
 ];
 
 const MAX_REPLY_LENGTH = 2000;
@@ -49,6 +65,10 @@ export default function FeedbackPage() {
   const [deleteTarget, setDeleteTarget] = useState<DeleteConfirmTarget | null>(null);
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
 
+  const [ratingFilter, setRatingFilter] = useState<number | null>(null);
+  const [categoryFilter, setCategoryFilter] = useState<FeedbackCategory | 'All'>('All');
+  const [sortBy, setSortBy] = useState<FeedbackSortOption>('newest');
+
   useEffect(() => {
     if (!user) return;
     const defaultName =
@@ -61,26 +81,43 @@ export default function FeedbackPage() {
     }
   }, [user]);
 
-  const loadFeedback = useCallback(async (signal?: AbortSignal) => {
-    setLoading(true);
-    setErrorMessage(null);
-    try {
-      const res = await feedbackApi.getFeedback(signal);
-      setData(res);
-    } catch (err) {
-      if (err instanceof ApiClientError && err.code === 'NETWORK_ERROR' && signal?.aborted) {
-        return;
+  const loadFeedback = useCallback(
+    async (signal?: AbortSignal) => {
+      setLoading(true);
+      setErrorMessage(null);
+      try {
+        const res = await feedbackApi.getFeedback(
+          {
+            rating: ratingFilter,
+            category: categoryFilter,
+            sort: sortBy,
+          },
+          signal
+        );
+        setData(res);
+      } catch (err) {
+        if (err instanceof ApiClientError && err.code === 'NETWORK_ERROR' && signal?.aborted) {
+          return;
+        }
+        const message =
+          err instanceof Error ? err.message : 'Unable to load Verified Builder Feedback.';
+        setErrorMessage(message);
+        toast.error(message);
+      } finally {
+        if (!signal?.aborted) {
+          setLoading(false);
+        }
       }
-      const message =
-        err instanceof Error ? err.message : 'Unable to load Verified Builder Feedback.';
-      setErrorMessage(message);
-      toast.error(message);
-    } finally {
-      if (!signal?.aborted) {
-        setLoading(false);
-      }
-    }
-  }, []);
+    },
+    [ratingFilter, categoryFilter, sortBy]
+  );
+
+  const hasActiveFilters = ratingFilter !== null || categoryFilter !== 'All';
+
+  const handleClearFilters = () => {
+    setRatingFilter(null);
+    setCategoryFilter('All');
+  };
 
   useEffect(() => {
     if (!isLoaded) return;
@@ -310,23 +347,42 @@ export default function FeedbackPage() {
             </p>
           </div>
 
-          <div className="md:col-span-7 space-y-2.5">
-            {summary.distribution.map((row) => (
-              <div key={row.stars} className="flex items-center gap-3 sm:gap-4 text-xs">
-                <span className="w-12 sm:w-14 text-text-secondary font-light shrink-0">
-                  {row.stars} {row.stars === 1 ? 'Star' : 'Stars'}
-                </span>
-                <div className="flex-1 h-2 bg-bg-elevated rounded-full overflow-hidden border border-border-subtle min-w-0">
-                  <div
-                    className="h-full bg-accent-gold rounded-full transition-all duration-500"
-                    style={{ width: `${row.percentage}%` }}
-                  />
-                </div>
-                <span className="w-8 sm:w-12 text-right font-mono text-text-muted text-[11px] shrink-0">
-                  {row.count}
-                </span>
-              </div>
-            ))}
+          <div className="md:col-span-7 space-y-1.5">
+            {summary.distribution.map((row) => {
+              const isSelected = ratingFilter === row.stars;
+              return (
+                <button
+                  key={row.stars}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() =>
+                    setRatingFilter((prev) => (prev === row.stars ? null : row.stars))
+                  }
+                  className={`w-full flex items-center gap-3 sm:gap-4 text-xs px-2.5 py-1.5 rounded-sm border transition-colors cursor-pointer ${
+                    isSelected
+                      ? 'bg-accent-gold-tint border-border-gold text-text-primary'
+                      : 'border-transparent hover:bg-bg-elevated hover:border-border-subtle'
+                  }`}
+                >
+                  <span
+                    className={`w-12 sm:w-14 text-left shrink-0 ${
+                      isSelected ? 'text-accent-gold font-medium' : 'text-text-secondary font-light'
+                    }`}
+                  >
+                    {row.stars} {row.stars === 1 ? 'Star' : 'Stars'}
+                  </span>
+                  <div className="flex-1 h-2 bg-bg-elevated rounded-full overflow-hidden border border-border-subtle min-w-0">
+                    <div
+                      className="h-full bg-accent-gold rounded-full transition-all duration-500"
+                      style={{ width: `${row.percentage}%` }}
+                    />
+                  </div>
+                  <span className="w-8 sm:w-12 text-right font-mono text-text-muted text-[11px] shrink-0">
+                    {row.count}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -335,14 +391,79 @@ export default function FeedbackPage() {
       <div className="grid lg:grid-cols-12 gap-8">
         {/* Reviews Feed */}
         <div className="lg:col-span-7 space-y-4">
+          {/* Category Filter Pills & Sort Toggle */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-bg-surface border border-border-subtle p-3 rounded-sm">
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter reviews by category">
+              {CATEGORY_FILTER_OPTIONS.map((opt) => {
+                const isActive = categoryFilter === opt;
+                return (
+                  <button
+                    key={opt}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => setCategoryFilter(opt)}
+                    className={`px-2.5 py-1 rounded-sm border text-[10px] uppercase tracking-wider transition-colors cursor-pointer ${
+                      isActive
+                        ? 'bg-accent-gold-tint border-border-gold text-accent-gold font-medium'
+                        : 'bg-bg-elevated border-border-subtle text-text-muted hover:border-border-gold hover:text-text-primary'
+                    }`}
+                  >
+                    {opt}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={handleClearFilters}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-sm border border-border-subtle text-[10px] uppercase tracking-wider text-text-muted hover:border-border-gold hover:text-accent-gold transition-colors cursor-pointer"
+                >
+                  <X className="w-3 h-3" />
+                  <span>Clear</span>
+                </button>
+              )}
+              <label htmlFor="feedback-sort" className="sr-only">
+                Sort reviews
+              </label>
+              <select
+                id="feedback-sort"
+                value={sortBy}
+                onChange={(event) => setSortBy(event.target.value as FeedbackSortOption)}
+                className="bg-bg-elevated border border-border-subtle px-2.5 py-1 text-[11px] text-text-primary rounded-sm focus:border-border-gold focus:outline-none transition-colors cursor-pointer"
+              >
+                {SORT_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className={`space-y-4 transition-opacity ${loading ? 'opacity-60' : 'opacity-100'}`}>
           {reviews.length === 0 ? (
-            <div className="bg-bg-surface border border-border-subtle p-8 rounded-sm text-center">
-              <p className="text-sm font-serif text-text-primary mb-1">
-                No Builder Reviews Yet
+            <div className="bg-bg-surface border border-border-subtle p-8 rounded-sm text-center space-y-2">
+              <p className="text-sm font-serif text-text-primary">
+                {hasActiveFilters ? 'No Matching Reviews' : 'No Builder Reviews Yet'}
               </p>
               <p className="text-xs text-text-muted">
-                Be the first builder to share feedback on the Buildora curriculum or AI audits.
+                {hasActiveFilters
+                  ? 'No reviews match the selected star rating or category filter.'
+                  : 'Be the first builder to share feedback on the Buildora curriculum or AI audits.'}
               </p>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={handleClearFilters}
+                  className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm border border-border-subtle hover:border-border-gold bg-bg-elevated text-[10px] uppercase tracking-wider text-text-secondary hover:text-accent-gold transition-colors cursor-pointer"
+                >
+                  <X className="w-3 h-3" />
+                  <span>Clear Filters</span>
+                </button>
+              )}
             </div>
           ) : (
             reviews.map((rev) => (
@@ -465,6 +586,7 @@ export default function FeedbackPage() {
               </FeedbackReviewCard>
             ))
           )}
+          </div>
         </div>
 
         {/* Share Your Experience Form / Guest Sign-In CTA */}

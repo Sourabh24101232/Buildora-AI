@@ -2,6 +2,11 @@ import { query } from '../db/pool.js';
 import { AppError } from '../middleware/errorHandler.js';
 
 const ALLOWED_CATEGORIES = new Set(['General', 'Bug', 'Curriculum', 'Feature Request']);
+const SORT_ORDER_MAP = {
+  newest: 'created_at DESC',
+  highest: 'rating DESC, created_at DESC',
+  liked: 'admin_liked DESC, created_at DESC',
+};
 const MAX_NAME_LENGTH = 100;
 const MAX_ROLE_LENGTH = 100;
 export const MAX_COMMENT_LENGTH = 2000;
@@ -29,9 +34,50 @@ export function mapReviewRow(r) {
 
 /**
  * GET /api/feedback
- * Returns aggregate star rating summary, 5-star breakdown distribution, and recent reviews.
+ * Returns aggregate star rating summary (unfiltered), 5-star breakdown distribution,
+ * and filtered/sorted reviews.
  */
-export async function getFeedback(_req, res) {
+export async function getFeedback(req, res) {
+  const conditions = [];
+  const params = [];
+
+  if (req.query?.rating !== undefined && req.query.rating !== '') {
+    const parsedRating = Number(req.query.rating);
+    if (!Number.isInteger(parsedRating) || parsedRating < 1 || parsedRating > 5) {
+      throw new AppError(400, 'VALIDATION_ERROR', 'rating filter must be an integer between 1 and 5.');
+    }
+    params.push(parsedRating);
+    conditions.push(`rating = $${params.length}`);
+  }
+
+  if (req.query?.category !== undefined && req.query.category !== '') {
+    const rawCategory = String(req.query.category).trim();
+    if (!ALLOWED_CATEGORIES.has(rawCategory)) {
+      throw new AppError(
+        400,
+        'VALIDATION_ERROR',
+        'category filter must be one of General, Bug, Curriculum, or Feature Request.'
+      );
+    }
+    params.push(rawCategory);
+    conditions.push(`category = $${params.length}`);
+  }
+
+  const rawSort =
+    typeof req.query?.sort === 'string' && req.query.sort.trim()
+      ? req.query.sort.trim().toLowerCase()
+      : 'newest';
+  const orderBy = SORT_ORDER_MAP[rawSort];
+  if (!orderBy) {
+    throw new AppError(
+      400,
+      'VALIDATION_ERROR',
+      'sort must be one of newest, highest, or liked.'
+    );
+  }
+
+  const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+
   const [statsRes, distRes, reviewsRes] = await Promise.all([
     query(
       `SELECT
@@ -47,8 +93,10 @@ export async function getFeedback(_req, res) {
     query(
       `SELECT ${FEEDBACK_REVIEW_COLUMNS}
        FROM feedback_submissions
-       ORDER BY created_at DESC
-       LIMIT 50`
+       ${whereClause}
+       ORDER BY ${orderBy}
+       LIMIT 50`,
+      params
     ),
   ]);
 

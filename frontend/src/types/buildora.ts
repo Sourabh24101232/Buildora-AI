@@ -6,6 +6,14 @@ export type NoteSourceStatus = 'draft' | 'verified' | 'gfg_aligned' | 'no_gfg';
 
 export type FeedbackCategory = 'General' | 'Bug' | 'Curriculum' | 'Feature Request';
 
+export type FeedbackSortOption = 'newest' | 'highest' | 'liked';
+
+export interface FeedbackQueryParams {
+  rating?: number | null;
+  category?: FeedbackCategory | 'All' | null;
+  sort?: FeedbackSortOption;
+}
+
 export type AuditCategoryName =
   | 'Code Architecture & Syntax'
   | 'Requirements & Spec Alignment'

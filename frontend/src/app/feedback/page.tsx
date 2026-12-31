@@ -1,8 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import { useAuth, useUser } from '@clerk/nextjs';
-import { Heart, MessageSquareReply, Pencil, RefreshCw, Star, Trash2, X } from 'lucide-react';
+import { Heart, LogIn, MessageSquareReply, Pencil, RefreshCw, Star, Trash2, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { ConfirmDeleteModal, type DeleteConfirmTarget } from '@/components/admin/ConfirmDeleteModal';
 import { FeedbackReviewCard } from '@/components/feedback/FeedbackReviewCard';
@@ -20,15 +21,15 @@ const FEEDBACK_CATEGORIES: readonly FeedbackCategory[] = [
 const MAX_REPLY_LENGTH = 2000;
 
 /**
- * Protected Feedback Page (/feedback) displaying Verified Builder Feedback rating distribution,
- * live PostgreSQL reviews feed, and an interactive star-rating submission form.
+ * Public Feedback Page (/feedback) displaying Verified Builder Feedback rating distribution,
+ * live PostgreSQL reviews feed, and a star-rating submission form for signed-in builders.
  */
 export default function FeedbackPage() {
   useTelemetryHeartbeat();
 
-  const { isLoaded, getToken } = useAuth();
+  const { isLoaded, isSignedIn, getToken } = useAuth();
   const { user, isLoaded: userLoaded } = useUser();
-  const isAdmin = isLoaded && userLoaded && user?.publicMetadata?.role === 'admin';
+  const isAdmin = Boolean(isSignedIn) && isLoaded && userLoaded && user?.publicMetadata?.role === 'admin';
 
   const [data, setData] = useState<FeedbackResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -191,7 +192,7 @@ export default function FeedbackPage() {
   const handleSubmitReview = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const cleanComment = comment.trim();
-    if (!cleanComment || submitting) return;
+    if (!isSignedIn || !cleanComment || submitting) return;
 
     setSubmitting(true);
     try {
@@ -466,12 +467,34 @@ export default function FeedbackPage() {
           )}
         </div>
 
-        {/* Share Your Experience Form */}
+        {/* Share Your Experience Form / Guest Sign-In CTA */}
         <div className="lg:col-span-5">
-          <form
-            onSubmit={(e) => void handleSubmitReview(e)}
-            className="bg-bg-surface border border-border-subtle p-4 sm:p-6 rounded-sm space-y-4 lg:sticky lg:top-28"
-          >
+          {!isLoaded ? (
+            <div className="h-64 bg-bg-surface border border-border-subtle rounded-sm animate-pulse lg:sticky lg:top-28" />
+          ) : !isSignedIn ? (
+            <div className="bg-bg-surface border border-border-subtle p-6 rounded-sm space-y-4 lg:sticky lg:top-28 text-center">
+              <span className="text-[10px] uppercase tracking-widest text-accent-gold font-semibold block">
+                Share Your Experience
+              </span>
+              <p className="font-serif text-lg text-text-primary">
+                Sign In to Leave a Review
+              </p>
+              <p className="text-xs text-text-secondary font-light leading-relaxed">
+                Browse verified builder reviews publicly, or sign in to share your feedback on the Buildora curriculum and AI code audits.
+              </p>
+              <Link
+                href="/sign-in?redirect_url=/feedback"
+                className="w-full inline-flex items-center justify-center gap-2 bg-accent-gold hover:bg-accent-gold-hover text-[#0A0A0B] font-semibold py-3 text-xs uppercase tracking-widest rounded-sm transition-colors"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                <span>Sign In to Post Review</span>
+              </Link>
+            </div>
+          ) : (
+            <form
+              onSubmit={(e) => void handleSubmitReview(e)}
+              className="bg-bg-surface border border-border-subtle p-4 sm:p-6 rounded-sm space-y-4 lg:sticky lg:top-28"
+            >
             <span className="text-[10px] uppercase tracking-widest text-accent-gold font-semibold block">
               Share Your Experience
             </span>
@@ -550,14 +573,15 @@ export default function FeedbackPage() {
               className="w-full bg-bg-elevated border border-border-subtle px-3 py-2.5 text-xs text-text-primary placeholder:text-text-muted rounded-sm focus:border-border-gold focus:outline-none transition-colors leading-relaxed"
             />
 
-            <button
-              type="submit"
-              disabled={submitting || !comment.trim()}
-              className="w-full bg-accent-gold hover:bg-accent-gold-hover text-[#0A0A0B] font-semibold py-3 text-xs uppercase tracking-widest rounded-sm disabled:opacity-50 transition-colors cursor-pointer"
-            >
-              {submitting ? 'Submitting Review...' : 'Submit Review'}
-            </button>
-          </form>
+              <button
+                type="submit"
+                disabled={submitting || !comment.trim()}
+                className="w-full bg-accent-gold hover:bg-accent-gold-hover text-[#0A0A0B] font-semibold py-3 text-xs uppercase tracking-widest rounded-sm disabled:opacity-50 transition-colors cursor-pointer"
+              >
+                {submitting ? 'Submitting Review...' : 'Submit Review'}
+              </button>
+            </form>
+          )}
         </div>
       </div>
 

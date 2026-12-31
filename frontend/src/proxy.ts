@@ -4,7 +4,6 @@ import { NextResponse } from 'next/server';
 const isProtectedRoute = createRouteMatcher([
   '/workspace(.*)',
   '/profile(.*)',
-  '/feedback(.*)',
   '/admin(.*)',
 ]);
 

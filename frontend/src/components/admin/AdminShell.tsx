@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
+import Link from 'next/link';
 import { useClerk } from '@clerk/nextjs';
-import { Code, LogOut, Menu, Moon, Sun, X } from 'lucide-react';
+import { ArrowLeft, Code, LogOut, Menu, Moon, Sun, X } from 'lucide-react';
 import { useTheme } from '@/components/providers/ThemeProvider';
 
 export type AdminTab = 'home' | 'workspace' | 'about' | 'feedback';
@@ -13,6 +14,13 @@ const ADMIN_TABS: ReadonlyArray<{ id: AdminTab; label: string }> = [
   { id: 'about', label: 'About Us' },
   { id: 'feedback', label: 'Feedback' },
 ];
+
+const USER_ROUTE_BY_TAB: Record<AdminTab, string> = {
+  home: '/',
+  workspace: '/workspace',
+  about: '/about',
+  feedback: '/feedback',
+};
 
 interface AdminShellProps {
   activeTab: AdminTab;
@@ -132,6 +140,16 @@ export function AdminShell({
               {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
 
+            <Link
+              href={USER_ROUTE_BY_TAB[activeTab]}
+              title="Switch to Normal User View"
+              aria-label="Switch to Normal User View"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 sm:py-2.5 rounded-sm border border-border-subtle hover:border-border-gold text-text-muted hover:text-accent-gold text-[10px] uppercase tracking-wider transition-all"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>User View</span>
+            </Link>
+
             <button
               type="button"
               onClick={toggleTheme}
@@ -185,6 +203,15 @@ export function AdminShell({
                 </button>
               );
             })}
+            <Link
+              href={USER_ROUTE_BY_TAB[activeTab]}
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2 w-full py-2.5 px-3 rounded-sm border border-border-subtle hover:border-border-gold text-xs uppercase tracking-[0.18em] text-text-secondary hover:text-accent-gold transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Switch to User View</span>
+            </Link>
+
             {dirtyCount > 0 && (
               <button
                 type="button"

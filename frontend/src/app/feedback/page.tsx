@@ -8,10 +8,9 @@ import toast from 'react-hot-toast';
 import { ConfirmDeleteModal, type DeleteConfirmTarget } from '@/components/admin/ConfirmDeleteModal';
 import { FeedbackReviewCard } from '@/components/feedback/FeedbackReviewCard';
 import { useTelemetryHeartbeat } from '@/hooks/useTelemetryHeartbeat';
-import { adminApi, ApiClientError, feedbackApi } from '@/lib/apiClient';
+import { ApiClientError, feedbackApi } from '@/lib/apiClient';
 import type {
   FeedbackCategory,
-  FeedbackReply,
   FeedbackResponse,
   FeedbackReview,
   FeedbackSortOption,
@@ -46,8 +45,7 @@ export default function FeedbackPage() {
   useTelemetryHeartbeat();
 
   const { isLoaded, isSignedIn, getToken } = useAuth();
-  const { user, isLoaded: userLoaded } = useUser();
-  const isAdmin = Boolean(isSignedIn) && isLoaded && userLoaded && user?.publicMetadata?.role === 'admin';
+  const { user } = useUser();
 
   const [data, setData] = useState<FeedbackResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -66,7 +64,6 @@ export default function FeedbackPage() {
   const [replyDraft, setReplyDraft] = useState<string>('');
   const [replySubmittingId, setReplySubmittingId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<DeleteConfirmTarget | null>(null);
-  const [deleteScope, setDeleteScope] = useState<'admin' | 'owner'>('admin');
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
 
   const [editingReviewId, setEditingReviewId] = useState<string | null>(null);
@@ -198,7 +195,6 @@ export default function FeedbackPage() {
     };
     const nextLiked = !prevSnapshot.likedByMe;
     const optimisticCount = Math.max(0, prevSnapshot.likeCount + (nextLiked ? 1 : -1));
-    const optimisticAdminLiked = isAdmin && nextLiked ? true : prevSnapshot.adminLiked;
 
     pendingLikeIdsRef.current.add(review.id);
     setPendingLikeIds((prev) => new Set(prev).add(review.id));
@@ -213,7 +209,6 @@ export default function FeedbackPage() {
                     ...item,
                     likeCount: optimisticCount,
                     likedByMe: nextLiked,
-                    adminLiked: optimisticAdminLiked,
                   }
                 : item
             ),
@@ -306,23 +301,12 @@ export default function FeedbackPage() {
       );
       setReplyingToId(null);
       setReplyDraft('');
-      toast.success(isAdmin ? 'Buildora Team reply posted.' : 'Reply posted.');
+      toast.success('Reply posted.');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Unable to post reply.');
     } finally {
       setReplySubmittingId(null);
     }
-  };
-
-  const handleDeleteReplyRequest = (reviewId: string, reply: FeedbackReply) => {
-    if (!isAdmin) return;
-    setDeleteScope('admin');
-    setDeleteTarget({
-      id: reply.id,
-      parentId: reviewId,
-      type: 'feedbackReply',
-      label: `${reply.isTeamReply ? 'Buildora Team' : reply.authorName}'s reply`,
-    });
   };
 
   const handleOpenEdit = (review: FeedbackReview) => {
@@ -365,42 +349,7 @@ export default function FeedbackPage() {
     if (!isSignedIn || !deleteTarget || isDeleting) return;
     setIsDeleting(true);
     try {
-      if (deleteTarget.type === 'feedbackReply' && deleteTarget.parentId) {
-        if (!isAdmin) return;
-        await adminApi.deleteFeedbackReplyById(deleteTarget.parentId, deleteTarget.id, {
-          getToken,
-        });
-        setData((prev) =>
-          prev
-            ? {
-                ...prev,
-                reviews: prev.reviews.map((item) => {
-                  if (item.id !== deleteTarget.parentId) return item;
-                  const nextReplies = (item.replies ?? []).filter(
-                    (reply) => reply.id !== deleteTarget.id
-                  );
-                  const latestTeamReply =
-                    [...nextReplies].reverse().find((r) => r.isTeamReply) || null;
-                  return {
-                    ...item,
-                    replies: nextReplies,
-                    adminReply: latestTeamReply?.content ?? null,
-                    adminRepliedAt: latestTeamReply?.createdAt ?? null,
-                  };
-                }),
-              }
-            : prev
-        );
-        setDeleteTarget(null);
-        toast.success('Reply deleted.');
-        return;
-      }
-
-      if (deleteScope === 'admin' && isAdmin) {
-        await adminApi.deleteFeedback(deleteTarget.id, { getToken });
-      } else {
-        await feedbackApi.deleteOwnFeedback(deleteTarget.id, { getToken });
-      }
+      await feedbackApi.deleteOwnFeedback(deleteTarget.id, { getToken });
       if (replyingToId === deleteTarget.id) {
         setReplyingToId(null);
         setReplyDraft('');
@@ -412,13 +361,7 @@ export default function FeedbackPage() {
       await loadFeedback();
       toast.success('Review deleted.');
     } catch (err) {
-      toast.error(
-        err instanceof Error
-          ? err.message
-          : deleteTarget.type === 'feedbackReply'
-            ? 'Unable to delete reply.'
-            : 'Unable to delete review.'
-      );
+      toast.error(err instanceof Error ? err.message : 'Unable to delete review.');
     } finally {
       setIsDeleting(false);
     }
@@ -729,19 +672,12 @@ export default function FeedbackPage() {
             </div>
           ) : (
             reviews.map((rev) => (
-              <FeedbackReviewCard
-                key={rev.id}
-                review={rev}
-                interactive
-                onDeleteReply={
-                  isAdmin ? (reply) => handleDeleteReplyRequest(rev.id, reply) : undefined
-                }
-              >
+              <FeedbackReviewCard key={rev.id} review={rev} interactive>
                 {isSignedIn && replyingToId === rev.id && (
                   <div className="mt-3 p-3 bg-bg-elevated border border-border-gold/60 rounded-sm space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[10px] uppercase tracking-widest text-accent-gold font-semibold">
-                        {isAdmin ? 'Reply as Buildora Team' : 'Add a Reply'}
+                        Add a Reply
                       </span>
                       <span className="text-[10px] font-mono text-text-muted">
                         {replyDraft.length}/{MAX_REPLY_LENGTH}
@@ -752,12 +688,8 @@ export default function FeedbackPage() {
                       maxLength={MAX_REPLY_LENGTH}
                       value={replyDraft}
                       onChange={(event) => setReplyDraft(event.target.value)}
-                      placeholder={
-                        isAdmin
-                          ? 'Write an official reply as Buildora Team...'
-                          : 'Write a reply to this review...'
-                      }
-                      aria-label={isAdmin ? 'Buildora Team reply' : 'Reply comment'}
+                      placeholder="Write a reply to this review..."
+                      aria-label="Reply comment"
                       className="w-full bg-bg-surface border border-border-subtle px-3 py-2 text-xs text-text-primary placeholder:text-text-muted rounded-sm focus:border-border-gold focus:outline-none transition-colors leading-relaxed"
                     />
                     <div className="flex flex-wrap items-center justify-end gap-2">
@@ -904,16 +836,15 @@ export default function FeedbackPage() {
                       </button>
                     )}
 
-                    {(isAdmin || rev.isOwner) && (
+                    {rev.isOwner && (
                       <button
                         type="button"
                         disabled={isDeleting && deleteTarget?.id === rev.id}
                         onClick={() => {
-                          setDeleteScope(isAdmin ? 'admin' : 'owner');
                           setDeleteTarget({
                             id: rev.id,
                             type: 'feedback',
-                            label: rev.isOwner ? 'your review' : `${rev.name}'s review`,
+                            label: 'your review',
                           });
                         }}
                         className="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border border-border-subtle bg-bg-elevated text-[10px] uppercase tracking-wider text-text-muted hover:border-rose-700/70 hover:text-rose-400 transition-colors disabled:opacity-50 cursor-pointer"

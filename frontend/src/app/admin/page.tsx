@@ -409,7 +409,9 @@ export default function AdminPage() {
         <AdminFeedbackView
           feedback={feedbackData}
           refreshing={refreshingFeedback}
+          escapeSignal={escapeSignal}
           onRefresh={() => void refreshFeedback()}
+          onFeedbackChange={setFeedbackData}
         />
       )}
     </AdminShell>

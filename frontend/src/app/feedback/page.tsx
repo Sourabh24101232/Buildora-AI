@@ -5,6 +5,7 @@ import { useAuth, useUser } from '@clerk/nextjs';
 import { Heart, MessageSquareReply, Pencil, RefreshCw, Star, Trash2, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { ConfirmDeleteModal, type DeleteConfirmTarget } from '@/components/admin/ConfirmDeleteModal';
+import { FeedbackReviewCard } from '@/components/feedback/FeedbackReviewCard';
 import { useTelemetryHeartbeat } from '@/hooks/useTelemetryHeartbeat';
 import { adminApi, ApiClientError, feedbackApi } from '@/lib/apiClient';
 import type { FeedbackCategory, FeedbackResponse, FeedbackReview } from '@/types/buildora';
@@ -17,16 +18,6 @@ const FEEDBACK_CATEGORIES: readonly FeedbackCategory[] = [
 ];
 
 const MAX_REPLY_LENGTH = 2000;
-
-function formatReviewDate(isoDate: string): string {
-  const parsed = new Date(isoDate);
-  if (Number.isNaN(parsed.getTime())) return '';
-  return parsed.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
-}
 
 /**
  * Protected Feedback Page (/feedback) displaying Verified Builder Feedback rating distribution,
@@ -354,76 +345,12 @@ export default function FeedbackPage() {
             </div>
           ) : (
             reviews.map((rev) => (
-              <article
+              <FeedbackReviewCard
                 key={rev.id}
-                className="bg-bg-surface border border-border-subtle p-4 sm:p-6 rounded-sm shadow-sm space-y-3 hover:border-border-gold transition-colors"
+                review={rev}
+                hideReply={isAdmin && replyingToId === rev.id}
+                interactive
               >
-                <div className="flex flex-wrap justify-between items-center gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <span className="font-serif text-text-primary text-sm font-semibold">
-                      {rev.name}
-                    </span>
-                    <span className="text-[9px] uppercase tracking-wider px-2 py-0.5 rounded-sm bg-bg-elevated border border-border-subtle text-text-muted">
-                      {rev.category}
-                    </span>
-                  </div>
-
-                  <div
-                    className="flex gap-1 text-accent-gold"
-                    aria-label={`${rev.rating} out of 5 stars`}
-                  >
-                    {[1, 2, 3, 4, 5].map((starNum) => (
-                      <Star
-                        key={starNum}
-                        className={`w-3.5 h-3.5 ${
-                          starNum <= rev.rating
-                            ? 'fill-accent-gold text-accent-gold'
-                            : 'text-border-subtle'
-                        }`}
-                      />
-                    ))}
-                  </div>
-                </div>
-
-                <p className="text-xs sm:text-[13px] text-text-secondary font-light leading-relaxed">
-                  &ldquo;{rev.comment}&rdquo;
-                </p>
-
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="text-[10px] uppercase tracking-wider text-accent-gold">
-                      {rev.role}
-                    </span>
-                    {rev.adminLiked && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-accent-gold-tint border border-border-gold/60 text-[10px] text-accent-gold font-medium">
-                        <Heart className="w-3 h-3 fill-accent-gold text-accent-gold" />
-                        <span>Liked by Buildora Team</span>
-                      </span>
-                    )}
-                  </div>
-                  <span className="text-[10px] font-mono text-text-muted">
-                    {formatReviewDate(rev.createdAt)}
-                  </span>
-                </div>
-
-                {rev.adminReply && replyingToId !== rev.id && (
-                  <div className="mt-3 pl-3.5 pr-3 py-2.5 border-l-2 border-accent-gold bg-bg-elevated rounded-r-sm space-y-1.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[10px] uppercase tracking-widest text-accent-gold font-semibold">
-                        Buildora Team
-                      </span>
-                      {rev.adminRepliedAt && (
-                        <span className="text-[10px] font-mono text-text-muted">
-                          {formatReviewDate(rev.adminRepliedAt)}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-text-secondary font-light leading-relaxed whitespace-pre-wrap break-words">
-                      {rev.adminReply}
-                    </p>
-                  </div>
-                )}
-
                 {isAdmin && replyingToId === rev.id && (
                   <div className="mt-3 p-3 bg-bg-elevated border border-border-gold/60 rounded-sm space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
@@ -534,7 +461,7 @@ export default function FeedbackPage() {
                     </button>
                   </div>
                 )}
-              </article>
+              </FeedbackReviewCard>
             ))
           )}
         </div>

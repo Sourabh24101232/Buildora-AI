@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { requireAuth } from '../middleware/auth.js';
-import { askBuildoraAi } from '../controllers/ai.controller.js';
+import { askBuildoraAi, askBuildoraAiStream } from '../controllers/ai.controller.js';
 
 const router = Router();
 
@@ -22,5 +22,6 @@ const aiAskLimiter = rateLimit({
 });
 
 router.post('/ai/ask', requireAuth, aiAskLimiter, askBuildoraAi);
+router.post('/ai/ask/stream', requireAuth, aiAskLimiter, askBuildoraAiStream);
 
 export default router;

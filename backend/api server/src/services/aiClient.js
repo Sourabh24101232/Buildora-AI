@@ -80,6 +80,57 @@ export async function requestTopicMentor({ topicTitle, platformNotes, prompt }) 
 }
 
 /**
+ * Calls FastAPI POST /internal/ask/stream and returns the streaming Response.
+ * Links the caller's AbortSignal with a 60s timeout.
+ */
+export async function requestTopicMentorStream({ topicTitle, platformNotes, prompt, signal }) {
+  const url = `${env.aiServiceUrl}/internal/ask/stream`;
+  const timeoutSignal = AbortSignal.timeout(60_000);
+  const combinedSignal = signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal;
+
+  let response;
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'text/event-stream',
+        'X-Internal-Secret': env.internalAiSecret,
+      },
+      body: JSON.stringify({
+        topic_title: topicTitle,
+        platform_notes: platformNotes || '',
+        prompt,
+      }),
+      signal: combinedSignal,
+    });
+  } catch (err) {
+    if (signal?.aborted) {
+      throw err;
+    }
+    if (err?.name === 'TimeoutError' || err?.name === 'AbortError') {
+      throw new AppError(504, 'AI_SERVICE_TIMEOUT', 'AI service timed out while processing your request.');
+    }
+    throw new AppError(503, 'AI_SERVICE_UNAVAILABLE', 'AI microservice is currently unavailable.');
+  }
+
+  if (!response.ok || !response.body) {
+    let data = null;
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
+    }
+    const upstreamMessage =
+      data?.detail || data?.error?.message || data?.message || 'AI microservice returned an error.';
+    const statusCode = response.status >= 500 ? 502 : response.status;
+    throw new AppError(statusCode, 'AI_SERVICE_ERROR', String(upstreamMessage));
+  }
+
+  return response;
+}
+
+/**
  * Calls FastAPI POST /internal/audit-project for 4-category GitHub repository evaluation.
  */
 export async function requestProjectAudit({ stepTitle, variantTitle, difficulty, repoUrl, specs }) {

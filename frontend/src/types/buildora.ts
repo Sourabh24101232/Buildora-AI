@@ -277,6 +277,19 @@ export interface AskAiResponse {
   answer: string;
   model: string;
   cached: boolean;
+  followUps?: string[];
+}
+
+export interface AskAiStreamDonePayload {
+  model: string;
+  cached: boolean;
+  followUps: string[];
+}
+
+export interface AskAiStreamHandlers {
+  onToken: (text: string) => void;
+  onDone: (payload: AskAiStreamDonePayload) => void;
+  onError: (error: { code: string; message: string }) => void;
 }
 
 // ============================================================================

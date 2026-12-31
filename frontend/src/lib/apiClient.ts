@@ -6,6 +6,7 @@ import type {
   ApiErrorEnvelope,
   AskAiRequest,
   AskAiResponse,
+  AskAiStreamHandlers,
   AuditProjectInput,
   CurriculumResponse,
   Difficulty,
@@ -257,6 +258,138 @@ export const aiApi = {
       body: payload,
       ...options,
     });
+  },
+
+  async askBuildoraAiStream(
+    payload: AskAiRequest,
+    handlers: AskAiStreamHandlers,
+    options: { getToken?: TokenGetter; token?: string | null; signal?: AbortSignal }
+  ): Promise<void> {
+    const bearerToken = await resolveBearerToken(options.token, options.getToken);
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      Accept: 'text/event-stream',
+    };
+    if (bearerToken) {
+      headers.Authorization = `Bearer ${bearerToken}`;
+    }
+
+    let response: Response;
+    try {
+      response = await fetch(`${getApiBaseUrl()}/api/ai/ask/stream`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload),
+        signal: options.signal,
+        cache: 'no-store',
+      });
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') {
+        throw err;
+      }
+      throw new ApiClientError(0, 'NETWORK_ERROR', 'Unable to reach Buildora API server.');
+    }
+
+    if (!response.ok) {
+      const parsedBody = await response.json().catch(() => null);
+      const errorObj = (parsedBody as Partial<ApiErrorEnvelope> | null)?.error;
+      throw new ApiClientError(
+        response.status,
+        errorObj?.code || `HTTP_${response.status}`,
+        errorObj?.message || `API request failed with status ${response.status}.`,
+        errorObj?.details
+      );
+    }
+
+    if (!response.body) {
+      throw new ApiClientError(502, 'AI_STREAM_ERROR', 'AI stream response body is unavailable.');
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let receivedDone = false;
+    let receivedError = false;
+
+    const dispatchFrame = (rawFrame: string) => {
+      let event = 'message';
+      const dataLines: string[] = [];
+
+      for (const line of rawFrame.split('\n')) {
+        if (line.startsWith('event:')) {
+          event = line.slice(6).trim();
+        } else if (line.startsWith('data:')) {
+          dataLines.push(line.slice(5).trimStart());
+        }
+      }
+
+      if (dataLines.length === 0) return;
+
+      let parsed: Record<string, unknown>;
+      try {
+        parsed = JSON.parse(dataLines.join('\n')) as Record<string, unknown>;
+      } catch {
+        return;
+      }
+
+      if (event === 'token' && typeof parsed.text === 'string') {
+        handlers.onToken(parsed.text);
+      } else if (event === 'done') {
+        receivedDone = true;
+        handlers.onDone({
+          model:
+            typeof parsed.model === 'string' && parsed.model.trim()
+              ? parsed.model
+              : 'gemini-2.5-flash-lite',
+          cached: Boolean(parsed.cached),
+          followUps: Array.isArray(parsed.followUps)
+            ? parsed.followUps.filter((item): item is string => typeof item === 'string' && item.trim().length > 0).slice(0, 3)
+            : [],
+        });
+      } else if (event === 'error') {
+        receivedError = true;
+        handlers.onError({
+          code: typeof parsed.code === 'string' ? parsed.code : 'AI_SERVICE_ERROR',
+          message:
+            typeof parsed.message === 'string'
+              ? parsed.message
+              : 'Unable to finish streaming response from AI mentor.',
+        });
+      }
+    };
+
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, '\n');
+
+        let boundaryIdx = buffer.indexOf('\n\n');
+        while (boundaryIdx !== -1) {
+          const frame = buffer.slice(0, boundaryIdx);
+          buffer = buffer.slice(boundaryIdx + 2);
+          if (frame.trim()) {
+            dispatchFrame(frame);
+          }
+          boundaryIdx = buffer.indexOf('\n\n');
+        }
+      }
+
+      const tail = (buffer + decoder.decode()).replace(/\r\n/g, '\n').trim();
+      if (tail) {
+        dispatchFrame(tail);
+      }
+
+      if (!receivedDone && !receivedError && !options.signal?.aborted) {
+        handlers.onError({
+          code: 'AI_STREAM_INCOMPLETE',
+          message: 'AI mentor stream ended before completing. Please try again.',
+        });
+      }
+    } finally {
+      reader.releaseLock();
+    }
   },
 };
 

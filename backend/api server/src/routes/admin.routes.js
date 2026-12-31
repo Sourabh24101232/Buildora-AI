@@ -8,6 +8,7 @@ import {
   deleteChapter,
   deleteFeedback,
   deleteFeedbackReply,
+  deleteFeedbackReplyById,
   deleteMediaAsset,
   deleteSpec,
   deleteStep,
@@ -59,6 +60,7 @@ router.get('/feedback', getAdminFeedback);
 router.patch('/feedback/:feedbackId/like', setFeedbackLike);
 router.put('/feedback/:feedbackId/reply', upsertFeedbackReply);
 router.delete('/feedback/:feedbackId/reply', deleteFeedbackReply);
+router.delete('/feedback/:feedbackId/replies/:replyId', deleteFeedbackReplyById);
 router.delete('/feedback/:feedbackId', deleteFeedback);
 
 export default router;

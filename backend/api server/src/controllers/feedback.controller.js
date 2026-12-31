@@ -3,9 +3,9 @@ import { AppError } from '../middleware/errorHandler.js';
 
 const ALLOWED_CATEGORIES = new Set(['General', 'Bug', 'Curriculum', 'Feature Request']);
 const SORT_ORDER_MAP = {
-  newest: 'created_at DESC',
-  highest: 'rating DESC, created_at DESC',
-  liked: 'admin_liked DESC, created_at DESC',
+  newest: 'fs.created_at DESC',
+  highest: 'fs.rating DESC, fs.created_at DESC',
+  liked: 'COALESCE(fl_stats.like_count, 0) DESC, fs.created_at DESC',
 };
 const MAX_NAME_LENGTH = 100;
 const MAX_ROLE_LENGTH = 100;
@@ -14,12 +14,12 @@ const DEFAULT_PAGE_LIMIT = 12;
 const MAX_PAGE_LIMIT = 50;
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function requireFeedbackUuid(rawId) {
-  const feedbackId = typeof rawId === 'string' ? rawId.trim() : '';
-  if (!UUID_REGEX.test(feedbackId)) {
-    throw new AppError(400, 'VALIDATION_ERROR', 'feedbackId must be a valid UUID.');
+function requireFeedbackUuid(rawId, label = 'feedbackId') {
+  const value = typeof rawId === 'string' ? rawId.trim() : '';
+  if (!UUID_REGEX.test(value)) {
+    throw new AppError(400, 'VALIDATION_ERROR', `${label} must be a valid UUID.`);
   }
-  return feedbackId;
+  return value;
 }
 
 export const FEEDBACK_REVIEW_COLUMNS = `
@@ -27,7 +27,18 @@ export const FEEDBACK_REVIEW_COLUMNS = `
   admin_liked, admin_liked_at, admin_reply, admin_replied_at, created_at
 `;
 
-export function mapReviewRow(r, currentUserId = null) {
+export function mapReplyRow(r) {
+  return {
+    id: r.id,
+    authorName: r.is_team_reply ? 'Buildora Team' : r.author_name,
+    isTeamReply: Boolean(r.is_team_reply),
+    content: r.content,
+    createdAt: r.created_at,
+  };
+}
+
+export function mapReviewRow(r, currentUserId = null, replies = []) {
+  const latestTeamReply = [...replies].reverse().find((item) => item.isTeamReply) || null;
   return {
     id: r.id,
     name: r.author_name,
@@ -35,10 +46,13 @@ export function mapReviewRow(r, currentUserId = null) {
     category: r.category,
     rating: r.rating,
     comment: r.comment,
+    likeCount: Number(r.like_count ?? (r.admin_liked ? 1 : 0)),
+    likedByMe: Boolean(r.liked_by_me),
     adminLiked: Boolean(r.admin_liked),
     adminLikedAt: r.admin_liked_at || null,
-    adminReply: r.admin_reply || null,
-    adminRepliedAt: r.admin_replied_at || null,
+    adminReply: latestTeamReply ? latestTeamReply.content : r.admin_reply || null,
+    adminRepliedAt: latestTeamReply ? latestTeamReply.createdAt : r.admin_replied_at || null,
+    replies,
     isOwner: Boolean(currentUserId && r.user_id && r.user_id === currentUserId),
     createdAt: r.created_at,
   };
@@ -60,7 +74,7 @@ export async function getFeedback(req, res, options = {}) {
       throw new AppError(400, 'VALIDATION_ERROR', 'rating filter must be an integer between 1 and 5.');
     }
     params.push(parsedRating);
-    conditions.push(`rating = $${params.length}`);
+    conditions.push(`fs.rating = $${params.length}`);
   }
 
   if (req.query?.category !== undefined && req.query.category !== '') {
@@ -73,7 +87,7 @@ export async function getFeedback(req, res, options = {}) {
       );
     }
     params.push(rawCategory);
-    conditions.push(`category = $${params.length}`);
+    conditions.push(`fs.category = $${params.length}`);
   }
 
   const rawSort =
@@ -111,9 +125,11 @@ export async function getFeedback(req, res, options = {}) {
     offset = parsedOffset;
   }
 
+  const currentUserId = req.user?.id || null;
   const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
-  const limitParamIndex = params.length + 1;
-  const offsetParamIndex = params.length + 2;
+  const userParamIndex = params.length + 1;
+  const limitParamIndex = params.length + 2;
+  const offsetParamIndex = params.length + 3;
 
   const [statsRes, distRes, filteredCountRes, reviewsRes] = await Promise.all([
     query(
@@ -129,17 +145,32 @@ export async function getFeedback(req, res, options = {}) {
     ),
     query(
       `SELECT COUNT(*)::int AS total
-       FROM feedback_submissions
+       FROM feedback_submissions fs
        ${whereClause}`,
       params
     ),
     query(
-      `SELECT ${FEEDBACK_REVIEW_COLUMNS}
-       FROM feedback_submissions
+      `SELECT
+         fs.id, fs.user_id, fs.author_name, fs.author_role, fs.category, fs.rating, fs.comment,
+         fs.admin_liked_at, fs.admin_reply, fs.admin_replied_at, fs.created_at,
+         COALESCE(fl_stats.like_count, 0)::int AS like_count,
+         COALESCE(fl_stats.admin_liked, FALSE) AS admin_liked,
+         COALESCE(fl_stats.liked_by_me, FALSE) AS liked_by_me
+       FROM feedback_submissions fs
+       LEFT JOIN (
+         SELECT
+           fl.feedback_id,
+           COUNT(*)::int AS like_count,
+           BOOL_OR(u.role = 'admin') AS admin_liked,
+           BOOL_OR($${userParamIndex}::uuid IS NOT NULL AND fl.user_id = $${userParamIndex}::uuid) AS liked_by_me
+         FROM feedback_likes fl
+         LEFT JOIN users u ON u.id = fl.user_id
+         GROUP BY fl.feedback_id
+       ) fl_stats ON fl_stats.feedback_id = fs.id
        ${whereClause}
        ORDER BY ${orderBy}
        LIMIT $${limitParamIndex} OFFSET $${offsetParamIndex}`,
-      [...params, limit, offset]
+      [...params, currentUserId, limit, offset]
     ),
   ]);
 
@@ -154,8 +185,27 @@ export async function getFeedback(req, res, options = {}) {
     return { stars, count, percentage };
   });
 
-  const currentUserId = req.user?.id || null;
-  const reviews = reviewsRes.rows.map((row) => mapReviewRow(row, currentUserId));
+  const reviewIds = reviewsRes.rows.map((r) => r.id);
+  const repliesByFeedback = new Map();
+  if (reviewIds.length > 0) {
+    const repliesRes = await query(
+      `SELECT id, feedback_id, author_name, is_team_reply, content, created_at
+       FROM feedback_replies
+       WHERE feedback_id = ANY($1::uuid[])
+       ORDER BY created_at ASC`,
+      [reviewIds]
+    );
+    for (const row of repliesRes.rows) {
+      if (!repliesByFeedback.has(row.feedback_id)) {
+        repliesByFeedback.set(row.feedback_id, []);
+      }
+      repliesByFeedback.get(row.feedback_id).push(mapReplyRow(row));
+    }
+  }
+
+  const reviews = reviewsRes.rows.map((row) =>
+    mapReviewRow(row, currentUserId, repliesByFeedback.get(row.id) || [])
+  );
 
   return res.status(200).json({
     summary: {
@@ -327,4 +377,102 @@ export async function deleteOwnFeedback(req, res) {
   );
 
   return res.status(200).json({ deleted: true, feedbackId });
+}
+
+/**
+ * PATCH /api/feedback/:feedbackId/like
+ * Allows any signed-in user (admin or non-admin) to like/unlike a review.
+ */
+export async function toggleFeedbackLike(req, res) {
+  const feedbackId = requireFeedbackUuid(req.params.feedbackId);
+  if (typeof req.body?.liked !== 'boolean') {
+    throw new AppError(400, 'VALIDATION_ERROR', 'liked must be a boolean.');
+  }
+
+  const existsRes = await query(
+    `SELECT id FROM feedback_submissions WHERE id = $1::uuid`,
+    [feedbackId]
+  );
+  if (existsRes.rows.length === 0) {
+    throw new AppError(404, 'FEEDBACK_NOT_FOUND', `Feedback review "${feedbackId}" not found.`);
+  }
+
+  if (req.body.liked) {
+    await query(
+      `INSERT INTO feedback_likes (feedback_id, user_id)
+       VALUES ($1::uuid, $2::uuid)
+       ON CONFLICT (feedback_id, user_id) DO NOTHING`,
+      [feedbackId, req.user.id]
+    );
+  } else {
+    await query(
+      `DELETE FROM feedback_likes
+       WHERE feedback_id = $1::uuid AND user_id = $2::uuid`,
+      [feedbackId, req.user.id]
+    );
+  }
+
+  const statsRes = await query(
+    `SELECT
+       COUNT(*)::int AS like_count,
+       COALESCE(BOOL_OR(u.role = 'admin'), FALSE) AS admin_liked,
+       COALESCE(BOOL_OR(fl.user_id = $2::uuid), FALSE) AS liked_by_me
+     FROM feedback_likes fl
+     LEFT JOIN users u ON u.id = fl.user_id
+     WHERE fl.feedback_id = $1::uuid`,
+    [feedbackId, req.user.id]
+  );
+  const stats = statsRes.rows[0] || { like_count: 0, admin_liked: false, liked_by_me: false };
+
+  return res.status(200).json({
+    reviewId: feedbackId,
+    likeCount: stats.like_count,
+    adminLiked: Boolean(stats.admin_liked),
+    likedByMe: Boolean(stats.liked_by_me),
+  });
+}
+
+/**
+ * POST /api/feedback/:feedbackId/replies
+ * Allows any signed-in user (admin or non-admin) to reply to a review.
+ * Admin replies are posted as "Buildora Team".
+ */
+export async function createFeedbackReply(req, res) {
+  const feedbackId = requireFeedbackUuid(req.params.feedbackId);
+  const content = typeof req.body?.content === 'string' ? req.body.content.trim() : '';
+  if (!content) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'content is required.');
+  }
+  if (content.length > MAX_COMMENT_LENGTH) {
+    throw new AppError(
+      400,
+      'VALIDATION_ERROR',
+      `content must be ${MAX_COMMENT_LENGTH} characters or fewer.`
+    );
+  }
+
+  const existsRes = await query(
+    `SELECT id FROM feedback_submissions WHERE id = $1::uuid`,
+    [feedbackId]
+  );
+  if (existsRes.rows.length === 0) {
+    throw new AppError(404, 'FEEDBACK_NOT_FOUND', `Feedback review "${feedbackId}" not found.`);
+  }
+
+  const isTeamReply = req.user.role === 'admin';
+  const authorName = isTeamReply
+    ? 'Buildora Team'
+    : (req.user.username || 'Builder').slice(0, MAX_NAME_LENGTH);
+
+  const { rows } = await query(
+    `INSERT INTO feedback_replies (feedback_id, user_id, author_name, is_team_reply, content)
+     VALUES ($1::uuid, $2::uuid, $3, $4::boolean, $5)
+     RETURNING id, feedback_id, author_name, is_team_reply, content, created_at`,
+    [feedbackId, req.user.id, authorName, isTeamReply, content]
+  );
+
+  return res.status(201).json({
+    feedbackId,
+    reply: mapReplyRow(rows[0]),
+  });
 }

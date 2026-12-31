@@ -11,6 +11,7 @@ import { useTelemetryHeartbeat } from '@/hooks/useTelemetryHeartbeat';
 import { adminApi, ApiClientError, feedbackApi } from '@/lib/apiClient';
 import type {
   FeedbackCategory,
+  FeedbackReply,
   FeedbackResponse,
   FeedbackReview,
   FeedbackSortOption,
@@ -186,25 +187,29 @@ export default function FeedbackPage() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [deleteTarget, isDeleting, editingReviewId, editSubmitting, replyingToId, replySubmittingId]);
 
-  const replaceReview = useCallback((updated: FeedbackReview) => {
-    setData((prev) =>
-      prev
-        ? {
-            ...prev,
-            reviews: prev.reviews.map((item) => (item.id === updated.id ? updated : item)),
-          }
-        : prev
-    );
-  }, []);
-
   const handleToggleLike = async (review: FeedbackReview) => {
-    if (!isAdmin || likingId === review.id) return;
-    const nextLiked = !review.adminLiked;
+    if (!isSignedIn || likingId === review.id) return;
+    const nextLiked = !review.likedByMe;
     setLikingId(review.id);
     try {
-      const res = await adminApi.setFeedbackLike(review.id, nextLiked, { getToken });
-      replaceReview(res.review);
-      toast.success(nextLiked ? 'Liked as Buildora Team.' : 'Removed Buildora Team like.');
+      const res = await feedbackApi.toggleLike(review.id, nextLiked, { getToken });
+      setData((prev) =>
+        prev
+          ? {
+              ...prev,
+              reviews: prev.reviews.map((item) =>
+                item.id === review.id
+                  ? {
+                      ...item,
+                      likeCount: res.likeCount,
+                      likedByMe: res.likedByMe,
+                      adminLiked: res.adminLiked,
+                    }
+                  : item
+              ),
+            }
+          : prev
+      );
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Unable to update review like.');
     } finally {
@@ -214,42 +219,58 @@ export default function FeedbackPage() {
 
   const handleOpenReply = (review: FeedbackReview) => {
     setReplyingToId(review.id);
-    setReplyDraft(review.adminReply ?? '');
+    setReplyDraft('');
+    if (editingReviewId === review.id) {
+      setEditingReviewId(null);
+    }
   };
 
   const handleSaveReply = async (reviewId: string) => {
     const cleanReply = replyDraft.trim();
-    if (!isAdmin || !cleanReply || replySubmittingId) return;
+    if (!isSignedIn || !cleanReply || replySubmittingId) return;
     setReplySubmittingId(reviewId);
     try {
-      const res = await adminApi.replyToFeedback(reviewId, cleanReply, { getToken });
-      replaceReview(res.review);
+      const res = await feedbackApi.addReply(reviewId, cleanReply, { getToken });
+      setData((prev) =>
+        prev
+          ? {
+              ...prev,
+              reviews: prev.reviews.map((item) =>
+                item.id === reviewId
+                  ? {
+                      ...item,
+                      replies: [...(item.replies ?? []), res.reply],
+                      ...(res.reply.isTeamReply
+                        ? {
+                            adminReply: res.reply.content,
+                            adminRepliedAt: res.reply.createdAt,
+                          }
+                        : {}),
+                    }
+                  : item
+              ),
+            }
+          : prev
+      );
       setReplyingToId(null);
       setReplyDraft('');
-      toast.success('Buildora Team reply published.');
+      toast.success(isAdmin ? 'Buildora Team reply posted.' : 'Reply posted.');
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Unable to save reply.');
+      toast.error(err instanceof Error ? err.message : 'Unable to post reply.');
     } finally {
       setReplySubmittingId(null);
     }
   };
 
-  const handleRemoveReply = async (reviewId: string) => {
-    if (!isAdmin || replySubmittingId) return;
-    setReplySubmittingId(reviewId);
-    try {
-      const res = await adminApi.deleteFeedbackReply(reviewId, { getToken });
-      replaceReview(res.review);
-      if (replyingToId === reviewId) {
-        setReplyingToId(null);
-        setReplyDraft('');
-      }
-      toast.success('Buildora Team reply removed.');
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Unable to remove reply.');
-    } finally {
-      setReplySubmittingId(null);
-    }
+  const handleDeleteReplyRequest = (reviewId: string, reply: FeedbackReply) => {
+    if (!isAdmin) return;
+    setDeleteScope('admin');
+    setDeleteTarget({
+      id: reply.id,
+      parentId: reviewId,
+      type: 'feedbackReply',
+      label: `${reply.isTeamReply ? 'Buildora Team' : reply.authorName}'s reply`,
+    });
   };
 
   const handleOpenEdit = (review: FeedbackReview) => {
@@ -292,6 +313,37 @@ export default function FeedbackPage() {
     if (!isSignedIn || !deleteTarget || isDeleting) return;
     setIsDeleting(true);
     try {
+      if (deleteTarget.type === 'feedbackReply' && deleteTarget.parentId) {
+        if (!isAdmin) return;
+        await adminApi.deleteFeedbackReplyById(deleteTarget.parentId, deleteTarget.id, {
+          getToken,
+        });
+        setData((prev) =>
+          prev
+            ? {
+                ...prev,
+                reviews: prev.reviews.map((item) => {
+                  if (item.id !== deleteTarget.parentId) return item;
+                  const nextReplies = (item.replies ?? []).filter(
+                    (reply) => reply.id !== deleteTarget.id
+                  );
+                  const latestTeamReply =
+                    [...nextReplies].reverse().find((r) => r.isTeamReply) || null;
+                  return {
+                    ...item,
+                    replies: nextReplies,
+                    adminReply: latestTeamReply?.content ?? null,
+                    adminRepliedAt: latestTeamReply?.createdAt ?? null,
+                  };
+                }),
+              }
+            : prev
+        );
+        setDeleteTarget(null);
+        toast.success('Reply deleted.');
+        return;
+      }
+
       if (deleteScope === 'admin' && isAdmin) {
         await adminApi.deleteFeedback(deleteTarget.id, { getToken });
       } else {
@@ -308,7 +360,13 @@ export default function FeedbackPage() {
       await loadFeedback();
       toast.success('Review deleted.');
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Unable to delete review.');
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : deleteTarget.type === 'feedbackReply'
+            ? 'Unable to delete reply.'
+            : 'Unable to delete review.'
+      );
     } finally {
       setIsDeleting(false);
     }
@@ -558,14 +616,16 @@ export default function FeedbackPage() {
               <FeedbackReviewCard
                 key={rev.id}
                 review={rev}
-                hideReply={isAdmin && replyingToId === rev.id}
                 interactive
+                onDeleteReply={
+                  isAdmin ? (reply) => handleDeleteReplyRequest(rev.id, reply) : undefined
+                }
               >
-                {isAdmin && replyingToId === rev.id && (
+                {isSignedIn && replyingToId === rev.id && (
                   <div className="mt-3 p-3 bg-bg-elevated border border-border-gold/60 rounded-sm space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[10px] uppercase tracking-widest text-accent-gold font-semibold">
-                        {rev.adminReply ? 'Edit Buildora Team Reply' : 'Reply as Buildora Team'}
+                        {isAdmin ? 'Reply as Buildora Team' : 'Add a Reply'}
                       </span>
                       <span className="text-[10px] font-mono text-text-muted">
                         {replyDraft.length}/{MAX_REPLY_LENGTH}
@@ -576,8 +636,12 @@ export default function FeedbackPage() {
                       maxLength={MAX_REPLY_LENGTH}
                       value={replyDraft}
                       onChange={(event) => setReplyDraft(event.target.value)}
-                      placeholder="Write an official reply as Buildora Team..."
-                      aria-label="Buildora Team reply"
+                      placeholder={
+                        isAdmin
+                          ? 'Write an official reply as Buildora Team...'
+                          : 'Write a reply to this review...'
+                      }
+                      aria-label={isAdmin ? 'Buildora Team reply' : 'Reply comment'}
                       className="w-full bg-bg-surface border border-border-subtle px-3 py-2 text-xs text-text-primary placeholder:text-text-muted rounded-sm focus:border-border-gold focus:outline-none transition-colors leading-relaxed"
                     />
                     <div className="flex flex-wrap items-center justify-end gap-2">
@@ -599,7 +663,7 @@ export default function FeedbackPage() {
                         onClick={() => void handleSaveReply(rev.id)}
                         className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-sm bg-accent-gold hover:bg-accent-gold-hover text-[#0A0A0B] text-[10px] uppercase tracking-wider font-semibold transition-colors disabled:opacity-50 cursor-pointer"
                       >
-                        <span>{replySubmittingId === rev.id ? 'Saving...' : 'Save Reply'}</span>
+                        <span>{replySubmittingId === rev.id ? 'Posting...' : 'Post Reply'}</span>
                       </button>
                     </div>
                   </div>
@@ -684,8 +748,34 @@ export default function FeedbackPage() {
                   </div>
                 )}
 
-                {(isAdmin || rev.isOwner) && (
+                {isSignedIn && (
                   <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border-subtle">
+                    <button
+                      type="button"
+                      disabled={likingId === rev.id}
+                      aria-pressed={Boolean(rev.likedByMe)}
+                      aria-label={rev.likedByMe ? 'Unlike review' : 'Like review'}
+                      onClick={() => void handleToggleLike(rev)}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border text-[10px] uppercase tracking-wider transition-colors disabled:opacity-50 cursor-pointer ${
+                        rev.likedByMe
+                          ? 'border-border-gold bg-accent-gold-tint text-accent-gold'
+                          : 'border-border-subtle bg-bg-elevated text-text-muted hover:border-border-gold hover:text-accent-gold'
+                      }`}
+                    >
+                      <Heart className={`w-3.5 h-3.5 ${rev.likedByMe ? 'fill-accent-gold' : ''}`} />
+                      <span>{rev.likeCount ? rev.likeCount : rev.likedByMe ? 'Liked' : 'Like'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={replySubmittingId === rev.id}
+                      onClick={() => handleOpenReply(rev)}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border border-border-subtle bg-bg-elevated text-[10px] uppercase tracking-wider text-text-muted hover:border-border-gold hover:text-accent-gold transition-colors disabled:opacity-50 cursor-pointer"
+                    >
+                      <MessageSquareReply className="w-3.5 h-3.5" />
+                      <span>Reply</span>
+                    </button>
+
                     {rev.isOwner && (
                       <button
                         type="button"
@@ -698,73 +788,24 @@ export default function FeedbackPage() {
                       </button>
                     )}
 
-                    {isAdmin && (
-                      <>
-                        <button
-                          type="button"
-                          disabled={likingId === rev.id}
-                          aria-pressed={Boolean(rev.adminLiked)}
-                          aria-label={rev.adminLiked ? 'Unlike review' : 'Like review'}
-                          onClick={() => void handleToggleLike(rev)}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border text-[10px] uppercase tracking-wider transition-colors disabled:opacity-50 cursor-pointer ${
-                            rev.adminLiked
-                              ? 'border-border-gold bg-accent-gold-tint text-accent-gold'
-                              : 'border-border-subtle bg-bg-elevated text-text-muted hover:border-border-gold hover:text-accent-gold'
-                          }`}
-                        >
-                          <Heart className={`w-3.5 h-3.5 ${rev.adminLiked ? 'fill-accent-gold' : ''}`} />
-                          <span>{rev.adminLiked ? 'Liked' : 'Like'}</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          disabled={replySubmittingId === rev.id}
-                          onClick={() => handleOpenReply(rev)}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border border-border-subtle bg-bg-elevated text-[10px] uppercase tracking-wider text-text-muted hover:border-border-gold hover:text-accent-gold transition-colors disabled:opacity-50 cursor-pointer"
-                        >
-                          {rev.adminReply ? (
-                            <>
-                              <Pencil className="w-3.5 h-3.5" />
-                              <span>Edit Reply</span>
-                            </>
-                          ) : (
-                            <>
-                              <MessageSquareReply className="w-3.5 h-3.5" />
-                              <span>Reply</span>
-                            </>
-                          )}
-                        </button>
-
-                        {rev.adminReply && (
-                          <button
-                            type="button"
-                            disabled={replySubmittingId === rev.id}
-                            onClick={() => void handleRemoveReply(rev.id)}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border border-border-subtle bg-bg-elevated text-[10px] uppercase tracking-wider text-text-muted hover:border-rose-700/70 hover:text-rose-400 transition-colors disabled:opacity-50 cursor-pointer"
-                          >
-                            <X className="w-3.5 h-3.5" />
-                            <span>Remove Reply</span>
-                          </button>
-                        )}
-                      </>
+                    {(isAdmin || rev.isOwner) && (
+                      <button
+                        type="button"
+                        disabled={isDeleting && deleteTarget?.id === rev.id}
+                        onClick={() => {
+                          setDeleteScope(isAdmin ? 'admin' : 'owner');
+                          setDeleteTarget({
+                            id: rev.id,
+                            type: 'feedback',
+                            label: rev.isOwner ? 'your review' : `${rev.name}'s review`,
+                          });
+                        }}
+                        className="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border border-border-subtle bg-bg-elevated text-[10px] uppercase tracking-wider text-text-muted hover:border-rose-700/70 hover:text-rose-400 transition-colors disabled:opacity-50 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Delete</span>
+                      </button>
                     )}
-
-                    <button
-                      type="button"
-                      disabled={isDeleting && deleteTarget?.id === rev.id}
-                      onClick={() => {
-                        setDeleteScope(isAdmin ? 'admin' : 'owner');
-                        setDeleteTarget({
-                          id: rev.id,
-                          type: 'feedback',
-                          label: rev.isOwner ? 'your review' : `${rev.name}'s review`,
-                        });
-                      }}
-                      className="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border border-border-subtle bg-bg-elevated text-[10px] uppercase tracking-wider text-text-muted hover:border-rose-700/70 hover:text-rose-400 transition-colors disabled:opacity-50 cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      <span>Delete</span>
-                    </button>
                   </div>
                 )}
               </FeedbackReviewCard>

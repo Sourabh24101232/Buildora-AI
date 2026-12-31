@@ -1040,3 +1040,25 @@ export async function deleteFeedback(req, res) {
 
   return res.status(200).json({ deleted: true, feedbackId });
 }
+
+/**
+ * DELETE /api/admin/feedback/:feedbackId/replies/:replyId
+ * Allows an admin to delete any reply/comment on a feedback review.
+ */
+export async function deleteFeedbackReplyById(req, res) {
+  const feedbackId = requireFeedbackUuid(req.params.feedbackId);
+  const replyId = requireFeedbackUuid(req.params.replyId);
+
+  const { rows } = await query(
+    `DELETE FROM feedback_replies
+     WHERE id = $1::uuid AND feedback_id = $2::uuid
+     RETURNING id`,
+    [replyId, feedbackId]
+  );
+
+  if (rows.length === 0) {
+    throw new AppError(404, 'REPLY_NOT_FOUND', `Feedback reply "${replyId}" not found.`);
+  }
+
+  return res.status(200).json({ deleted: true, feedbackId, replyId });
+}

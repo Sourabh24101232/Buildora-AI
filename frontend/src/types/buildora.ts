@@ -447,6 +447,14 @@ export interface RatingDistributionItem {
   percentage: number;
 }
 
+export interface FeedbackReply {
+  id: string;
+  authorName: string;
+  isTeamReply: boolean;
+  content: string;
+  createdAt: string;
+}
+
 export interface FeedbackReview {
   id: string;
   name: string;
@@ -454,10 +462,13 @@ export interface FeedbackReview {
   category: FeedbackCategory;
   rating: number;
   comment: string;
+  likeCount?: number;
+  likedByMe?: boolean;
   adminLiked?: boolean;
   adminLikedAt?: string | null;
   adminReply?: string | null;
   adminRepliedAt?: string | null;
+  replies?: FeedbackReply[];
   isOwner?: boolean;
   createdAt: string;
 }

@@ -238,3 +238,45 @@ CREATE INDEX IF NOT EXISTS idx_feedback_submissions_created
 
 CREATE INDEX IF NOT EXISTS idx_feedback_submissions_rating
   ON feedback_submissions (rating);
+
+CREATE TABLE IF NOT EXISTS feedback_likes (
+  feedback_id UUID NOT NULL REFERENCES feedback_submissions(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (feedback_id, user_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_feedback_likes_feedback
+  ON feedback_likes (feedback_id);
+
+CREATE TABLE IF NOT EXISTS feedback_replies (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  feedback_id UUID NOT NULL REFERENCES feedback_submissions(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+  author_name TEXT NOT NULL,
+  is_team_reply BOOLEAN NOT NULL DEFAULT FALSE,
+  content TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_feedback_replies_feedback_created
+  ON feedback_replies (feedback_id, created_at ASC);
+
+-- One-time idempotent backfill from legacy single-admin columns on feedback_submissions
+INSERT INTO feedback_likes (feedback_id, user_id, created_at)
+SELECT id, admin_liked_by, COALESCE(admin_liked_at, NOW())
+FROM feedback_submissions
+WHERE admin_liked = TRUE AND admin_liked_by IS NOT NULL
+ON CONFLICT (feedback_id, user_id) DO NOTHING;
+
+INSERT INTO feedback_replies (feedback_id, user_id, author_name, is_team_reply, content, created_at)
+SELECT fs.id, fs.admin_reply_by, 'Buildora Team', TRUE, fs.admin_reply, COALESCE(fs.admin_replied_at, NOW())
+FROM feedback_submissions fs
+WHERE fs.admin_reply IS NOT NULL
+  AND BTRIM(fs.admin_reply) <> ''
+  AND NOT EXISTS (
+    SELECT 1
+    FROM feedback_replies fr
+    WHERE fr.feedback_id = fs.id
+      AND fr.is_team_reply = TRUE
+  );

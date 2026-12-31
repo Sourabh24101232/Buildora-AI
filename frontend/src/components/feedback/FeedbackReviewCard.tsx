@@ -1,8 +1,8 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Heart, MessageSquareReply, Star } from 'lucide-react';
-import type { FeedbackReview } from '@/types/buildora';
+import { Heart, MessageSquareReply, Star, Trash2 } from 'lucide-react';
+import type { FeedbackReply, FeedbackReview } from '@/types/buildora';
 
 export function formatReviewDate(isoDate: string): string {
   const parsed = new Date(isoDate);
@@ -16,22 +16,39 @@ export function formatReviewDate(isoDate: string): string {
 
 interface FeedbackReviewCardProps {
   review: FeedbackReview;
-  hideReply?: boolean;
   interactive?: boolean;
+  onDeleteReply?: (reply: FeedbackReply) => void;
   children?: ReactNode;
 }
 
 /**
  * Shared review card displaying author details, star rating, comment,
- * Buildora Team Heart endorsement badge, and official Buildora Team reply.
+ * like count & Buildora Team Heart badge, threaded replies, and optional action slot.
  */
 export function FeedbackReviewCard({
   review,
-  hideReply = false,
   interactive = false,
+  onDeleteReply,
   children,
 }: FeedbackReviewCardProps) {
-  const hasTeamUpdate = Boolean(review.isOwner && (review.adminLiked || review.adminReply));
+  const replies: FeedbackReply[] =
+    Array.isArray(review.replies) && review.replies.length > 0
+      ? review.replies
+      : review.adminReply
+        ? [
+            {
+              id: `legacy-${review.id}`,
+              authorName: 'Buildora Team',
+              isTeamReply: true,
+              content: review.adminReply,
+              createdAt: review.adminRepliedAt || review.createdAt,
+            },
+          ]
+        : [];
+
+  const hasTeamReply = replies.some((r) => r.isTeamReply);
+  const likeCount = review.likeCount ?? (review.adminLiked ? 1 : 0);
+  const hasTeamUpdate = Boolean(review.isOwner && (review.adminLiked || hasTeamReply));
 
   return (
     <article
@@ -86,7 +103,13 @@ export function FeedbackReviewCard({
               <span>Liked by Buildora Team</span>
             </span>
           )}
-          {review.isOwner && review.adminReply && (
+          {!review.adminLiked && likeCount > 0 && (
+            <span className="inline-flex items-center gap-1 text-[10px] font-mono text-text-muted">
+              <Heart className="w-3 h-3 text-accent-gold" />
+              <span>{likeCount}</span>
+            </span>
+          )}
+          {review.isOwner && hasTeamReply && (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-accent-gold-tint border border-border-gold/60 text-[10px] text-accent-gold font-medium">
               <MessageSquareReply className="w-3 h-3 text-accent-gold" />
               <span>Buildora Team replied</span>
@@ -98,21 +121,48 @@ export function FeedbackReviewCard({
         </span>
       </div>
 
-      {review.adminReply && !hideReply && (
-        <div className="mt-3 pl-3.5 pr-3 py-2.5 border-l-2 border-accent-gold bg-bg-elevated rounded-r-sm space-y-1.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[10px] uppercase tracking-widest text-accent-gold font-semibold">
-              Buildora Team
-            </span>
-            {review.adminRepliedAt && (
-              <span className="text-[10px] font-mono text-text-muted">
-                {formatReviewDate(review.adminRepliedAt)}
-              </span>
-            )}
-          </div>
-          <p className="text-xs text-text-secondary font-light leading-relaxed whitespace-pre-wrap break-words">
-            {review.adminReply}
-          </p>
+      {replies.length > 0 && (
+        <div className="space-y-2 pt-1">
+          {replies.map((reply) => (
+            <div
+              key={reply.id}
+              className={`pl-3.5 pr-3 py-2.5 border-l-2 bg-bg-elevated rounded-r-sm space-y-1 ${
+                reply.isTeamReply ? 'border-accent-gold' : 'border-border-subtle'
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span
+                    className={`text-[10px] uppercase tracking-widest font-semibold truncate ${
+                      reply.isTeamReply ? 'text-accent-gold' : 'text-text-primary'
+                    }`}
+                  >
+                    {reply.isTeamReply ? 'Buildora Team' : reply.authorName}
+                  </span>
+                  {reply.createdAt && (
+                    <span className="text-[10px] font-mono text-text-muted shrink-0">
+                      {formatReviewDate(reply.createdAt)}
+                    </span>
+                  )}
+                </div>
+
+                {onDeleteReply && !reply.id.startsWith('legacy-') && (
+                  <button
+                    type="button"
+                    aria-label={`Delete reply by ${reply.isTeamReply ? 'Buildora Team' : reply.authorName}`}
+                    onClick={() => onDeleteReply(reply)}
+                    className="p-1 rounded-sm text-text-muted hover:text-rose-400 transition-colors cursor-pointer shrink-0"
+                    title="Delete reply"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                  </button>
+                )}
+              </div>
+              <p className="text-xs text-text-secondary font-light leading-relaxed whitespace-pre-wrap break-words">
+                {reply.content}
+              </p>
+            </div>
+          ))}
         </div>
       )}
 

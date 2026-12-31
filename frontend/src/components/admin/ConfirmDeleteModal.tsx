@@ -9,7 +9,8 @@ export type DeleteTargetType =
   | 'spec'
   | 'contributor'
   | 'channel'
-  | 'feedback';
+  | 'feedback'
+  | 'feedbackReply';
 
 export interface DeleteConfirmTarget {
   id: string;
@@ -33,6 +34,7 @@ const TARGET_HEADINGS: Record<DeleteTargetType, string> = {
   contributor: 'Delete Contributor?',
   channel: 'Delete Community Channel?',
   feedback: 'Delete Builder Review?',
+  feedbackReply: 'Delete Reply?',
 };
 
 /**

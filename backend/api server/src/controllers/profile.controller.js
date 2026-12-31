@@ -164,20 +164,76 @@ export async function getProfileSummary(req, res) {
     ),
     query(
       `SELECT
-         COUNT(*) FILTER (WHERE admin_liked = TRUE)::int AS liked_count,
-         COUNT(*) FILTER (WHERE admin_reply IS NOT NULL)::int AS replied_count
-       FROM feedback_submissions
-       WHERE user_id = $1`,
+         COUNT(*) FILTER (
+           WHERE EXISTS (
+             SELECT 1
+             FROM feedback_likes fl
+             JOIN users u ON u.id = fl.user_id
+             WHERE fl.feedback_id = fs.id AND u.role = 'admin'
+           )
+         )::int AS liked_count,
+         COUNT(*) FILTER (
+           WHERE EXISTS (
+             SELECT 1
+             FROM feedback_replies fr
+             WHERE fr.feedback_id = fs.id AND fr.is_team_reply = TRUE
+           )
+         )::int AS replied_count
+       FROM feedback_submissions fs
+       WHERE fs.user_id = $1`,
       [userId]
     ),
     query(
-      `SELECT id, category, rating, comment, admin_liked, admin_liked_at, admin_reply, admin_replied_at
-       FROM feedback_submissions
-       WHERE user_id = $1
-         AND (admin_liked = TRUE OR admin_reply IS NOT NULL)
+      `SELECT
+         fs.id,
+         fs.category,
+         fs.rating,
+         fs.comment,
+         (
+           SELECT MAX(fl.created_at)
+           FROM feedback_likes fl
+           JOIN users u ON u.id = fl.user_id
+           WHERE fl.feedback_id = fs.id AND u.role = 'admin'
+         ) AS admin_liked_at,
+         (
+           SELECT fr.content
+           FROM feedback_replies fr
+           WHERE fr.feedback_id = fs.id AND fr.is_team_reply = TRUE
+           ORDER BY fr.created_at DESC
+           LIMIT 1
+         ) AS admin_reply,
+         (
+           SELECT MAX(fr.created_at)
+           FROM feedback_replies fr
+           WHERE fr.feedback_id = fs.id AND fr.is_team_reply = TRUE
+         ) AS admin_replied_at
+       FROM feedback_submissions fs
+       WHERE fs.user_id = $1
+         AND (
+           EXISTS (
+             SELECT 1
+             FROM feedback_likes fl
+             JOIN users u ON u.id = fl.user_id
+             WHERE fl.feedback_id = fs.id AND u.role = 'admin'
+           )
+           OR EXISTS (
+             SELECT 1
+             FROM feedback_replies fr
+             WHERE fr.feedback_id = fs.id AND fr.is_team_reply = TRUE
+           )
+         )
        ORDER BY GREATEST(
-         COALESCE(admin_replied_at, '-infinity'::timestamptz),
-         COALESCE(admin_liked_at, '-infinity'::timestamptz)
+         COALESCE((
+           SELECT MAX(fr.created_at)
+           FROM feedback_replies fr
+           WHERE fr.feedback_id = fs.id AND fr.is_team_reply = TRUE
+         ), '-infinity'::timestamptz),
+         COALESCE((
+           SELECT MAX(fl.created_at)
+           FROM feedback_likes fl
+           JOIN users u ON u.id = fl.user_id
+           WHERE fl.feedback_id = fs.id AND u.role = 'admin'
+         ), '-infinity'::timestamptz)
        ) DESC
        LIMIT 5`,
       [userId]
@@ -274,7 +330,7 @@ export async function getProfileSummary(req, res) {
       rating: r.rating,
       commentSnippet:
         r.comment.length > 140 ? `${r.comment.slice(0, 140).trimEnd()}...` : r.comment,
-      adminLiked: Boolean(r.admin_liked),
+      adminLiked: Boolean(r.admin_liked_at),
       adminLikedAt: r.admin_liked_at || null,
       adminReply: r.admin_reply || null,
       adminRepliedAt: r.admin_replied_at || null,

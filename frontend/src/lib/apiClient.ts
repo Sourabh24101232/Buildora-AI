@@ -11,6 +11,7 @@ import type {
   CurriculumResponse,
   Difficulty,
   FeedbackQueryParams,
+  FeedbackReply,
   FeedbackResponse,
   FeedbackReview,
   HallOfCraftsmanshipResponse,
@@ -511,6 +512,38 @@ export const feedbackApi = {
       }
     );
   },
+
+  toggleLike(
+    feedbackId: string,
+    liked: boolean,
+    options: { getToken?: TokenGetter; token?: string | null; signal?: AbortSignal }
+  ) {
+    return apiRequest<{
+      reviewId: string;
+      likeCount: number;
+      adminLiked: boolean;
+      likedByMe: boolean;
+    }>(`/api/feedback/${encodeURIComponent(feedbackId)}/like`, {
+      method: 'PATCH',
+      body: { liked },
+      ...options,
+    });
+  },
+
+  addReply(
+    feedbackId: string,
+    content: string,
+    options: { getToken?: TokenGetter; token?: string | null; signal?: AbortSignal }
+  ) {
+    return apiRequest<{ feedbackId: string; reply: FeedbackReply }>(
+      `/api/feedback/${encodeURIComponent(feedbackId)}/replies`,
+      {
+        method: 'POST',
+        body: { content },
+        ...options,
+      }
+    );
+  },
 };
 
 export const adminApi = {
@@ -810,6 +843,20 @@ export const adminApi = {
   ) {
     return apiRequest<{ deleted: boolean; feedbackId: string }>(
       `/api/admin/feedback/${encodeURIComponent(feedbackId)}`,
+      {
+        method: 'DELETE',
+        ...options,
+      }
+    );
+  },
+
+  deleteFeedbackReplyById(
+    feedbackId: string,
+    replyId: string,
+    options: { getToken?: TokenGetter; token?: string | null; signal?: AbortSignal }
+  ) {
+    return apiRequest<{ deleted: boolean; feedbackId: string; replyId: string }>(
+      `/api/admin/feedback/${encodeURIComponent(feedbackId)}/replies/${encodeURIComponent(replyId)}`,
       {
         method: 'DELETE',
         ...options,

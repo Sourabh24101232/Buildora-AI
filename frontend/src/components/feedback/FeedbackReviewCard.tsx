@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Heart, Star } from 'lucide-react';
+import { Heart, MessageSquareReply, Star } from 'lucide-react';
 import type { FeedbackReview } from '@/types/buildora';
 
 export function formatReviewDate(isoDate: string): string {
@@ -31,20 +31,27 @@ export function FeedbackReviewCard({
   interactive = false,
   children,
 }: FeedbackReviewCardProps) {
+  const hasTeamUpdate = Boolean(review.isOwner && (review.adminLiked || review.adminReply));
+
   return (
     <article
-      className={`bg-bg-surface border border-border-subtle p-4 sm:p-6 rounded-sm shadow-sm space-y-3 ${
-        interactive ? 'hover:border-border-gold transition-colors' : ''
-      }`}
+      className={`bg-bg-surface border p-4 sm:p-6 rounded-sm shadow-sm space-y-3 ${
+        hasTeamUpdate ? 'border-border-gold/70' : 'border-border-subtle'
+      } ${interactive ? 'hover:border-border-gold transition-colors' : ''}`}
     >
       <div className="flex flex-wrap justify-between items-center gap-2">
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="font-serif text-text-primary text-sm font-semibold">
             {review.name}
           </span>
           <span className="text-[9px] uppercase tracking-wider px-2 py-0.5 rounded-sm bg-bg-elevated border border-border-subtle text-text-muted">
             {review.category}
           </span>
+          {review.isOwner && (
+            <span className="text-[9px] uppercase tracking-wider px-2 py-0.5 rounded-sm bg-accent-gold-tint border border-border-gold/60 text-accent-gold font-medium">
+              Your Review
+            </span>
+          )}
         </div>
 
         <div
@@ -77,6 +84,12 @@ export function FeedbackReviewCard({
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-accent-gold-tint border border-border-gold/60 text-[10px] text-accent-gold font-medium">
               <Heart className="w-3 h-3 fill-accent-gold text-accent-gold" />
               <span>Liked by Buildora Team</span>
+            </span>
+          )}
+          {review.isOwner && review.adminReply && (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-accent-gold-tint border border-border-gold/60 text-[10px] text-accent-gold font-medium">
+              <MessageSquareReply className="w-3 h-3 text-accent-gold" />
+              <span>Buildora Team replied</span>
             </span>
           )}
         </div>

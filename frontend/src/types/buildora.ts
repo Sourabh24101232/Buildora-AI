@@ -370,6 +370,23 @@ export interface ProfileProjectDossier {
   auditedAt: string | null;
 }
 
+export interface ProfileFeedbackActivityItem {
+  id: string;
+  category: FeedbackCategory;
+  rating: number;
+  commentSnippet: string;
+  adminLiked: boolean;
+  adminLikedAt: string | null;
+  adminReply: string | null;
+  adminRepliedAt: string | null;
+}
+
+export interface ProfileFeedbackActivity {
+  likedCount: number;
+  repliedCount: number;
+  items: ProfileFeedbackActivityItem[];
+}
+
 export interface ProfileSummaryResponse {
   user: {
     id: string;
@@ -392,6 +409,7 @@ export interface ProfileSummaryResponse {
   streaks: StreakSummary;
   heatmap: HeatmapDay[];
   projects: ProfileProjectDossier[];
+  feedbackActivity?: ProfileFeedbackActivity;
 }
 
 // ============================================================================

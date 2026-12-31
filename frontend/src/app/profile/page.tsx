@@ -1,9 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useAuth } from '@clerk/nextjs';
-import { RefreshCw } from 'lucide-react';
+import { ArrowUpRight, Heart, MessageSquareReply, RefreshCw, Star } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { formatReviewDate } from '@/components/feedback/FeedbackReviewCard';
 import { BuilderDossierCard } from '@/components/profile/BuilderDossierCard';
 import { ProjectsScorecardGrid } from '@/components/profile/ProjectsScorecardGrid';
 import { StreakHeatmap } from '@/components/profile/StreakHeatmap';
@@ -103,11 +105,106 @@ export default function ProfilePage() {
     return null;
   }
 
+  const feedbackActivity = profile.feedbackActivity;
+
   return (
     <div className="max-w-[1050px] mx-auto px-4 sm:px-6 py-8 sm:py-16 space-y-6 sm:space-y-8">
       <BuilderDossierCard user={profile.user} stats={profile.stats} />
       <StreakHeatmap streaks={profile.streaks} heatmap={profile.heatmap} />
       <ProjectsScorecardGrid stats={profile.stats} projects={profile.projects} />
+
+      {feedbackActivity && feedbackActivity.items.length > 0 && (
+        <section className="bg-bg-surface border border-border-subtle p-5 sm:p-8 rounded-sm shadow-sm space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-1">
+              <span className="text-[10px] uppercase tracking-[0.25em] text-accent-gold font-semibold block">
+                Buildora Team Feedback Updates
+              </span>
+              <p className="text-xs text-text-secondary font-light">
+                {feedbackActivity.likedCount}{' '}
+                {feedbackActivity.likedCount === 1 ? 'review liked' : 'reviews liked'} &bull;{' '}
+                {feedbackActivity.repliedCount}{' '}
+                {feedbackActivity.repliedCount === 1 ? 'reply' : 'replies'} from Buildora Team
+              </p>
+            </div>
+
+            <Link
+              href="/feedback"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm border border-border-subtle hover:border-border-gold bg-bg-elevated text-[10px] uppercase tracking-wider text-text-secondary hover:text-accent-gold transition-colors"
+            >
+              <span>View on Feedback</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          <div className="space-y-3">
+            {feedbackActivity.items.map((item) => {
+              const latestTimestamp = item.adminRepliedAt || item.adminLikedAt;
+              return (
+                <article
+                  key={item.id}
+                  className="p-4 bg-bg-elevated border border-border-gold/50 rounded-sm space-y-2.5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[9px] uppercase tracking-wider px-2 py-0.5 rounded-sm bg-bg-surface border border-border-subtle text-text-muted">
+                        {item.category}
+                      </span>
+                      <div
+                        className="flex gap-0.5 text-accent-gold"
+                        aria-label={`${item.rating} out of 5 stars`}
+                      >
+                        {[1, 2, 3, 4, 5].map((starNum) => (
+                          <Star
+                            key={starNum}
+                            className={`w-3 h-3 ${
+                              starNum <= item.rating
+                                ? 'fill-accent-gold text-accent-gold'
+                                : 'text-border-subtle'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      {item.adminLiked && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-accent-gold-tint border border-border-gold/60 text-[10px] text-accent-gold font-medium">
+                          <Heart className="w-3 h-3 fill-accent-gold text-accent-gold" />
+                          <span>Liked</span>
+                        </span>
+                      )}
+                      {item.adminReply && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-accent-gold-tint border border-border-gold/60 text-[10px] text-accent-gold font-medium">
+                          <MessageSquareReply className="w-3 h-3 text-accent-gold" />
+                          <span>Replied</span>
+                        </span>
+                      )}
+                    </div>
+                    {latestTimestamp && (
+                      <span className="text-[10px] font-mono text-text-muted">
+                        {formatReviewDate(latestTimestamp)}
+                      </span>
+                    )}
+                  </div>
+
+                  <p className="text-xs text-text-secondary font-light leading-relaxed">
+                    &ldquo;{item.commentSnippet}&rdquo;
+                  </p>
+
+                  {item.adminReply && (
+                    <div className="pl-3 pr-2 py-2 border-l-2 border-accent-gold bg-bg-surface rounded-r-sm space-y-1">
+                      <span className="text-[10px] uppercase tracking-widest text-accent-gold font-semibold block">
+                        Buildora Team
+                      </span>
+                      <p className="text-xs text-text-secondary font-light leading-relaxed whitespace-pre-wrap break-words">
+                        {item.adminReply}
+                      </p>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

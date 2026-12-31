@@ -96,6 +96,8 @@ export async function getProfileSummary(req, res) {
     auditsRes,
     heatmapRes,
     allDatesRes,
+    feedbackCountsRes,
+    feedbackItemsRes,
   ] = await Promise.all([
     query(
       `SELECT
@@ -158,6 +160,26 @@ export async function getProfileSummary(req, res) {
            WHERE user_id = $1
            ORDER BY 1 ASC
          ) AS active_dates`,
+      [userId]
+    ),
+    query(
+      `SELECT
+         COUNT(*) FILTER (WHERE admin_liked = TRUE)::int AS liked_count,
+         COUNT(*) FILTER (WHERE admin_reply IS NOT NULL)::int AS replied_count
+       FROM feedback_submissions
+       WHERE user_id = $1`,
+      [userId]
+    ),
+    query(
+      `SELECT id, category, rating, comment, admin_liked, admin_liked_at, admin_reply, admin_replied_at
+       FROM feedback_submissions
+       WHERE user_id = $1
+         AND (admin_liked = TRUE OR admin_reply IS NOT NULL)
+       ORDER BY GREATEST(
+         COALESCE(admin_replied_at, '-infinity'::timestamptz),
+         COALESCE(admin_liked_at, '-infinity'::timestamptz)
+       ) DESC
+       LIMIT 5`,
       [userId]
     ),
   ]);
@@ -239,6 +261,25 @@ export async function getProfileSummary(req, res) {
     ? allDatesRes.rows[0].active_dates
     : [];
   const streaks = computeStreaks(activeDates, todayIso);
+  const feedbackCounts = feedbackCountsRes.rows[0] || {
+    liked_count: 0,
+    replied_count: 0,
+  };
+  const feedbackActivity = {
+    likedCount: feedbackCounts.liked_count,
+    repliedCount: feedbackCounts.replied_count,
+    items: feedbackItemsRes.rows.map((r) => ({
+      id: r.id,
+      category: r.category,
+      rating: r.rating,
+      commentSnippet:
+        r.comment.length > 140 ? `${r.comment.slice(0, 140).trimEnd()}...` : r.comment,
+      adminLiked: Boolean(r.admin_liked),
+      adminLikedAt: r.admin_liked_at || null,
+      adminReply: r.admin_reply || null,
+      adminRepliedAt: r.admin_replied_at || null,
+    })),
+  };
 
   return res.status(200).json({
     user: {
@@ -262,5 +303,6 @@ export async function getProfileSummary(req, res) {
     streaks,
     heatmap,
     projects,
+    feedbackActivity,
   });
 }

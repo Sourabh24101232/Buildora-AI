@@ -31,6 +31,7 @@ import type {
   TopicNotesResponse,
   TopicProgressResponse,
   TopicProgressUpdate,
+  UpdateFeedbackInput,
 } from '@/types/buildora';
 
 export type TokenGetter = () => Promise<string | null>;
@@ -304,7 +305,10 @@ export const profileApi = {
 };
 
 export const feedbackApi = {
-  getFeedback(params?: FeedbackQueryParams, signal?: AbortSignal) {
+  getFeedback(
+    params?: FeedbackQueryParams,
+    options?: { getToken?: TokenGetter; token?: string | null; signal?: AbortSignal }
+  ) {
     const search = new URLSearchParams();
     if (params?.rating && params.rating >= 1 && params.rating <= 5) {
       search.set('rating', String(params.rating));
@@ -322,7 +326,7 @@ export const feedbackApi = {
       search.set('offset', String(params.offset));
     }
     const qs = search.toString();
-    return apiRequest<FeedbackResponse>(qs ? `/api/feedback?${qs}` : '/api/feedback', { signal });
+    return apiRequest<FeedbackResponse>(qs ? `/api/feedback?${qs}` : '/api/feedback', options);
   },
 
   submitFeedback(
@@ -334,6 +338,34 @@ export const feedbackApi = {
       body: payload,
       ...options,
     });
+  },
+
+  updateFeedback(
+    feedbackId: string,
+    payload: UpdateFeedbackInput,
+    options: { getToken?: TokenGetter; token?: string | null; signal?: AbortSignal }
+  ) {
+    return apiRequest<{ review: FeedbackReview }>(
+      `/api/feedback/${encodeURIComponent(feedbackId)}`,
+      {
+        method: 'PATCH',
+        body: payload,
+        ...options,
+      }
+    );
+  },
+
+  deleteOwnFeedback(
+    feedbackId: string,
+    options: { getToken?: TokenGetter; token?: string | null; signal?: AbortSignal }
+  ) {
+    return apiRequest<{ deleted: boolean; feedbackId: string }>(
+      `/api/feedback/${encodeURIComponent(feedbackId)}`,
+      {
+        method: 'DELETE',
+        ...options,
+      }
+    );
   },
 };
 

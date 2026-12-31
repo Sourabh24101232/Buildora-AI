@@ -64,7 +64,14 @@ export default function FeedbackPage() {
   const [replyDraft, setReplyDraft] = useState<string>('');
   const [replySubmittingId, setReplySubmittingId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<DeleteConfirmTarget | null>(null);
+  const [deleteScope, setDeleteScope] = useState<'admin' | 'owner'>('admin');
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
+
+  const [editingReviewId, setEditingReviewId] = useState<string | null>(null);
+  const [editRating, setEditRating] = useState<number>(5);
+  const [editCategory, setEditCategory] = useState<FeedbackCategory>('General');
+  const [editComment, setEditComment] = useState<string>('');
+  const [editSubmitting, setEditSubmitting] = useState<boolean>(false);
 
   const [ratingFilter, setRatingFilter] = useState<number | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<FeedbackCategory | 'All'>('All');
@@ -96,7 +103,7 @@ export default function FeedbackPage() {
             limit: PAGE_SIZE,
             offset: 0,
           },
-          signal
+          isSignedIn ? { getToken, signal } : { signal }
         );
         setData(res);
       } catch (err) {
@@ -113,7 +120,7 @@ export default function FeedbackPage() {
         }
       }
     },
-    [ratingFilter, categoryFilter, sortBy]
+    [ratingFilter, categoryFilter, sortBy, isSignedIn, getToken]
   );
 
   const handleLoadMore = async () => {
@@ -121,13 +128,16 @@ export default function FeedbackPage() {
     setLoadingMore(true);
     try {
       const nextOffset = data.reviews.length;
-      const res = await feedbackApi.getFeedback({
-        rating: ratingFilter,
-        category: categoryFilter,
-        sort: sortBy,
-        limit: PAGE_SIZE,
-        offset: nextOffset,
-      });
+      const res = await feedbackApi.getFeedback(
+        {
+          rating: ratingFilter,
+          category: categoryFilter,
+          sort: sortBy,
+          limit: PAGE_SIZE,
+          offset: nextOffset,
+        },
+        isSignedIn ? { getToken } : undefined
+      );
       setData((prev) => {
         if (!prev) return res;
         const existingIds = new Set(prev.reviews.map((item) => item.id));
@@ -160,11 +170,13 @@ export default function FeedbackPage() {
   }, [isLoaded, loadFeedback]);
 
   useEffect(() => {
-    if (!replyingToId && !deleteTarget) return;
+    if (!replyingToId && !deleteTarget && !editingReviewId) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       if (deleteTarget && !isDeleting) {
         setDeleteTarget(null);
+      } else if (editingReviewId && !editSubmitting) {
+        setEditingReviewId(null);
       } else if (replyingToId && !replySubmittingId) {
         setReplyingToId(null);
         setReplyDraft('');
@@ -172,7 +184,7 @@ export default function FeedbackPage() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [deleteTarget, isDeleting, replyingToId, replySubmittingId]);
+  }, [deleteTarget, isDeleting, editingReviewId, editSubmitting, replyingToId, replySubmittingId]);
 
   const replaceReview = useCallback((updated: FeedbackReview) => {
     setData((prev) =>
@@ -240,14 +252,57 @@ export default function FeedbackPage() {
     }
   };
 
+  const handleOpenEdit = (review: FeedbackReview) => {
+    if (!review.isOwner) return;
+    setEditingReviewId(review.id);
+    setEditRating(review.rating);
+    setEditCategory(review.category);
+    setEditComment(review.comment);
+    if (replyingToId === review.id) {
+      setReplyingToId(null);
+      setReplyDraft('');
+    }
+  };
+
+  const handleSaveEdit = async (reviewId: string) => {
+    const cleanComment = editComment.trim();
+    if (!isSignedIn || !cleanComment || editSubmitting) return;
+    setEditSubmitting(true);
+    try {
+      await feedbackApi.updateFeedback(
+        reviewId,
+        {
+          rating: editRating,
+          category: editCategory,
+          comment: cleanComment,
+        },
+        { getToken }
+      );
+      setEditingReviewId(null);
+      await loadFeedback();
+      toast.success('Your review has been updated.');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Unable to update review.');
+    } finally {
+      setEditSubmitting(false);
+    }
+  };
+
   const handleConfirmDelete = async () => {
-    if (!isAdmin || !deleteTarget || isDeleting) return;
+    if (!isSignedIn || !deleteTarget || isDeleting) return;
     setIsDeleting(true);
     try {
-      await adminApi.deleteFeedback(deleteTarget.id, { getToken });
+      if (deleteScope === 'admin' && isAdmin) {
+        await adminApi.deleteFeedback(deleteTarget.id, { getToken });
+      } else {
+        await feedbackApi.deleteOwnFeedback(deleteTarget.id, { getToken });
+      }
       if (replyingToId === deleteTarget.id) {
         setReplyingToId(null);
         setReplyDraft('');
+      }
+      if (editingReviewId === deleteTarget.id) {
+        setEditingReviewId(null);
       }
       setDeleteTarget(null);
       await loadFeedback();
@@ -550,65 +605,161 @@ export default function FeedbackPage() {
                   </div>
                 )}
 
-                {isAdmin && (
-                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border-subtle">
-                    <button
-                      type="button"
-                      disabled={likingId === rev.id}
-                      aria-pressed={Boolean(rev.adminLiked)}
-                      aria-label={rev.adminLiked ? 'Unlike review' : 'Like review'}
-                      onClick={() => void handleToggleLike(rev)}
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border text-[10px] uppercase tracking-wider transition-colors disabled:opacity-50 cursor-pointer ${
-                        rev.adminLiked
-                          ? 'border-border-gold bg-accent-gold-tint text-accent-gold'
-                          : 'border-border-subtle bg-bg-elevated text-text-muted hover:border-border-gold hover:text-accent-gold'
-                      }`}
-                    >
-                      <Heart className={`w-3.5 h-3.5 ${rev.adminLiked ? 'fill-accent-gold' : ''}`} />
-                      <span>{rev.adminLiked ? 'Liked' : 'Like'}</span>
-                    </button>
+                {rev.isOwner && editingReviewId === rev.id && (
+                  <div className="mt-3 p-3 bg-bg-elevated border border-border-gold/60 rounded-sm space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] uppercase tracking-widest text-accent-gold font-semibold">
+                        Edit Your Review
+                      </span>
+                      <span className="text-[10px] font-mono text-text-muted">
+                        {editComment.length}/{MAX_REPLY_LENGTH}
+                      </span>
+                    </div>
 
-                    <button
-                      type="button"
-                      disabled={replySubmittingId === rev.id}
-                      onClick={() => handleOpenReply(rev)}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border border-border-subtle bg-bg-elevated text-[10px] uppercase tracking-wider text-text-muted hover:border-border-gold hover:text-accent-gold transition-colors disabled:opacity-50 cursor-pointer"
-                    >
-                      {rev.adminReply ? (
-                        <>
-                          <Pencil className="w-3.5 h-3.5" />
-                          <span>Edit Reply</span>
-                        </>
-                      ) : (
-                        <>
-                          <MessageSquareReply className="w-3.5 h-3.5" />
-                          <span>Reply</span>
-                        </>
-                      )}
-                    </button>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-1" role="group" aria-label="Edit star rating">
+                        {[1, 2, 3, 4, 5].map((num) => (
+                          <button
+                            key={num}
+                            type="button"
+                            onClick={() => setEditRating(num)}
+                            aria-label={`Rate ${num} star${num === 1 ? '' : 's'}`}
+                            aria-pressed={num <= editRating}
+                            className="p-0.5 cursor-pointer"
+                          >
+                            <Star
+                              className={`w-4 h-4 ${
+                                num <= editRating
+                                  ? 'fill-accent-gold text-accent-gold'
+                                  : 'text-text-muted hover:text-accent-gold'
+                              }`}
+                            />
+                          </button>
+                        ))}
+                      </div>
 
-                    {rev.adminReply && (
+                      <select
+                        value={editCategory}
+                        onChange={(event) => setEditCategory(event.target.value as FeedbackCategory)}
+                        aria-label="Edit review category"
+                        className="bg-bg-surface border border-border-subtle px-2.5 py-1 text-xs text-text-primary rounded-sm focus:border-border-gold focus:outline-none transition-colors"
+                      >
+                        {FEEDBACK_CATEGORIES.map((cat) => (
+                          <option key={cat} value={cat}>
+                            {cat}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <textarea
+                      rows={3}
+                      maxLength={MAX_REPLY_LENGTH}
+                      value={editComment}
+                      onChange={(event) => setEditComment(event.target.value)}
+                      placeholder="Update your review..."
+                      aria-label="Edit review comment"
+                      className="w-full bg-bg-surface border border-border-subtle px-3 py-2 text-xs text-text-primary placeholder:text-text-muted rounded-sm focus:border-border-gold focus:outline-none transition-colors leading-relaxed"
+                    />
+
+                    <div className="flex flex-wrap items-center justify-end gap-2">
                       <button
                         type="button"
-                        disabled={replySubmittingId === rev.id}
-                        onClick={() => void handleRemoveReply(rev.id)}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border border-border-subtle bg-bg-elevated text-[10px] uppercase tracking-wider text-text-muted hover:border-rose-700/70 hover:text-rose-400 transition-colors disabled:opacity-50 cursor-pointer"
+                        disabled={editSubmitting}
+                        onClick={() => setEditingReviewId(null)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-sm border border-border-subtle hover:border-border-gold bg-bg-surface text-[10px] uppercase tracking-wider text-text-secondary transition-colors disabled:opacity-50 cursor-pointer"
                       >
-                        <X className="w-3.5 h-3.5" />
-                        <span>Remove Reply</span>
+                        <X className="w-3 h-3" />
+                        <span>Cancel</span>
                       </button>
+                      <button
+                        type="button"
+                        disabled={editSubmitting || !editComment.trim()}
+                        onClick={() => void handleSaveEdit(rev.id)}
+                        className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-sm bg-accent-gold hover:bg-accent-gold-hover text-[#0A0A0B] text-[10px] uppercase tracking-wider font-semibold transition-colors disabled:opacity-50 cursor-pointer"
+                      >
+                        <span>{editSubmitting ? 'Saving...' : 'Save Changes'}</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {(isAdmin || rev.isOwner) && (
+                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border-subtle">
+                    {rev.isOwner && (
+                      <button
+                        type="button"
+                        disabled={editSubmitting}
+                        onClick={() => handleOpenEdit(rev)}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border border-border-subtle bg-bg-elevated text-[10px] uppercase tracking-wider text-text-muted hover:border-border-gold hover:text-accent-gold transition-colors disabled:opacity-50 cursor-pointer"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                        <span>Edit</span>
+                      </button>
+                    )}
+
+                    {isAdmin && (
+                      <>
+                        <button
+                          type="button"
+                          disabled={likingId === rev.id}
+                          aria-pressed={Boolean(rev.adminLiked)}
+                          aria-label={rev.adminLiked ? 'Unlike review' : 'Like review'}
+                          onClick={() => void handleToggleLike(rev)}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border text-[10px] uppercase tracking-wider transition-colors disabled:opacity-50 cursor-pointer ${
+                            rev.adminLiked
+                              ? 'border-border-gold bg-accent-gold-tint text-accent-gold'
+                              : 'border-border-subtle bg-bg-elevated text-text-muted hover:border-border-gold hover:text-accent-gold'
+                          }`}
+                        >
+                          <Heart className={`w-3.5 h-3.5 ${rev.adminLiked ? 'fill-accent-gold' : ''}`} />
+                          <span>{rev.adminLiked ? 'Liked' : 'Like'}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={replySubmittingId === rev.id}
+                          onClick={() => handleOpenReply(rev)}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border border-border-subtle bg-bg-elevated text-[10px] uppercase tracking-wider text-text-muted hover:border-border-gold hover:text-accent-gold transition-colors disabled:opacity-50 cursor-pointer"
+                        >
+                          {rev.adminReply ? (
+                            <>
+                              <Pencil className="w-3.5 h-3.5" />
+                              <span>Edit Reply</span>
+                            </>
+                          ) : (
+                            <>
+                              <MessageSquareReply className="w-3.5 h-3.5" />
+                              <span>Reply</span>
+                            </>
+                          )}
+                        </button>
+
+                        {rev.adminReply && (
+                          <button
+                            type="button"
+                            disabled={replySubmittingId === rev.id}
+                            onClick={() => void handleRemoveReply(rev.id)}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border border-border-subtle bg-bg-elevated text-[10px] uppercase tracking-wider text-text-muted hover:border-rose-700/70 hover:text-rose-400 transition-colors disabled:opacity-50 cursor-pointer"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                            <span>Remove Reply</span>
+                          </button>
+                        )}
+                      </>
                     )}
 
                     <button
                       type="button"
                       disabled={isDeleting && deleteTarget?.id === rev.id}
-                      onClick={() =>
+                      onClick={() => {
+                        setDeleteScope(isAdmin ? 'admin' : 'owner');
                         setDeleteTarget({
                           id: rev.id,
                           type: 'feedback',
-                          label: `${rev.name}'s review`,
-                        })
-                      }
+                          label: rev.isOwner ? 'your review' : `${rev.name}'s review`,
+                        });
+                      }}
                       className="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border border-border-subtle bg-bg-elevated text-[10px] uppercase tracking-wider text-text-muted hover:border-rose-700/70 hover:text-rose-400 transition-colors disabled:opacity-50 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -759,7 +910,7 @@ export default function FeedbackPage() {
         </div>
       </div>
 
-      {isAdmin && (
+      {isSignedIn && (
         <ConfirmDeleteModal
           target={deleteTarget}
           isDeleting={isDeleting}

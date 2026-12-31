@@ -415,6 +415,7 @@ export interface FeedbackReview {
   adminLikedAt?: string | null;
   adminReply?: string | null;
   adminRepliedAt?: string | null;
+  isOwner?: boolean;
   createdAt: string;
 }
 
@@ -443,6 +444,12 @@ export interface SubmitFeedbackInput {
   category?: FeedbackCategory;
   authorName?: string;
   authorRole?: string;
+}
+
+export interface UpdateFeedbackInput {
+  rating?: number;
+  comment?: string;
+  category?: FeedbackCategory;
 }
 
 // ============================================================================
